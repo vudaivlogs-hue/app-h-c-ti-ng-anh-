@@ -27,6 +27,13 @@ data class SelectableAppUi(
     val isLocked: Boolean
 )
 
+data class FocusLockPermissionSnapshot(
+    val hasAccessibility: Boolean = false,
+    val hasOverlay: Boolean = false,
+    val hasBatteryOptimizationIgnored: Boolean = false,
+    val hasUsageStats: Boolean = false
+)
+
 data class FocusLockUiState(
     val config: FocusLockConfig = FocusLockConfig.default(),
     val evaluation: FocusLockEvaluation = FocusLockEvaluation(
@@ -43,8 +50,11 @@ data class FocusLockUiState(
         maxEmergencyPerDay = 2,
         lockedPackages = emptySet()
     ),
-    val hasUsagePermission: Boolean = false,
+    val hasAccessibilityPermission: Boolean = false,
     val hasOverlayPermission: Boolean = false,
+    val hasBatteryOptimizationIgnored: Boolean = false,
+    val hasUsagePermission: Boolean = false,
+    val oemAutostartGuide: String = FocusLockPermissions.getOemAutostartGuide(),
     val searchQuery: String = "",
     val apps: List<SelectableAppUi> = emptyList(),
     val isLoadingApps: Boolean = true,
@@ -60,9 +70,13 @@ class FocusLockViewModel @Inject constructor(
     private val installedAppsFlow = MutableStateFlow<List<InstalledAppInfo>>(emptyList())
     private val isLoadingAppsFlow = MutableStateFlow(true)
     private val searchQueryFlow = MutableStateFlow("")
-    private val permissionsFlow = MutableStateFlow(
-        FocusLockPermissions.hasUsageStatsPermission(appContext) to
-            FocusLockPermissions.hasOverlayPermission(appContext)
+    private val permissionsFlow = MutableStateFlow(readPermissionSnapshot())
+
+    private fun readPermissionSnapshot(): FocusLockPermissionSnapshot = FocusLockPermissionSnapshot(
+        hasAccessibility = FocusLockPermissions.isAccessibilityServiceEnabled(appContext),
+        hasOverlay = FocusLockPermissions.hasOverlayPermission(appContext),
+        hasBatteryOptimizationIgnored = FocusLockPermissions.isIgnoringBatteryOptimizations(appContext),
+        hasUsageStats = FocusLockPermissions.hasUsageStatsPermission(appContext)
     )
 
     private val tickerFlow = flow {
@@ -90,8 +104,7 @@ class FocusLockViewModel @Inject constructor(
         val installed = values[3] as List<InstalledAppInfo>
         val loadingApps = values[4] as Boolean
         val query = values[5] as String
-        @Suppress("UNCHECKED_CAST")
-        val perms = values[6] as Pair<Boolean, Boolean>
+        val perms = values[6] as FocusLockPermissionSnapshot
         val nowMillis = values[7] as Long
 
         val lockedSet = lockedEntities.map { it.packageName }.toSet()
@@ -128,8 +141,10 @@ class FocusLockViewModel @Inject constructor(
         FocusLockUiState(
             config = config,
             evaluation = eval,
-            hasUsagePermission = perms.first,
-            hasOverlayPermission = perms.second,
+            hasAccessibilityPermission = perms.hasAccessibility,
+            hasOverlayPermission = perms.hasOverlay,
+            hasBatteryOptimizationIgnored = perms.hasBatteryOptimizationIgnored,
+            hasUsagePermission = perms.hasUsageStats,
             searchQuery = query,
             apps = selectableApps,
             isLoadingApps = loadingApps,
@@ -151,9 +166,7 @@ class FocusLockViewModel @Inject constructor(
     }
 
     fun refreshPermissions() {
-        permissionsFlow.value =
-            FocusLockPermissions.hasUsageStatsPermission(appContext) to
-            FocusLockPermissions.hasOverlayPermission(appContext)
+        permissionsFlow.value = readPermissionSnapshot()
         syncServiceWithCurrentState()
     }
 

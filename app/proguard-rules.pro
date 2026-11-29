@@ -106,3 +106,13 @@
 }
 -dontwarn com.google.crypto.tink.**
 -dontwarn androidx.security.crypto.**
+
+# 7. Focus App Lock Services, AccessibilityService, Receiver & Worker
+-keep class com.enziidict.app.feature.focuslock.AppBlockerService { *; }
+-keep class com.enziidict.app.feature.focuslock.EnziiAppLockAccessibilityService { *; }
+-keep class com.enziidict.app.feature.focuslock.FocusLockRestartReceiver { *; }
+-keep class com.enziidict.app.feature.focuslock.FocusLockWatchdogWorker { *; }
+-keep class com.enziidict.app.feature.focuslock.BlockedAppActivity { *; }
+-keep class * extends android.accessibilityservice.AccessibilityService { *; }
+-keep class * extends android.app.Service { *; }
+-keep class * extends android.content.BroadcastReceiver { *; }

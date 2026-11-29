@@ -1,8 +1,8 @@
 # Trạng thái Dự án — Enzii Dict (`com.enziidict.app`)
 
-> **Cập nhật lần cuối**: 2026-11-28 (11:13)  
-> **Phiên gần nhất**: [014_fix-gemini-404-va-live-speaking.md](./sessions/014_fix-gemini-404-va-live-speaking.md)  
-> **Trạng thái build**: `BUILD SUCCESSFUL` — **52/52** unit & Robolectric tests đạt (`testDebugUnitTest`, 17 suites), Room **v4** (`dictionary.db` = `32.06 MB`), `assembleDebug` (`99,361,251` bytes = `94.76 MB`), phát hành tag **`v0.4.0`** lên GitHub.
+> **Cập nhật lần cuối**: 2026-11-30 (00:25)  
+> **Phiên gần nhất**: [015_focus-app-lock-3-lop-ben-bi.md](./sessions/015_focus-app-lock-3-lop-ben-bi.md)  
+> **Trạng thái build**: `BUILD SUCCESSFUL` — **54/54** unit & Robolectric tests đạt (`testDebugUnitTest`, 17 suites), Room **v4** (`dictionary.db` = `32.06 MB`), `assembleDebug` (`99,243,193` bytes = `94.65 MB`), phát hành tag **`v0.5.0`** lên GitHub.
 
 ---
 
@@ -47,7 +47,8 @@ c:\O_D\app học tiếng anh\
 │       ├── 011_tong-ket-phien-thong-bao-tien-do-va-linh-vat-dui.md # Tổng hợp toàn bộ đợt nâng cấp 008 -> 010 & lỗi đã sửa
 │       ├── 012_nap-tu-dien-fvdp-109k.md                 # Nhật ký nạp bộ FVDP 113.933 từ, DictionaryPackUpgrader & benchmark
 │       ├── 013_focus-app-lock-va-mo-khan-cap.md         # Nhật ký Focus App Lock, AppBlockerService, BlockedAppActivity & Room v4
-│       └── 014_fix-gemini-404-va-live-speaking.md       # Nhật ký sửa lỗi Gemini HTTP 404, Model Discovery & Live Speaking fallback
+│       ├── 014_fix-gemini-404-va-live-speaking.md       # Nhật ký sửa lỗi Gemini HTTP 404, Model Discovery & Live Speaking fallback
+│       └── 015_focus-app-lock-3-lop-ben-bi.md           # Nhật ký nâng cấp Focus Lock 3 lớp chống vuốt tắt đa nhiệm
 ├── scripts/
 │   ├── build_dictionary_db.py           # Parse FVDP 109K / Wiktionary JSONL / seed -> assets/dictionary.db
 │   ├── export_keystore_base64.ps1       # Xuất enzii-release.jks sang Base64 vào Clipboard cho GitHub Secrets
@@ -83,9 +84,9 @@ c:\O_D\app học tiếng anh\
     │           ├── translate/           # TranslateScreen (Tầng 1 ML Kit Offline + Tầng 2 Gemini Grammar Breakdown)
     │           ├── speaking/            # SpeakingScreen (Dúi theo cấp độ BEGINNER/INTERMEDIATE/ADVANCED + FOCUSED khi gọi, Live PCM + AEC) & SpeakingHistoryScreen
     │           ├── shadowing/           # ShadowingScreen (Dúi FOCUSED/HAPPY/INQUISITIVE, chunks, 0.75x–1.15x, loop, ghi âm đối chiếu, AI stress/linking)
-    │           ├── focuslock/           # FocusLockScreen, FocusLockViewModel, FocusLockPermissions, AppBlockerService & BlockedAppActivity
+    │           ├── focuslock/           # FocusLockScreen, FocusLockViewModel, FocusLockPermissions, EnziiAppLockAccessibilityService, AppBlockerService, FocusLockResilience & BlockedAppActivity
     │           └── settings/            # SettingsScreen (BYOK API Key AES-256, model Gemini, Theme, gói offline ML Kit, thông báo WorkManager, lối vào Focus App Lock)
-    └── test/java/com/enziidict/app/     # 17 bộ test (52 test cases) — 100% PASS
+    └── test/java/com/enziidict/app/     # 17 bộ test (54 test cases) — 100% PASS
 ```
 
 ---
@@ -108,13 +109,13 @@ c:\O_D\app học tiếng anh\
 - [x] **Cấu hình Release APK, Keystore, R8/ProGuard & ABI `arm64-v8a`**: `.gitignore` bảo mật secret, `keystore.properties.example`, `app/build.gradle.kts` (`isMinifyEnabled = true`, `isShrinkResources = true`, `abiFilters = ["arm64-v8a"]`), `app/proguard-rules.pro` cho Room/Hilt/ML Kit/Kotlinx Serialization/Tink; `assembleRelease` thành công.
 - [x] **Tự động Cập nhật Trong App (GitHub Releases) & CI/CD Signed Release**: `AppUpdateManager` + `FileProvider` + thẻ cập nhật trong `SettingsScreen` + badge `MainActivity` + workflow `.github/workflows/release-apk.yml` tự tăng `versionCode` và ký bằng `enzii-release.jks` qua GitHub Secrets.
 - [x] **Thông báo Học tập Thông minh (`core/notification`, `WorkManager`)**: Xin quyền `POST_NOTIFICATIONS` trên Android 13+, nhắc học giữ Streak (`DailyStudyReminderWorker` với `TimePickerDialog`), thông báo Từ vựng / Mẫu câu mỗi ngày (`DailyWordNotificationWorker` 1–2 lần/ngày, `BigTextStyle`) kèm nút hành động & Deep Link mở thẳng Từ điển/Flashcard/Shadowing.
-- [x] **Focus App Lock & Mở khẩn cấp (`feature/focuslock`, Room v4)**: Cấu hình mục tiêu phút học & số từ/lượt học (`requireBoth` hoặc đạt 1 trong 2), danh sách app cài đặt lấy từ `PackageManager` có tìm kiếm, `AppBlockerService` kiểm tra `PACKAGE_USAGE_STATS` gọn nhẹ và tự dừng khi tắt, `BlockedAppActivity` hiển thị chú Dúi + tiến độ học + nút **"Học ngay để mở khóa"** + **"Mở khẩn cấp"** giới hạn lượt/ngày và tự reset khi qua ngày mới.
+- [x] **Focus App Lock 3 Lớp Bền Bỉ & Mở khẩn cấp (`feature/focuslock`, Room v4)**: `EnziiAppLockAccessibilityService` (bắt `TYPE_WINDOW_STATE_CHANGED` tức thì & không bị kill khi vuốt tắt app), `AppBlockerService` (`START_STICKY` + `onTaskRemoved()` lên lịch `AlarmManager` + `WorkManager` watchdog 15p + `BOOT_COMPLETED` receiver), kiểm tra 3 quyền thiết yếu Xanh/Đỏ (Trợ năng, Overlay, Pin không hạn chế) + hướng dẫn Autostart OEM, bảo vệ tuyệt đối Enzii Dict / Settings / Dialer khẩn cấp và cơ chế mở khẩn cấp tự reset qua ngày mới.
 - [x] **Tự động Đồng bộ Model Gemini & Sửa Live Speaking (`GeminiModelCatalogService`, `GeminiSpeakingTurnService`, `GeminiLiveClient`)**: Truy vấn `/v1beta/models` kiểm tra Key & tải model khả dụng ngay trong Cài đặt, tự phục hồi HTTP 404 trên toàn bộ dịch vụ REST, hỗ trợ binary frame (`ByteString`) + `setupComplete` gate cho WebSocket và fallback **AI Giọng nói (STT + Gemini + TTS)** mượt mà trên mọi tài khoản/API Key.
 
 ### Bước Tiếp Theo Cần Làm Khi Mở Lại Dự Án (Thứ tự Ưu tiên)
-1. **Cập nhật OTA bản `v0.4.0` lên điện thoại thật & kiểm thử thực tế**:
-   - Đợi GitHub Actions hoàn tất build bản ký số `v0.4.0`, sau đó mở Enzii Dict → **Cài đặt → Kiểm tra & Cập nhật trong App** để tải về.
-   - Kiểm tra nút **"Kiểm tra & Tải model"** ở Cài đặt, **Dịch → Phân tích ngữ pháp**, **Nói AI** và **Khóa App Tập Trung** trên thiết bị thật.
+1. **Cập nhật OTA bản `v0.5.0` lên điện thoại thật & kiểm thử Focus App Lock 3 lớp**:
+   - Đợi GitHub Actions hoàn tất build bản ký số `v0.5.0`, mở Enzii Dict → **Cài đặt → Kiểm tra cập nhật** để tải về.
+   - Bật đủ **3 quyền thiết yếu** (Trợ năng, Hiển thị trên ứng dụng khác, Không hạn chế pin) + Autostart OEM, khóa thử TikTok/Facebook, vuốt tắt Enzii Dict khỏi Recent Apps rồi kiểm tra màn hình chặn.
 2. **Mở rộng Lịch sử tra cứu & Lịch sử dịch**:
    - Lưu lịch sử tra từ và lịch sử dịch xuống Room để xem lại offline nhanh từ tab Từ điển / Dịch.
 

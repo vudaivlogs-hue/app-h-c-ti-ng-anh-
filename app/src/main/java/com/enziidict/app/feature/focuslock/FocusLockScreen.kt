@@ -18,13 +18,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -199,7 +199,13 @@ fun FocusLockScreen(
                 }
             }
 
-            // 2. Android Special Permissions Check
+            // 2. Android 3-Layer Essential Permissions Check
+            val essentialGrantedCount = listOf(
+                state.hasAccessibilityPermission,
+                state.hasOverlayPermission,
+                state.hasBatteryOptimizationIgnored
+            ).count { it }
+
             BentoCard(
                 modifier = Modifier.fillMaxWidth(),
                 cornerRadius = 22.dp
@@ -209,38 +215,112 @@ fun FocusLockScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            Icons.Default.Security,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "Quyền hệ thống cần thiết",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Security,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = "3 Quyền thiết yếu (Chống vuốt tắt)",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = if (essentialGrantedCount == 3) {
+                                Color(0xFFDCFCE7)
+                            } else {
+                                Color(0xFFFEE2E2)
+                            }
+                        ) {
+                            Text(
+                                text = "$essentialGrantedCount/3",
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (essentialGrantedCount == 3) {
+                                    Color(0xFF16A34A)
+                                } else {
+                                    Color(0xFFDC2626)
+                                }
+                            )
+                        }
                     }
 
                     PermissionStatusRow(
-                        title = "Quyền thống kê sử dụng (Usage Access)",
-                        subtitle = "Nhận biết khi bạn mở các ứng dụng trong danh sách khóa",
-                        granted = state.hasUsagePermission,
-                        buttonLabel = "Cấp quyền Usage",
-                        onOpenSettings = { FocusLockPermissions.openUsageStatsSettings(context) }
+                        title = "1. Quyền Trợ năng (Accessibility)",
+                        subtitle = "Bắt buộc để khóa ngay lập tức TikTok/Facebook kể cả khi vuốt tắt Enzii Dict khỏi đa nhiệm.",
+                        granted = state.hasAccessibilityPermission,
+                        buttonLabel = "Bật Trợ năng",
+                        onOpenSettings = { FocusLockPermissions.openAccessibilitySettings(context) }
                     )
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
 
                     PermissionStatusRow(
-                        title = "Quyền hiển thị trên ứng dụng khác",
-                        subtitle = "Hiển thị màn hình nhắc học chú Dúi đè lên app bị khóa",
+                        title = "2. Hiển thị trên ứng dụng khác",
+                        subtitle = "Cho phép bật màn hình khóa chú Dúi đè lên ứng dụng giải trí từ chạy nền.",
                         granted = state.hasOverlayPermission,
-                        buttonLabel = "Cấp quyền Overlay",
+                        buttonLabel = "Cấp Overlay",
                         onOpenSettings = { FocusLockPermissions.openOverlaySettings(context) }
                     )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+
+                    PermissionStatusRow(
+                        title = "3. Không hạn chế pin (Battery)",
+                        subtitle = "Giữ dịch vụ khóa bền bỉ 24/7, tránh bị hệ điều hành đưa vào chế độ ngủ.",
+                        granted = state.hasBatteryOptimizationIgnored,
+                        buttonLabel = "Tắt tối ưu pin",
+                        onOpenSettings = { FocusLockPermissions.openBatteryOptimizationSettings(context) }
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+
+                    PermissionStatusRow(
+                        title = "Dự phòng: Thống kê sử dụng (Usage)",
+                        subtitle = "Lớp giám sát bổ sung + watchdog nếu Trợ năng bị hệ thống tạm dừng.",
+                        granted = state.hasUsagePermission,
+                        buttonLabel = "Cấp Usage",
+                        onOpenSettings = { FocusLockPermissions.openUsageStatsSettings(context) }
+                    )
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "Tự khởi chạy (Autostart) trên Xiaomi / Oppo / Samsung",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = state.oemAutostartGuide,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            OutlinedButton(
+                                onClick = { FocusLockPermissions.openOemAutostartSettings(context) },
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Mở cài đặt Tự khởi chạy / Pin")
+                            }
+                        }
+                    }
                 }
             }
 
@@ -513,9 +593,9 @@ private fun PermissionStatusRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
-                    imageVector = if (granted) Icons.Default.CheckCircle else Icons.Default.Warning,
+                    imageVector = if (granted) Icons.Default.CheckCircle else Icons.Default.Cancel,
                     contentDescription = null,
-                    tint = if (granted) Color(0xFF16A34A) else Color(0xFFF59E0B),
+                    tint = if (granted) Color(0xFF16A34A) else Color(0xFFDC2626),
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
@@ -532,18 +612,41 @@ private fun PermissionStatusRow(
         }
         Spacer(modifier = Modifier.width(8.dp))
         if (granted) {
-            Text(
-                text = "Đã cấp",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF16A34A)
-            )
-        } else {
-            OutlinedButton(
-                onClick = onOpenSettings,
-                shape = RoundedCornerShape(12.dp)
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = Color(0xFFDCFCE7)
             ) {
-                Text(buttonLabel, maxLines = 1)
+                Text(
+                    text = "Đã cấp",
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF16A34A)
+                )
+            }
+        } else {
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xFFFEE2E2)
+                ) {
+                    Text(
+                        text = "Chưa cấp",
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFDC2626)
+                    )
+                }
+                OutlinedButton(
+                    onClick = onOpenSettings,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(buttonLabel, maxLines = 1)
+                }
             }
         }
     }

@@ -117,12 +117,44 @@ object FocusLockPolicyEvaluator {
         )
     }
 
+    private val protectedExactPackages = setOf(
+        "com.android.settings",
+        "com.android.systemui",
+        "com.android.dialer",
+        "com.google.android.dialer",
+        "com.samsung.android.dialer",
+        "com.samsung.android.incallui",
+        "com.android.incallui",
+        "com.android.server.telecom",
+        "com.android.phone",
+        "com.android.emergency",
+        "com.android.permissioncontroller",
+        "com.google.android.permissioncontroller",
+        "com.miui.securitycenter",
+        "com.coloros.safecenter",
+        "com.oplus.safecenter",
+        "com.iqoo.secure",
+        "com.samsung.android.lool",
+        "com.huawei.systemmanager"
+    )
+
+    fun isProtectedSystemPackage(packageName: String, ownPackageName: String): Boolean {
+        val pkg = packageName.trim()
+        if (pkg.isEmpty() || pkg == ownPackageName) return true
+        val lower = pkg.lowercase()
+        if (lower in protectedExactPackages) return true
+        return lower.contains(".dialer") ||
+            lower.contains(".incallui") ||
+            lower.contains(".telecom") ||
+            lower.contains(".emergency")
+    }
+
     fun shouldBlockPackage(
         packageName: String,
         evaluation: FocusLockEvaluation,
         ownPackageName: String
     ): Boolean {
-        if (packageName.isBlank() || packageName == ownPackageName) return false
+        if (isProtectedSystemPackage(packageName, ownPackageName)) return false
         if (evaluation.status != FocusLockStatus.LOCKING) return false
         return packageName in evaluation.lockedPackages
     }

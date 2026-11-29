@@ -26,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -35,6 +36,7 @@ class AppBlockerService : Service() {
     lateinit var focusLockRepository: FocusLockRepository
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val keepAliveRequested = AtomicBoolean(true)
     private var monitorJob: Job? = null
     private var lockedLabelsByPkg: Map<String, String> = emptyMap()
     private var lastObservedDate: LocalDate = LocalDate.now()
@@ -45,16 +47,32 @@ class AppBlockerService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        keepAliveRequested.set(true)
         startAsForeground()
         startMonitoringLoop()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        keepAliveRequested.set(true)
         startAsForeground()
         if (monitorJob?.isActive != true) {
             startMonitoringLoop()
         }
         return START_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (keepAliveRequested.get()) {
+            FocusLockWatchdogScheduler.scheduleImmediateRestartAlarm(
+                context = applicationContext,
+                delayMs = 1_500L
+            )
+            FocusLockWatchdogScheduler.syncWatchdog(
+                context = applicationContext,
+                shouldRun = true
+            )
+        }
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
@@ -78,8 +96,8 @@ class AppBlockerService : Service() {
 
         val notification = NotificationCompat.Builder(this, EnziiNotificationHelper.CHANNEL_FOCUS_LOCK)
             .setSmallIcon(R.mipmap.ic_launcher_round)
-            .setContentTitle("Enzii Focus Lock đang hoạt động")
-            .setContentText("Hoàn thành mục tiêu học hôm nay để mở khóa các ứng dụng đã chọn.")
+            .setContentTitle("Enzii Focus Lock đang bảo vệ")
+            .setContentText("Đang giám sát ứng dụng đã chọn — hoàn thành mục tiêu học để mở khóa.")
             .setOngoing(true)
             .setSilent(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -118,6 +136,9 @@ class AppBlockerService : Service() {
                 val shouldStayAlive = eval.lockedPackages.isNotEmpty() &&
                     eval.status != com.enziidict.app.core.database.FocusLockStatus.DISABLED
                 if (!shouldStayAlive) {
+                    keepAliveRequested.set(false)
+                    FocusLockWatchdogScheduler.cancelRestartAlarm(applicationContext)
+                    FocusLockWatchdogScheduler.syncWatchdog(applicationContext, shouldRun = false)
                     stopSelf()
                     break
                 }
@@ -186,11 +207,20 @@ class AppBlockerService : Service() {
         private const val BLOCK_COOLDOWN_MS = 1_500L
 
         fun syncServiceState(context: Context, shouldRun: Boolean) {
-            val intent = Intent(context, AppBlockerService::class.java)
-            if (shouldRun && FocusLockPermissions.hasUsageStatsPermission(context)) {
-                runCatching { ContextCompat.startForegroundService(context, intent) }
-            } else {
-                runCatching { context.stopService(intent) }
+            val appContext = context.applicationContext
+            val intent = Intent(appContext, AppBlockerService::class.java)
+            FocusLockWatchdogScheduler.syncWatchdog(appContext, shouldRun)
+
+            if (!shouldRun) {
+                FocusLockWatchdogScheduler.cancelRestartAlarm(appContext)
+                runCatching { appContext.stopService(intent) }
+                return
+            }
+
+            val hasAnyMonitorPerm = FocusLockPermissions.hasUsageStatsPermission(appContext) ||
+                FocusLockPermissions.isAccessibilityServiceEnabled(appContext)
+            if (hasAnyMonitorPerm) {
+                runCatching { ContextCompat.startForegroundService(appContext, intent) }
             }
         }
     }

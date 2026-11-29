@@ -10,6 +10,9 @@ import com.enziidict.app.core.database.FocusLockRepository
 import com.enziidict.app.core.database.FocusLockStatus
 import com.enziidict.app.data.local.entity.DailyStudyLog
 import com.enziidict.app.data.local.entity.FocusLockConfig
+import com.enziidict.app.feature.focuslock.EnziiAppLockAccessibilityService
+import com.enziidict.app.feature.focuslock.FocusLockPermissions
+import com.enziidict.app.feature.focuslock.FocusLockWatchdogScheduler
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -295,5 +298,91 @@ class FocusLockMigrationAndPolicyTest {
         val minutesOnlyConfig = bothConfig.copy(requiredKnowledgeCount = 0, requiredStudyMinutes = 8)
         val minutesOnlyEval = FocusLockPolicyEvaluator.evaluate(minutesOnlyConfig, apps, log, 1_000L, day)
         assertEquals(FocusLockStatus.UNLOCKED_BY_GOAL, minutesOnlyEval.status)
+    }
+
+    @Test
+    fun `protected system packages, dialer, and settings are never blocked even if misconfigured`() {
+        val protectedSet = setOf(
+            "com.zhiliaoapp.musically",
+            "com.enziidict.app",
+            "com.android.settings",
+            "com.google.android.dialer",
+            "com.android.dialer",
+            "com.android.server.telecom",
+            "com.android.emergency",
+            "com.android.systemui",
+            "com.miui.securitycenter"
+        )
+        val eval = FocusLockPolicyEvaluator.evaluate(
+            config = FocusLockConfig.default().copy(isEnabled = true),
+            lockedPackages = protectedSet,
+            todayLog = null,
+            nowMillis = 1_000L,
+            today = LocalDate.of(2026, 11, 29)
+        )
+        assertEquals(FocusLockStatus.LOCKING, eval.status)
+        assertTrue(
+            FocusLockPolicyEvaluator.shouldBlockPackage("com.zhiliaoapp.musically", eval, "com.enziidict.app")
+        )
+        assertFalse(
+            FocusLockPolicyEvaluator.shouldBlockPackage("com.enziidict.app", eval, "com.enziidict.app")
+        )
+        assertFalse(
+            FocusLockPolicyEvaluator.shouldBlockPackage("com.android.settings", eval, "com.enziidict.app")
+        )
+        assertFalse(
+            FocusLockPolicyEvaluator.shouldBlockPackage("com.google.android.dialer", eval, "com.enziidict.app")
+        )
+        assertFalse(
+            FocusLockPolicyEvaluator.shouldBlockPackage("com.android.dialer", eval, "com.enziidict.app")
+        )
+        assertFalse(
+            FocusLockPolicyEvaluator.shouldBlockPackage("com.android.server.telecom", eval, "com.enziidict.app")
+        )
+        assertFalse(
+            FocusLockPolicyEvaluator.shouldBlockPackage("com.android.emergency", eval, "com.enziidict.app")
+        )
+        assertFalse(
+            FocusLockPolicyEvaluator.shouldBlockPackage("com.android.systemui", eval, "com.enziidict.app")
+        )
+        assertFalse(
+            FocusLockPolicyEvaluator.shouldBlockPackage("com.miui.securitycenter", eval, "com.enziidict.app")
+        )
+    }
+
+    @Test
+    fun `accessibility setting string matcher, OEM autostart guide, and restart alarm scheduling work safely`() {
+        val pkg = "com.enziidict.app"
+        val cls = EnziiAppLockAccessibilityService::class.java.name
+        assertTrue(
+            FocusLockPermissions.isAccessibilityEnabledInSettingString(
+                enabledServices = "com.other/.Service:$pkg/$cls",
+                packageName = pkg,
+                serviceClassName = cls
+            )
+        )
+        assertTrue(
+            FocusLockPermissions.isAccessibilityEnabledInSettingString(
+                enabledServices = "$pkg/.feature.focuslock.EnziiAppLockAccessibilityService",
+                packageName = pkg,
+                serviceClassName = cls
+            )
+        )
+        assertFalse(
+            FocusLockPermissions.isAccessibilityEnabledInSettingString(
+                enabledServices = "com.other/.Service",
+                packageName = pkg,
+                serviceClassName = cls
+            )
+        )
+
+        assertTrue(FocusLockPermissions.getOemAutostartGuide("Xiaomi").contains("Xiaomi"))
+        assertTrue(FocusLockPermissions.getOemAutostartGuide("OPPO").contains("OPPO"))
+        assertTrue(FocusLockPermissions.getOemAutostartGuide("samsung").contains("Samsung"))
+        assertTrue(FocusLockPermissions.getOemAutostartGuide("Google").contains("Autostart"))
+
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        FocusLockWatchdogScheduler.scheduleImmediateRestartAlarm(context, delayMs = 1_500L)
+        FocusLockWatchdogScheduler.cancelRestartAlarm(context)
     }
 }
