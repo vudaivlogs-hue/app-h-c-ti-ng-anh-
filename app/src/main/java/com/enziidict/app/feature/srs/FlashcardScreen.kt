@@ -31,21 +31,55 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Balance
+import androidx.compose.material.icons.filled.Biotech
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.Park
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Policy
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,6 +88,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -66,6 +101,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -75,14 +111,22 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.enziidict.app.core.audio.TtsAccent
 import com.enziidict.app.core.model.ReviewGrade
+import com.enziidict.app.core.model.VocabPackLevel
 import com.enziidict.app.data.local.dao.SavedWordWithEntry
 import com.enziidict.app.feature.progress.FlashcardRecapCard
 import com.enziidict.app.ui.components.CefrPill
+import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.FOLDER_COLOR_PALETTE
+import com.enziidict.app.ui.components.FlashcardIllustrationCard
 import com.enziidict.app.ui.components.IpaAudioPill
 import com.enziidict.app.ui.components.PosPill
+import com.enziidict.app.ui.components.mascotStateForVocabFilter
 import com.enziidict.app.ui.components.parseFolderColor
 import com.enziidict.app.ui.components.rememberEnziiHaptics
+import com.enziidict.app.ui.theme.CefrAdvancedFg
+import com.enziidict.app.ui.theme.CefrIeltsFg
+import com.enziidict.app.ui.theme.CefrIntermediateFg
+import com.enziidict.app.ui.theme.CefrToeicFg
 import java.util.Locale
 
 @Composable
@@ -104,6 +148,16 @@ fun FlashcardScreen(
             sessionTotal = state.sessionTotal,
             sessionCompleted = state.sessionCompleted,
             sessionRecap = state.sessionRecap,
+            showFlashcardImages = state.showFlashcardImages,
+            flashcardImageOnFront = state.flashcardImageOnFront,
+            onToggleShowImages = { enabled ->
+                haptics.lightTap()
+                viewModel.toggleShowFlashcardImages(enabled)
+            },
+            onToggleImageOnFront = { onFront ->
+                haptics.lightTap()
+                viewModel.toggleFlashcardImageOnFront(onFront)
+            },
             onOpenLearningSummary = {
                 viewModel.exitReviewSession()
                 onOpenLearningSummary()
@@ -129,9 +183,17 @@ fun FlashcardScreen(
                 haptics.lightTap()
                 viewModel.selectFolderFilter(id)
             },
+            onSelectCefrFilter = { level ->
+                haptics.lightTap()
+                viewModel.selectCefrFilter(level)
+            },
             onStartReview = { folderId ->
                 haptics.confirm()
                 viewModel.startReviewSession(folderId)
+            },
+            onStartBuiltInTopic = { folderId ->
+                haptics.confirm()
+                viewModel.startBuiltInTopicStudy(folderId)
             },
             onOpenCreateFolder = { showCreateFolderDialog = true },
             onRequestRenameFolder = { renamingFolder = it },
@@ -243,248 +305,478 @@ fun FlashcardScreen(
 private fun NotebookHomeScreen(
     state: SrsUiState,
     onSelectFolder: (Long?) -> Unit,
+    onSelectCefrFilter: (String?) -> Unit,
     onStartReview: (Long?) -> Unit,
+    onStartBuiltInTopic: (Long) -> Unit,
     onOpenCreateFolder: () -> Unit,
     onRequestRenameFolder: (WordFolderUi) -> Unit,
     onDeleteCustomFolder: (WordFolderUi) -> Unit,
     onSpeakWord: (String) -> Unit,
     onDeleteWord: (Long) -> Unit
 ) {
-    val selectedFolder = state.folders.firstOrNull { it.id == state.selectedFolderId }
-    val activeTitle = selectedFolder?.name ?: "Tất cả thư mục"
-    val activeDueCount = selectedFolder?.dueCount ?: state.dueCount
+    val selectedFolder = state.personalFolders.firstOrNull { it.id == state.selectedFolderId }
+    val activeTitle = selectedFolder?.name ?: "Tất cả thư mục của tôi"
+    val activeDueCount = selectedFolder?.dueCount ?: state.personalDueCount
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Top Summary Banner
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+        // 1. Top Summary Banner
+        item(key = "summary_banner") {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Sổ tay & Flashcard SM-2",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Đến hạn hôm nay: ${state.dueCount} • Tổng thẻ: ${state.totalCards}",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-                Button(
-                    onClick = { onStartReview(null) },
-                    enabled = state.dueCount > 0,
-                    shape = RoundedCornerShape(14.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null)
-                    Text("Ôn tất cả")
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Sổ tay & Flashcard SM-2",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Đến hạn hôm nay: ${state.dueCount} • Từ của tôi: ${state.personalTotalCards}",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    Button(
+                        onClick = { onStartReview(null) },
+                        enabled = state.dueCount > 0,
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null)
+                        Text("Ôn tất cả")
+                    }
                 }
             }
         }
 
         state.statusMessage?.let { msg ->
-            Text(
-                text = msg,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Medium
-            )
-        }
-
-        // Folder Cards Header + Horizontal Topic Filter Strip
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Thư mục chủ đề (${state.folders.size})",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            FilledTonalButton(
-                onClick = onOpenCreateFolder,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text("Thư mục mới")
-            }
-        }
-
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(vertical = 2.dp)
-        ) {
-            item(key = "folder_all") {
-                FolderFilterCard(
-                    title = "Tất cả",
-                    wordCount = state.totalCards,
-                    dueCount = state.dueCount,
-                    accentColor = MaterialTheme.colorScheme.primary,
-                    selected = state.selectedFolderId == null,
-                    onClick = { onSelectFolder(null) }
-                )
-            }
-            items(state.folders, key = { it.id }) { folder ->
-                FolderFilterCard(
-                    title = folder.name,
-                    wordCount = folder.totalCount,
-                    dueCount = folder.dueCount,
-                    accentColor = parseFolderColor(folder.colorHex, MaterialTheme.colorScheme.primary),
-                    selected = state.selectedFolderId == folder.id,
-                    onClick = { onSelectFolder(folder.id) }
-                )
-            }
-        }
-
-        // Active Folder Action Bar (Filter header + Rename/Delete + Review this folder)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
+            item(key = "status_msg") {
                 Text(
-                    text = activeTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = "${state.filteredWords.size} từ • $activeDueCount đến hạn",
+                    text = msg,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (selectedFolder != null && !selectedFolder.isDefault) {
-                    IconButton(onClick = { onRequestRenameFolder(selectedFolder) }) {
-                        Icon(
-                            Icons.Default.Edit,
-                            contentDescription = "Đổi tên thư mục",
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    IconButton(onClick = { onDeleteCustomFolder(selectedFolder) }) {
-                        Icon(
-                            Icons.Default.Delete,
-                            contentDescription = "Xóa thư mục",
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
+        }
+
+        // 2. Section 1: "Thư mục của tôi"
+        item(key = "personal_folders_header") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Thư mục của tôi (${state.personalFolders.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
                 FilledTonalButton(
-                    onClick = { onStartReview(state.selectedFolderId) },
-                    enabled = activeDueCount > 0,
-                    shape = RoundedCornerShape(14.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    onClick = onOpenCreateFolder,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    shape = RoundedCornerShape(14.dp)
                 ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Ôn ($activeDueCount)")
+                    Text("Thư mục mới")
                 }
             }
         }
 
-        // Filtered Vocabulary List
-        if (state.filteredWords.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center
+        item(key = "personal_folders_strip") {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(vertical = 2.dp)
             ) {
-                Text(
-                    text = "Chưa có từ nào trong \"$activeTitle\".\nHãy tra từ ở Từ điển hoặc Đọc song ngữ rồi bấm \"Lưu vào sổ tay\".",
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                item(key = "folder_all") {
+                    FolderFilterCard(
+                        title = "Tất cả",
+                        wordCount = state.personalTotalCards,
+                        dueCount = state.personalDueCount,
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        selected = state.selectedFolderId == null,
+                        onClick = { onSelectFolder(null) }
+                    )
+                }
+                items(state.personalFolders, key = { it.id }) { folder ->
+                    FolderFilterCard(
+                        title = folder.name,
+                        wordCount = folder.totalCount,
+                        dueCount = folder.dueCount,
+                        accentColor = parseFolderColor(folder.colorHex, MaterialTheme.colorScheme.primary),
+                        selected = state.selectedFolderId == folder.id,
+                        onClick = { onSelectFolder(folder.id) }
+                    )
+                }
+            }
+        }
+
+        item(key = "personal_folder_actions") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = activeTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "${state.filteredWords.size} từ • $activeDueCount đến hạn",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (selectedFolder != null && !selectedFolder.isDefault && !selectedFolder.isBuiltIn) {
+                        IconButton(onClick = { onRequestRenameFolder(selectedFolder) }) {
+                            Icon(
+                                Icons.Default.Edit,
+                                contentDescription = "Đổi tên thư mục",
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        IconButton(onClick = { onDeleteCustomFolder(selectedFolder) }) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "Xóa thư mục",
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                    FilledTonalButton(
+                        onClick = { onStartReview(state.selectedFolderId) },
+                        enabled = activeDueCount > 0,
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Ôn ($activeDueCount)")
+                    }
+                }
+            }
+        }
+
+        if (state.filteredWords.isEmpty()) {
+            item(key = "personal_words_empty") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                ) {
+                    Text(
+                        text = "Chưa có từ nào trong \"$activeTitle\".\nTra từ hoặc học các bộ chủ đề A1–C2, IELTS, TOEIC bên dưới nhé!",
+                        modifier = Modifier.padding(16.dp),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(state.filteredWords, key = { it.savedWord.id }) { item ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp)
+            items(state.filteredWords, key = { "pw_${it.savedWord.id}" }) { item ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        text = item.entry.word,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    PosPill(item.entry.pos)
-                                }
                                 Text(
-                                    text = item.entry.meaningVi,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
+                                    text = item.entry.word,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
                                 )
-                                Text(
-                                    text = buildString {
-                                        if (state.selectedFolderId == null) {
-                                            append("${item.savedWord.folderName} • ")
-                                        }
-                                        append("EF ${String.format(Locale.US, "%.2f", item.savedWord.easeFactor)}")
-                                        append(" • Chu kỳ ${item.savedWord.intervalDays} ngày")
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                PosPill(item.entry.pos)
                             }
-                            Row {
-                                IconButton(onClick = { onSpeakWord(item.entry.word) }) {
-                                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Phát âm")
-                                }
-                                IconButton(onClick = { onDeleteWord(item.savedWord.id) }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Xóa khỏi sổ tay")
-                                }
+                            Text(
+                                text = item.entry.meaningVi,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = buildString {
+                                    if (state.selectedFolderId == null) {
+                                        append("${item.savedWord.folderName} • ")
+                                    }
+                                    append("EF ${String.format(Locale.US, "%.2f", item.savedWord.easeFactor)}")
+                                    append(" • Chu kỳ ${item.savedWord.intervalDays} ngày")
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Row {
+                            IconButton(onClick = { onSpeakWord(item.entry.word) }) {
+                                Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Phát âm")
+                            }
+                            IconButton(onClick = { onDeleteWord(item.savedWord.id) }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Xóa khỏi sổ tay")
                             }
                         }
                     }
                 }
             }
         }
+
+        // 3. Section 2: "Kho chủ đề A1–C2 • IELTS • TOEIC"
+        item(key = "builtin_packs_header") {
+            val activeFilter = state.selectedCefrFilter
+            val mascotState = mascotStateForVocabFilter(activeFilter)
+            val mascotTip = when (activeFilter?.uppercase()) {
+                "IELTS" -> "Chú Dúi Học Giả đồng hành luyện IELTS Academic — chú ý collocation & từ học thuật nhé!"
+                "TOEIC" -> "Chú Dúi Học Giả luyện TOEIC công sở — nắm chắc cụm từ giao dịch & vận hành!"
+                "B2", "C1", "C2" -> "Chế độ Học Giả $activeFilter — nâng tầm sắc thái từ vựng & tư duy học thuật!"
+                else -> "Chọn cấp độ A1–C2 hoặc nhánh luyện thi IELTS / TOEIC rồi bấm Học ngay!"
+            }
+
+            Column(
+                modifier = Modifier.padding(top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "Kho chủ đề A1–C2 • IELTS • TOEIC",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+
+                DuiMascotView(
+                    state = mascotState,
+                    size = 56.dp,
+                    messageBubble = mascotTip,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                val filterChips = listOf<Pair<String?, String>>(null to "Tất cả") +
+                    VocabPackLevel.entries.map { it.code to it.labelVi }
+
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(vertical = 2.dp)
+                ) {
+                    items(filterChips, key = { it.first ?: "ALL" }) { (levelCode, label) ->
+                        val selected = state.selectedCefrFilter == levelCode
+                        val chipTint = when (levelCode) {
+                            "IELTS" -> CefrIeltsFg
+                            "TOEIC" -> CefrToeicFg
+                            "C1", "C2" -> CefrAdvancedFg
+                            "B1", "B2" -> CefrIntermediateFg
+                            else -> Color(0xFF0D9488)
+                        }
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onSelectCefrFilter(levelCode) },
+                            label = { Text(label, fontWeight = FontWeight.SemiBold) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = chipTint.copy(alpha = 0.16f),
+                                selectedLabelColor = chipTint
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        if (state.builtInTopicFolders.isEmpty()) {
+            item(key = "builtin_loading") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        if (state.isLoadingBuiltInPack) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.2.dp
+                            )
+                        }
+                        Text(
+                            text = "Đang nạp bộ từ vựng ${state.selectedCefrFilter ?: "mẫu"}...",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        } else {
+            items(state.builtInTopicFolders, key = { "topic_${it.id}" }) { topic ->
+                BuiltInTopicCard(
+                    folder = topic,
+                    onStudyNow = { onStartBuiltInTopic(topic.id) }
+                )
+            }
+        }
+
+        item(key = "bottom_spacer") {
+            Spacer(modifier = Modifier.height(12.dp))
+        }
     }
+}
+
+@Composable
+private fun BuiltInTopicCard(
+    folder: WordFolderUi,
+    onStudyNow: () -> Unit
+) {
+    val accent = parseFolderColor(folder.colorHex, Color(0xFF0D9488))
+    val total = folder.totalCount.coerceAtLeast(1)
+    val progress = (folder.masteredCount.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
+        shadowElevation = 1.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(accent.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = mapTopicIcon(folder.iconName),
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = folder.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    folder.cefrLevel?.let { CefrPill(it) }
+                }
+
+                Text(
+                    text = "${folder.masteredCount}/${folder.totalCount} đã thuộc",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(999.dp)),
+                    color = Color(0xFF0D9488),
+                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                )
+            }
+
+            Button(
+                onClick = onStudyNow,
+                shape = RoundedCornerShape(14.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF0D9488),
+                    contentColor = Color.White
+                )
+            ) {
+                Text(
+                    text = "Học ngay",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+private fun mapTopicIcon(iconName: String): ImageVector = when (iconName.lowercase()) {
+    "family", "groups" -> Icons.Default.Groups
+    "restaurant" -> Icons.Default.Restaurant
+    "schedule" -> Icons.Default.Schedule
+    "home" -> Icons.Default.Home
+    "wb_sunny" -> Icons.Default.WbSunny
+    "flight" -> Icons.Default.Flight
+    "shopping_bag" -> Icons.Default.ShoppingBag
+    "favorite" -> Icons.Default.Favorite
+    "school" -> Icons.Default.School
+    "headphones" -> Icons.Default.Headphones
+    "work" -> Icons.Default.Work
+    "devices" -> Icons.Default.Devices
+    "eco" -> Icons.Default.Park
+    "forum" -> Icons.Default.Forum
+    "trending_up" -> Icons.AutoMirrored.Filled.TrendingUp
+    "article" -> Icons.AutoMirrored.Filled.Article
+    "science" -> Icons.Default.Science
+    "psychology" -> Icons.Default.Psychology
+    "policy" -> Icons.Default.Policy
+    "biotech" -> Icons.Default.Biotech
+    "account_balance" -> Icons.Default.AccountBalance
+    "balance" -> Icons.Default.Balance
+    "record_voice_over" -> Icons.Default.RecordVoiceOver
+    "auto_stories" -> Icons.Default.AutoStories
+    "public" -> Icons.Default.Public
+    "gavel" -> Icons.Default.Gavel
+    "handshake" -> Icons.Default.Handshake
+    "local_shipping" -> Icons.Default.LocalShipping
+    else -> Icons.Default.Folder
 }
 
 @Composable
@@ -568,6 +860,10 @@ private fun FlashcardReviewMode(
     sessionTotal: Int,
     sessionCompleted: Boolean,
     sessionRecap: SrsSessionRecapUi?,
+    showFlashcardImages: Boolean,
+    flashcardImageOnFront: Boolean,
+    onToggleShowImages: (Boolean) -> Unit,
+    onToggleImageOnFront: (Boolean) -> Unit,
     onOpenLearningSummary: () -> Unit,
     onBack: () -> Unit,
     onToggleFlip: () -> Unit,
@@ -580,6 +876,7 @@ private fun FlashcardReviewMode(
         animationSpec = tween(durationMillis = 460, easing = FastOutSlowInEasing),
         label = "flashcard_flip_3d"
     )
+    var showCardSettingsMenu by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -592,27 +889,97 @@ private fun FlashcardReviewMode(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
                 }
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
-            Text(
-                text = "${reviewedCount.coerceAtMost(sessionTotal)} / $sessionTotal",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "${reviewedCount.coerceAtMost(sessionTotal)} / $sessionTotal",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Color(0xFF0D9488),
+                    fontWeight = FontWeight.Bold
+                )
+                Box {
+                    IconButton(onClick = { showCardSettingsMenu = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Tune,
+                            contentDescription = "Cài đặt thẻ Flashcard"
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showCardSettingsMenu,
+                        onDismissRequest = { showCardSettingsMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = "Hiển thị ảnh minh họa",
+                                        modifier = Modifier.padding(end = 12.dp)
+                                    )
+                                    Switch(
+                                        checked = showFlashcardImages,
+                                        onCheckedChange = null
+                                    )
+                                }
+                            },
+                            onClick = {
+                                onToggleShowImages(!showFlashcardImages)
+                            }
+                        )
+                        if (showFlashcardImages) {
+                            DropdownMenuItem(
+                                text = {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = "Đặt ảnh ở mặt trước",
+                                            modifier = Modifier.padding(end = 12.dp)
+                                        )
+                                        Switch(
+                                            checked = flashcardImageOnFront,
+                                            onCheckedChange = null
+                                        )
+                                    }
+                                },
+                                onClick = {
+                                    onToggleImageOnFront(!flashcardImageOnFront)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         val progress = if (sessionTotal > 0) reviewedCount.toFloat() / sessionTotal.toFloat() else 0f
         LinearProgressIndicator(
             progress = { progress.coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(999.dp)),
+            color = Color(0xFF0D9488),
+            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
         )
 
         if (sessionCompleted || card == null) {
@@ -642,7 +1009,8 @@ private fun FlashcardReviewMode(
                     cameraDistance = 14f * density
                 }
                 .clickable { onToggleFlip() },
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+            shape = RoundedCornerShape(24.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             colors = CardDefaults.cardColors(
                 containerColor = if (rotation <= 90f) {
                     MaterialTheme.colorScheme.surface
@@ -656,7 +1024,8 @@ private fun FlashcardReviewMode(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(24.dp),
+                        .verticalScroll(rememberScrollState())
+                        .padding(20.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -666,11 +1035,24 @@ private fun FlashcardReviewMode(
                             Text(
                                 listOfNotNull(
                                     card.item.savedWord.folderName,
-                                    card.item.entry.cefrLevel
+                                    card.displayLevel
                                 ).joinToString(" • ")
                             )
                         }
                     )
+                    if (showFlashcardImages && flashcardImageOnFront) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        FlashcardIllustrationCard(
+                            imageUrl = card.resolvedImageUrl,
+                            isResolving = card.isResolvingImage,
+                            visualMeta = card.visualMeta,
+                            fallbackWord = card.item.entry.word,
+                            partOfSpeech = card.item.entry.pos,
+                            levelCode = card.displayLevel,
+                            topicIcon = mapTopicIcon(card.visualMeta?.iconName ?: "school"),
+                            height = 142.dp
+                        )
+                    }
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = card.item.entry.word,
@@ -681,9 +1063,9 @@ private fun FlashcardReviewMode(
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PosPill(card.item.entry.pos)
-                        card.item.entry.cefrLevel?.let { CefrPill(it) }
+                        card.displayLevel?.let { CefrPill(it) }
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         IpaAudioPill(
                             accentLabel = "UK",
@@ -696,7 +1078,7 @@ private fun FlashcardReviewMode(
                             onClick = { onSpeak(card.item.entry.word, TtsAccent.US) }
                         )
                     }
-                    Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.height(22.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Default.Refresh,
@@ -727,11 +1109,17 @@ private fun FlashcardReviewMode(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = card.item.entry.word,
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = card.item.entry.word,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                card.displayLevel?.let { CefrPill(it) }
+                            }
                             Text(
                                 text = "${card.item.entry.pos} • ${card.item.entry.ipaUs}",
                                 style = MaterialTheme.typography.bodySmall,
@@ -750,6 +1138,19 @@ private fun FlashcardReviewMode(
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold
                     )
+
+                    if (showFlashcardImages && !flashcardImageOnFront) {
+                        FlashcardIllustrationCard(
+                            imageUrl = card.resolvedImageUrl,
+                            isResolving = card.isResolvingImage,
+                            visualMeta = card.visualMeta,
+                            fallbackWord = card.item.entry.word,
+                            partOfSpeech = card.item.entry.pos,
+                            levelCode = card.displayLevel,
+                            topicIcon = mapTopicIcon(card.visualMeta?.iconName ?: "school"),
+                            height = 136.dp
+                        )
+                    }
 
                     if (card.examples.isNotEmpty()) {
                         Text(

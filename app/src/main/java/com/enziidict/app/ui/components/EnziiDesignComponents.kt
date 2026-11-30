@@ -48,8 +48,12 @@ import com.enziidict.app.ui.theme.CefrAdvancedBg
 import com.enziidict.app.ui.theme.CefrAdvancedFg
 import com.enziidict.app.ui.theme.CefrBeginnerBg
 import com.enziidict.app.ui.theme.CefrBeginnerFg
+import com.enziidict.app.ui.theme.CefrIeltsBg
+import com.enziidict.app.ui.theme.CefrIeltsFg
 import com.enziidict.app.ui.theme.CefrIntermediateBg
 import com.enziidict.app.ui.theme.CefrIntermediateFg
+import com.enziidict.app.ui.theme.CefrToeicBg
+import com.enziidict.app.ui.theme.CefrToeicFg
 
 class EnziiHaptics(private val view: View) {
     fun lightTap() {
@@ -141,6 +145,8 @@ fun PosPill(pos: String, modifier: Modifier = Modifier) {
 fun CefrPill(level: String, modifier: Modifier = Modifier) {
     val normalized = level.trim().uppercase()
     val (bg, fg) = when {
+        normalized == "IELTS" -> CefrIeltsBg to CefrIeltsFg
+        normalized == "TOEIC" -> CefrToeicBg to CefrToeicFg
         normalized.startsWith("A") -> CefrBeginnerBg to CefrBeginnerFg
         normalized.startsWith("B") -> CefrIntermediateBg to CefrIntermediateFg
         else -> CefrAdvancedBg to CefrAdvancedFg

@@ -1,8 +1,8 @@
 # Trạng thái Dự án — Enzii Dict (`com.enziidict.app`)
 
-> **Cập nhật lần cuối**: 2026-11-30 (00:25)  
-> **Phiên gần nhất**: [015_focus-app-lock-3-lop-ben-bi.md](./sessions/015_focus-app-lock-3-lop-ben-bi.md)  
-> **Trạng thái build**: `BUILD SUCCESSFUL` — **54/54** unit & Robolectric tests đạt (`testDebugUnitTest`, 17 suites), Room **v4** (`dictionary.db` = `32.06 MB`), `assembleDebug` (`99,243,193` bytes = `94.65 MB`), phát hành tag **`v0.5.0`** lên GitHub.
+> **Cập nhật lần cuối**: 2026-11-30 (19:37)  
+> **Phiên gần nhất**: [019_hinh-anh-minh-hoa-flashcard-coil.md](./sessions/019_hinh-anh-minh-hoa-flashcard-coil.md)  
+> **Trạng thái build**: `BUILD SUCCESSFUL` — **64/64** unit & Robolectric tests đạt (`testDebugUnitTest`, 19 suites), Room **v5** (`dictionary.db` = `32.07 MB`), `assembleDebug` (`99,314,170` bytes = `~94.71 MB`) — đã phát hành **`v0.6.0`** trên `origin/main`.
 
 ---
 
@@ -48,9 +48,15 @@ c:\O_D\app học tiếng anh\
 │       ├── 012_nap-tu-dien-fvdp-109k.md                 # Nhật ký nạp bộ FVDP 113.933 từ, DictionaryPackUpgrader & benchmark
 │       ├── 013_focus-app-lock-va-mo-khan-cap.md         # Nhật ký Focus App Lock, AppBlockerService, BlockedAppActivity & Room v4
 │       ├── 014_fix-gemini-404-va-live-speaking.md       # Nhật ký sửa lỗi Gemini HTTP 404, Model Discovery & Live Speaking fallback
-│       └── 015_focus-app-lock-3-lop-ben-bi.md           # Nhật ký nâng cấp Focus Lock 3 lớp chống vuốt tắt đa nhiệm
+│       ├── 015_focus-app-lock-3-lop-ben-bi.md           # Nhật ký nâng cấp Focus Lock 3 lớp chống vuốt tắt đa nhiệm
+│       ├── 016_tong-ket-phien-focus-lock-3-lop-va-phat-hanh-v0-5-0.md # Tổng kết Focus Lock 3 lớp, hoàn tác Flashcard & phát hành v0.5.0
+│       ├── 017_kho-tu-vung-mau-a1-b1.md                 # Nhật ký Kho bộ từ vựng mẫu CEFR A1-B1 (240 từ), Room v5 & Hub 2 khu vực
+│       ├── 018_mo-rong-tu-vung-b1-c2-ielts-toeic.md     # Nhật ký mở rộng kho từ vựng B1-C2, IELTS, TOEIC (38 chủ đề, 595 từ), Dúi SMART & Coil cache
+│       └── 019_hinh-anh-minh-hoa-flashcard-coil.md      # Nhật ký Ảnh minh họa Flashcard (Coil 50MB cache, VocabImageResolver, Shimmer & Vector fallback)
 ├── scripts/
 │   ├── build_dictionary_db.py           # Parse FVDP 109K / Wiktionary JSONL / seed -> assets/dictionary.db
+│   ├── generate_vocab_packs_a1_b1.py    # Sinh bộ dữ liệu mẫu CEFR A1-B1 (15 chủ đề, 240 từ) -> assets/vocab_packs_a1_b1.json
+│   ├── generate_vocab_packs_advanced.py # Sinh các gói B1-C2 (195 từ), IELTS (80 từ) và TOEIC (80 từ) không trùng lặp
 │   ├── export_keystore_base64.ps1       # Xuất enzii-release.jks sang Base64 vào Clipboard cho GitHub Secrets
 │   └── optimize_mascot_assets.py        # Nén logo/5 sắc thái chú Dúi sang WebP + Adaptive Icon
 ├── tools/dict-builder/
@@ -60,33 +66,33 @@ c:\O_D\app học tiếng anh\
 └── app/src/
     ├── main/
     │   ├── AndroidManifest.xml          # MainActivity + QuickLookupActivity + BlockedAppActivity + AppBlockerService
-    │   ├── assets/dictionary.db         # Pre-packaged SQLite DB v4 (113.933 từ + 5 bài đọc + 7 thẻ mẫu + focus_lock_config, 32.06 MB)
+    │   ├── assets/                      # dictionary.db (32.07 MB) + vocab_packs_a1_b1.json + vocab_packs_b1_c2.json + vocab_pack_ielts.json + vocab_pack_toeic.json
     │   ├── res/                         # drawable-nodpi (7 WebP chú Dúi 85.6 KB) & Adaptive Icon (#0D9488 / #F59E0B)
     │   └── java/com/enziidict/app/
-    │       ├── MainActivity.kt          # EnziiSplashOverlay + DictionaryPackUpgrader + đồng bộ Focus Lock + 5 tab đáy + các màn phụ
+    │       ├── MainActivity.kt          # EnziiSplashOverlay + DictionaryPackUpgrader + VocabPackSeeder + đồng bộ Focus Lock + 5 tab đáy
     │       ├── ui/
-    │       │   ├── theme/               # Color.kt, Type.kt, Theme.kt (Light & Dark Mode)
-    │       │   └── components/          # BentoCard, DuiMascotView (MascotMood/MascotLevel), PosPill, CefrPill, IpaAudioPill, EnziiHaptics
-    │       ├── data/local/              # EnziiDatabase (v4), EnziiDatabaseMigrations (1->2->3->4), DatabaseModule, entity/ & dao/
+    │       │   ├── theme/               # Color.kt, Type.kt, Theme.kt (Light & Dark Mode + badge IELTS/TOEIC)
+    │       │   └── components/          # BentoCard, DuiMascotView (SMART cho nhóm nâng cao), FlashcardIllustrationCard (Coil 50MB + Shimmer + Vector Fallback), PosPill, CefrPill, IpaAudioPill, EnziiHaptics
+    │       ├── data/local/              # EnziiDatabase (v5), EnziiDatabaseMigrations (1->2->3->4->5), DatabaseModule, entity/ & dao/
     │       ├── core/
-    │       │   ├── model/               # Dictionary, SRS, Speaking, Grammar, Reading models
-    │       │   ├── database/            # DictionaryRepository, DictionaryPackUpgrader, LearningProgressRepository & FocusLockRepository
+    │       │   ├── model/               # Dictionary, SRS, Speaking, Grammar, Reading models + VocabPackLevel (A1–C2, IELTS, TOEIC)
+    │       │   ├── database/            # DictionaryRepository, DictionaryPackUpgrader, VocabPackSeeder (nạp tăng dần + Worker), VocabImageCatalog, LearningProgressRepository & FocusLockRepository
     │       │   ├── audio/               # TtsManager, OnlineAudioPlayer, LiveAudioManager, ShadowingAudioController, ShadowingSpeechRecognizer, PronunciationScorer
-    │       │   ├── network/             # SecureApiKeyStore, SettingsDataStore, GeminiModelCatalogService, GeminiSpeakingTurnService, OfflineMlKitTranslator, OnlineDictionaryRepository, AppUpdateManager, GeminiGrammarService, GeminiLiveClient, SpeakingEvaluationService, GeminiShadowingCoachService
+    │       │   ├── network/             # SecureApiKeyStore, SettingsDataStore (cấu hình ảnh Flashcard), VocabImageResolver (Wikimedia/Wikipedia + URL cache), GeminiModelCatalogService, GeminiSpeakingTurnService, OfflineMlKitTranslator, OnlineDictionaryRepository, AppUpdateManager, GeminiGrammarService, GeminiLiveClient, SpeakingEvaluationService, GeminiShadowingCoachService
     │       │   └── notification/        # EnziiNotificationHelper (Daily, Word, Focus Lock), StudyNotificationScheduler, DailyStudyReminderWorker, DailyWordNotificationWorker
     │       └── feature/
     │           ├── home/                # HomeScreen (Tooltip chú Dúi, Streak Hero + Dúi HAPPY/SLEEPY, 3 Daily Quests, SRS due, lối vào Shadowing & Focus App Lock)
-    │           ├── progress/            # LearningSummaryScreen, LearningSummaryViewModel & SessionRecapComponents (Recap Flashcard/Speaking)
+    │           ├── progress/            # LearningSummaryScreen, LearningSummaryViewModel & SessionRecapComponents (Recap Flashcard/Speaking + Dúi SMART cho B2–C2/IELTS/TOEIC)
     │           ├── dictionary/          # DictionaryScreen (113.933 từ offline + Online, gợi ý chú Dúi INQUISITIVE)
     │           ├── quicklookup/         # QuickLookupActivity (popup nổi ACTION_PROCESS_TEXT)
-    │           ├── srs/                 # FlashcardScreen (lật 3D SM-2, quản lý thư mục, Recap sau phiên)
+    │           ├── srs/                 # FlashcardScreen (Hub 2 khu vực, lật 3D SM-2, Ảnh minh họa 4English + menu cài đặt bật/tắt & mặt trước/sau, Recap sau phiên)
     │           ├── reading/             # ReadingScreen (5 bài A2–C1, chạm từ tra BottomSheet, Shadowing từng đoạn)
     │           ├── translate/           # TranslateScreen (Tầng 1 ML Kit Offline + Tầng 2 Gemini Grammar Breakdown)
     │           ├── speaking/            # SpeakingScreen (Dúi theo cấp độ BEGINNER/INTERMEDIATE/ADVANCED + FOCUSED khi gọi, Live PCM + AEC) & SpeakingHistoryScreen
     │           ├── shadowing/           # ShadowingScreen (Dúi FOCUSED/HAPPY/INQUISITIVE, chunks, 0.75x–1.15x, loop, ghi âm đối chiếu, AI stress/linking)
     │           ├── focuslock/           # FocusLockScreen, FocusLockViewModel, FocusLockPermissions, EnziiAppLockAccessibilityService, AppBlockerService, FocusLockResilience & BlockedAppActivity
     │           └── settings/            # SettingsScreen (BYOK API Key AES-256, model Gemini, Theme, gói offline ML Kit, thông báo WorkManager, lối vào Focus App Lock)
-    └── test/java/com/enziidict/app/     # 17 bộ test (54 test cases) — 100% PASS
+    └── test/java/com/enziidict/app/     # 19 bộ test (64 test cases) — 100% PASS
 ```
 
 ---
@@ -111,12 +117,14 @@ c:\O_D\app học tiếng anh\
 - [x] **Thông báo Học tập Thông minh (`core/notification`, `WorkManager`)**: Xin quyền `POST_NOTIFICATIONS` trên Android 13+, nhắc học giữ Streak (`DailyStudyReminderWorker` với `TimePickerDialog`), thông báo Từ vựng / Mẫu câu mỗi ngày (`DailyWordNotificationWorker` 1–2 lần/ngày, `BigTextStyle`) kèm nút hành động & Deep Link mở thẳng Từ điển/Flashcard/Shadowing.
 - [x] **Focus App Lock 3 Lớp Bền Bỉ & Mở khẩn cấp (`feature/focuslock`, Room v4)**: `EnziiAppLockAccessibilityService` (bắt `TYPE_WINDOW_STATE_CHANGED` tức thì & không bị kill khi vuốt tắt app), `AppBlockerService` (`START_STICKY` + `onTaskRemoved()` lên lịch `AlarmManager` + `WorkManager` watchdog 15p + `BOOT_COMPLETED` receiver), kiểm tra 3 quyền thiết yếu Xanh/Đỏ (Trợ năng, Overlay, Pin không hạn chế) + hướng dẫn Autostart OEM, bảo vệ tuyệt đối Enzii Dict / Settings / Dialer khẩn cấp và cơ chế mở khẩn cấp tự reset qua ngày mới.
 - [x] **Tự động Đồng bộ Model Gemini & Sửa Live Speaking (`GeminiModelCatalogService`, `GeminiSpeakingTurnService`, `GeminiLiveClient`)**: Truy vấn `/v1beta/models` kiểm tra Key & tải model khả dụng ngay trong Cài đặt, tự phục hồi HTTP 404 trên toàn bộ dịch vụ REST, hỗ trợ binary frame (`ByteString`) + `setupComplete` gate cho WebSocket và fallback **AI Giọng nói (STT + Gemini + TTS)** mượt mà trên mọi tài khoản/API Key.
+- [x] **Kho Bộ Từ Vựng Mẫu Mở Rộng (`A1–C2`, `IELTS`, `TOEIC`) (`vocab_packs_*.json`, `VocabPackSeeder`, `VocabImageCatalog`)**: Tổng cộng **38 chủ đề, 595 từ** tách riêng theo 4 file JSON (`vocab_packs_a1_b1.json` 240 từ, `vocab_packs_b1_c2.json` 195 từ, `vocab_pack_ielts.json` 80 từ, `vocab_pack_toeic.json` 80 từ) đầy đủ IPA, nghĩa, `collocation`, ví dụ song ngữ, `imageQuery`; nạp nhanh `A1–B1` khi mở app, nạp tức thì gói được chạm trên UI (`seedForLevelIfNeeded`) và đồng bộ nền phần còn lại qua `WorkManager` (`setInitialDelay(4s)`), hoàn toàn idempotent bảo toàn dữ liệu cá nhân; hiển thị chú Dúi Học Giả (`MascotMood.SMART`) cho nhóm `B2–C2`/`IELTS`/`TOEIC`.
+- [x] **Hình ảnh Minh họa Trực quan Flashcard (`VocabImageResolver`, `FlashcardIllustrationCard`, Coil 50MB Cache)**: Nạp thumbnail từ Wikipedia REST / Wikimedia Commons theo `imageQuery` & từ loại (`User-Agent` chuẩn), lưu cache URL (`SharedPreferences`) + `DiskCache` 50MB (`respectCacheHeaders(false)`) hiển thị tức thì offline ở các lần ôn sau, shimmer loading khi nạp lần đầu, fallback đồ họa vector biểu tượng chủ đề thẩm mỹ khi offline/từ trừu tượng, kèm menu góc trên phải cho phép bật/tắt **"Hiển thị ảnh minh họa"** và chọn **"Đặt ảnh ở mặt trước"** / mặt sau.
 
 ### Bước Tiếp Theo Cần Làm Khi Mở Lại Dự Án (Thứ tự Ưu tiên)
-1. **Cập nhật OTA bản `v0.5.0` lên điện thoại thật & kiểm thử Focus App Lock 3 lớp**:
-   - Đợi GitHub Actions hoàn tất build bản ký số `v0.5.0`, mở Enzii Dict → **Cài đặt → Kiểm tra cập nhật** để tải về.
-   - Bật đủ **3 quyền thiết yếu** (Trợ năng, Hiển thị trên ứng dụng khác, Không hạn chế pin) + Autostart OEM, khóa thử TikTok/Facebook, vuốt tắt Enzii Dict khỏi Recent Apps rồi kiểm tra màn hình chặn.
+1. **Kiểm tra cập nhật OTA `v0.6.0` trên điện thoại thật** từ GitHub Releases và trải nghiệm Kho từ vựng `A1–C2` / `IELTS` / `TOEIC` cùng ảnh minh họa Flashcard.
 2. **Mở rộng Lịch sử tra cứu & Lịch sử dịch**:
+   - Lưu lịch sử tra từ và lịch sử dịch xuống Room để xem lại offline nhanh từ tab Từ điển / Dịch.
+3. **Mở rộng Lịch sử tra cứu & Lịch sử dịch**:
    - Lưu lịch sử tra từ và lịch sử dịch xuống Room để xem lại offline nhanh từ tab Từ điển / Dịch.
 
 ---

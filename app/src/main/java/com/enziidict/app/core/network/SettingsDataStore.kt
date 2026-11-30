@@ -66,7 +66,9 @@ data class UserSettings(
     val dailyWordEnabled: Boolean = false,
     val dailyWordFrequency: Int = 1,
     val dailyWordSource: DailyWordSource = DailyWordSource.MIXED,
-    val dismissedMascotTip: Boolean = false
+    val dismissedMascotTip: Boolean = false,
+    val showFlashcardImages: Boolean = true,
+    val flashcardImageOnFront: Boolean = true
 )
 
 @Singleton
@@ -91,6 +93,8 @@ class SettingsDataStore @Inject constructor(
         val DAILY_WORD_FREQUENCY = intPreferencesKey("daily_word_frequency")
         val DAILY_WORD_SOURCE = stringPreferencesKey("daily_word_source")
         val DISMISSED_MASCOT_TIP = booleanPreferencesKey("dismissed_mascot_tip")
+        val SHOW_FLASHCARD_IMAGES = booleanPreferencesKey("show_flashcard_images")
+        val FLASHCARD_IMAGE_ON_FRONT = booleanPreferencesKey("flashcard_image_on_front")
     }
 
     val settingsFlow: Flow<UserSettings> = context.settingsDataStore.data.map { prefs ->
@@ -139,13 +143,27 @@ class SettingsDataStore @Inject constructor(
             dailyWordEnabled = prefs[Keys.DAILY_WORD_ENABLED] ?: false,
             dailyWordFrequency = (prefs[Keys.DAILY_WORD_FREQUENCY] ?: 1).coerceIn(1, 2),
             dailyWordSource = wordSource,
-            dismissedMascotTip = prefs[Keys.DISMISSED_MASCOT_TIP] ?: false
+            dismissedMascotTip = prefs[Keys.DISMISSED_MASCOT_TIP] ?: false,
+            showFlashcardImages = prefs[Keys.SHOW_FLASHCARD_IMAGES] ?: true,
+            flashcardImageOnFront = prefs[Keys.FLASHCARD_IMAGE_ON_FRONT] ?: true
         )
     }
 
     suspend fun dismissMascotTip() {
         context.settingsDataStore.edit { prefs ->
             prefs[Keys.DISMISSED_MASCOT_TIP] = true
+        }
+    }
+
+    suspend fun saveShowFlashcardImages(enabled: Boolean) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.SHOW_FLASHCARD_IMAGES] = enabled
+        }
+    }
+
+    suspend fun saveFlashcardImageOnFront(onFront: Boolean) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.FLASHCARD_IMAGE_ON_FRONT] = onFront
         }
     }
 

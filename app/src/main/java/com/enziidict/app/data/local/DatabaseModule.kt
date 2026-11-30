@@ -40,7 +40,8 @@ object DatabaseModule {
             .addMigrations(
                 EnziiDatabaseMigrations.MIGRATION_1_2,
                 EnziiDatabaseMigrations.MIGRATION_2_3,
-                EnziiDatabaseMigrations.MIGRATION_3_4
+                EnziiDatabaseMigrations.MIGRATION_3_4,
+                EnziiDatabaseMigrations.MIGRATION_4_5
             )
             .build()
     }

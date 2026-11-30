@@ -35,7 +35,7 @@ import com.enziidict.app.data.local.entity.WordFolder
         FocusLockConfig::class,
         LockedAppEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 abstract class EnziiDatabase : RoomDatabase() {

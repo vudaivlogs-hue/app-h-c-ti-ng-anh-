@@ -8,7 +8,8 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "word_folders",
     indices = [
-        Index(name = "idx_word_folders_name_unique", value = ["name"], unique = true)
+        Index(name = "idx_word_folders_name_unique", value = ["name"], unique = true),
+        Index(name = "idx_word_folders_topic_key", value = ["topic_key"], unique = true)
     ]
 )
 data class WordFolder(
@@ -20,5 +21,11 @@ data class WordFolder(
     @ColumnInfo(name = "color_hex")
     val colorHex: String,
     @ColumnInfo(name = "created_at")
-    val createdAt: Long
+    val createdAt: Long,
+    @ColumnInfo(name = "is_built_in")
+    val isBuiltIn: Boolean = false,
+    @ColumnInfo(name = "cefr_level")
+    val cefrLevel: String? = null,
+    @ColumnInfo(name = "topic_key")
+    val topicKey: String? = null
 )

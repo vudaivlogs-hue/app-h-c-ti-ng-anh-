@@ -179,6 +179,33 @@ interface SavedWordDao {
             d.frequency_rank AS dict_frequency_rank
         FROM saved_words s
         INNER JOIN dictionary_entries d ON s.entry_id = d.id
+        WHERE s.folder_id = :folderId
+        ORDER BY s.next_review_at ASC, s.id ASC
+        LIMIT :limit
+        """
+    )
+    suspend fun getAllWordsByFolderId(
+        folderId: Long,
+        limit: Int = 30
+    ): List<SavedWordWithEntry>
+
+    @Query(
+        """
+        SELECT s.*,
+            d.id AS dict_id,
+            d.word AS dict_word,
+            d.word_normalized AS dict_word_normalized,
+            d.ipa_uk AS dict_ipa_uk,
+            d.ipa_us AS dict_ipa_us,
+            d.pos AS dict_pos,
+            d.meaning_vi AS dict_meaning_vi,
+            d.examples_json AS dict_examples_json,
+            d.synonyms_json AS dict_synonyms_json,
+            d.collocations_json AS dict_collocations_json,
+            d.cefr_level AS dict_cefr_level,
+            d.frequency_rank AS dict_frequency_rank
+        FROM saved_words s
+        INNER JOIN dictionary_entries d ON s.entry_id = d.id
         WHERE s.folder_name = :folderName AND s.next_review_at <= :nowMillis
         ORDER BY s.next_review_at ASC
         LIMIT :limit

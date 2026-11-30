@@ -89,7 +89,7 @@ class DictionaryRepository @Inject constructor(
         val cleaned = newName.trim()
         if (cleaned.isEmpty()) return false
         val current = wordFolderDao.findById(folderId) ?: return false
-        if (current.name == WordFolders.DEFAULT) return false
+        if (current.name == WordFolders.DEFAULT || current.isBuiltIn) return false
         val conflict = wordFolderDao.findByName(cleaned)
         if (conflict != null && conflict.id != folderId) return false
         wordFolderDao.renameFolder(folderId, cleaned)
@@ -99,7 +99,7 @@ class DictionaryRepository @Inject constructor(
 
     suspend fun deleteFolder(folderId: Long): Boolean {
         val current = wordFolderDao.findById(folderId) ?: return false
-        if (current.name == WordFolders.DEFAULT) return false
+        if (current.name == WordFolders.DEFAULT || current.isBuiltIn) return false
         wordFolderDao.deleteFolder(folderId)
         return true
     }

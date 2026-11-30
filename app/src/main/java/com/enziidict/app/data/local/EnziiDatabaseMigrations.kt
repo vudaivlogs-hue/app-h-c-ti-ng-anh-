@@ -224,4 +224,23 @@ object EnziiDatabaseMigrations {
             )
         }
     }
+
+    /**
+     * Schema v4 -> v5:
+     * - Extends `word_folders` with `is_built_in`, `cefr_level`, and `topic_key`
+     *   to support pre-packaged CEFR A1-B1 vocabulary topic packs alongside personal folders.
+     */
+    val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `word_folders` ADD COLUMN `is_built_in` INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE `word_folders` ADD COLUMN `cefr_level` TEXT")
+            db.execSQL("ALTER TABLE `word_folders` ADD COLUMN `topic_key` TEXT")
+            db.execSQL(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS `idx_word_folders_topic_key`
+                ON `word_folders` (`topic_key`)
+                """.trimIndent()
+            )
+        }
+    }
 }

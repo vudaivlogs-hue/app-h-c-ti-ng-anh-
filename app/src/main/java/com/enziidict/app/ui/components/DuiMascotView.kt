@@ -59,6 +59,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.enziidict.app.R
 import com.enziidict.app.core.model.SpeakingLevel
+import com.enziidict.app.core.model.VocabPackLevel
+import com.enziidict.app.ui.theme.CefrIeltsFg
+import com.enziidict.app.ui.theme.CefrToeicFg
 import kotlinx.coroutines.delay
 
 enum class MascotMood(
@@ -98,8 +101,34 @@ enum class MascotLevel(
 
 data class MascotState(
     val mood: MascotMood = MascotMood.INQUISITIVE,
-    val level: MascotLevel? = null
+    val level: MascotLevel? = null,
+    val badgeOverride: String? = null
 )
+
+fun mascotStateForVocabFilter(levelCode: String?): MascotState {
+    val normalized = levelCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+    return when {
+        VocabPackLevel.isHighLevelCode(normalized) -> MascotState(
+            mood = MascotMood.SMART,
+            level = MascotLevel.ADVANCED,
+            badgeOverride = normalized
+        )
+        normalized == "A1" || normalized == "A2" -> MascotState(
+            mood = MascotMood.INQUISITIVE,
+            level = MascotLevel.BASIC,
+            badgeOverride = normalized
+        )
+        normalized == "B1" -> MascotState(
+            mood = MascotMood.INQUISITIVE,
+            level = MascotLevel.INTERMEDIATE,
+            badgeOverride = "B1"
+        )
+        else -> MascotState(
+            mood = MascotMood.INQUISITIVE,
+            level = null
+        )
+    }
+}
 
 @Composable
 fun DuiMascotView(
@@ -123,7 +152,13 @@ fun DuiMascotView(
         label = "mascot_press_scale"
     )
 
-    val borderColor = state.level?.accentColor ?: when (state.mood) {
+    val badgeAccentColor = when {
+        state.badgeOverride.equals("IELTS", ignoreCase = true) -> CefrIeltsFg
+        state.badgeOverride.equals("TOEIC", ignoreCase = true) -> CefrToeicFg
+        else -> state.level?.accentColor
+    }
+
+    val borderColor = badgeAccentColor ?: when (state.mood) {
         MascotMood.HAPPY -> Color(0xFFF59E0B)
         MascotMood.FOCUSED, MascotMood.INQUISITIVE -> Color(0xFF0D9488)
         MascotMood.SLEEPY -> Color(0xFF64748B)
@@ -183,17 +218,19 @@ fun DuiMascotView(
                 }
             }
 
-            state.level?.let { lvl ->
+            val bottomBadgeText = state.badgeOverride ?: state.level?.cefrBadge
+            val bottomBadgeBg = badgeAccentColor ?: state.level?.accentColor
+            if (bottomBadgeText != null && bottomBadgeBg != null) {
                 Surface(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 1.dp),
                     shape = RoundedCornerShape(50),
-                    color = lvl.accentColor,
+                    color = bottomBadgeBg,
                     shadowElevation = 2.dp
                 ) {
                     Text(
-                        text = lvl.cefrBadge,
+                        text = bottomBadgeText,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,

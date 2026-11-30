@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.enziidict.app.core.database.DictionaryPackUpgrader
 import com.enziidict.app.core.database.FocusLockRepository
 import com.enziidict.app.core.database.FocusLockStatus
+import com.enziidict.app.core.database.VocabPackSeeder
 import com.enziidict.app.core.model.SpeakingTopic
 import com.enziidict.app.core.network.AppThemeMode
 import com.enziidict.app.core.network.AppUpdateManager
@@ -99,6 +100,9 @@ class MainActivity : ComponentActivity() {
     lateinit var dictionaryPackUpgrader: DictionaryPackUpgrader
 
     @Inject
+    lateinit var vocabPackSeeder: VocabPackSeeder
+
+    @Inject
     lateinit var focusLockRepository: FocusLockRepository
 
     private val pendingNotificationIntent = MutableStateFlow<Intent?>(null)
@@ -123,6 +127,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 launch {
                     dictionaryPackUpgrader.upgradeIfNeeded()
+                    vocabPackSeeder.seedCoreIfNeeded()
                 }
                 launch {
                     focusLockRepository.resetEmergencyIfNewDay()

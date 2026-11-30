@@ -228,13 +228,15 @@ fun SaveToFolderBottomSheet(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
 
+            val personalFolders = remember(folders) { folders.filter { !it.folder.isBuiltIn } }
+
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 320.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(folders, key = { it.folder.id }) { item ->
+                items(personalFolders, key = { it.folder.id }) { item ->
                     val isSaved = item.folder.id in savedFolderIds
                     val accent = parseFolderColor(item.folder.colorHex, MaterialTheme.colorScheme.primary)
                     Surface(

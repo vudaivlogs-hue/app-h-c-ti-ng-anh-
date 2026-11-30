@@ -88,11 +88,17 @@ CREATE TABLE word_folders (
     name TEXT NOT NULL,
     icon_name TEXT NOT NULL,
     color_hex TEXT NOT NULL,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    is_built_in INTEGER NOT NULL,
+    cefr_level TEXT,
+    topic_key TEXT
 );
 
 CREATE UNIQUE INDEX idx_word_folders_name_unique
 ON word_folders (name);
+
+CREATE UNIQUE INDEX idx_word_folders_topic_key
+ON word_folders (topic_key);
 
 CREATE TABLE saved_words (
     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -1532,8 +1538,9 @@ def build_database(fvdp_path: Path | None, wiktionary_path: Path | None, use_def
         for fname, icon_name, color_hex, created_at in preset_folders:
             cur = conn.execute(
                 """
-                INSERT OR IGNORE INTO word_folders (name, icon_name, color_hex, created_at)
-                VALUES (?, ?, ?, ?)
+                INSERT OR IGNORE INTO word_folders (
+                    name, icon_name, color_hex, created_at, is_built_in, cefr_level, topic_key
+                ) VALUES (?, ?, ?, ?, 0, NULL, NULL)
                 """,
                 (fname, icon_name, color_hex, created_at),
             )

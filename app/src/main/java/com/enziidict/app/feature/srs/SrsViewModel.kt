@@ -6,11 +6,16 @@ import com.enziidict.app.core.audio.TtsAccent
 import com.enziidict.app.core.audio.TtsManager
 import com.enziidict.app.core.database.DictionaryRepository
 import com.enziidict.app.core.database.LearningProgressRepository
+import com.enziidict.app.core.database.VocabImageCatalog
+import com.enziidict.app.core.database.VocabPackSeeder
+import com.enziidict.app.core.database.VocabVisualMeta
 import com.enziidict.app.core.model.CollocationItem
 import com.enziidict.app.core.model.ExampleItem
 import com.enziidict.app.core.model.ReviewGrade
+import com.enziidict.app.core.model.VocabPackLevel
 import com.enziidict.app.core.model.WordFolders
 import com.enziidict.app.core.network.SettingsDataStore
+import com.enziidict.app.core.network.VocabImageResolver
 import com.enziidict.app.data.local.dao.SavedWordDao
 import com.enziidict.app.data.local.dao.SavedWordWithEntry
 import com.enziidict.app.data.local.dao.WordFolderDao
@@ -20,9 +25,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -32,10 +39,15 @@ data class WordFolderUi(
     val id: Long,
     val name: String,
     val colorHex: String,
+    val iconName: String = "folder",
     val totalCount: Int,
     val dueCount: Int,
+    val masteredCount: Int = 0,
     val isDefault: Boolean,
-    val isPreset: Boolean
+    val isPreset: Boolean,
+    val isBuiltIn: Boolean = false,
+    val cefrLevel: String? = null,
+    val topicKey: String? = null
 )
 
 data class FlashcardCardUi(
@@ -43,7 +55,11 @@ data class FlashcardCardUi(
     val examples: List<ExampleItem>,
     val collocations: List<CollocationItem>,
     val synonyms: List<String>,
-    val intervalPreviews: Map<ReviewGrade, String>
+    val intervalPreviews: Map<ReviewGrade, String>,
+    val visualMeta: VocabVisualMeta? = null,
+    val displayLevel: String? = null,
+    val resolvedImageUrl: String? = null,
+    val isResolvingImage: Boolean = false
 )
 
 data class SrsSessionRecapUi(
@@ -54,16 +70,26 @@ data class SrsSessionRecapUi(
     val streakAfter: Int,
     val streakIncreased: Boolean,
     val freezeUsedCount: Int,
-    val goalJustCompleted: Boolean
+    val goalJustCompleted: Boolean,
+    val levelCode: String? = null
 )
 
 data class SrsUiState(
     val folders: List<WordFolderUi> = emptyList(),
+    val personalFolders: List<WordFolderUi> = emptyList(),
+    val builtInTopicFolders: List<WordFolderUi> = emptyList(),
+    val selectedCefrFilter: String? = null,
+    val isLoadingBuiltInPack: Boolean = false,
+    val showFlashcardImages: Boolean = true,
+    val flashcardImageOnFront: Boolean = true,
     val totalCards: Int = 0,
     val dueCount: Int = 0,
+    val personalTotalCards: Int = 0,
+    val personalDueCount: Int = 0,
     val selectedFolderId: Long? = null,
     val filteredWords: List<SavedWordWithEntry> = emptyList(),
     val activeReviewTitle: String? = null,
+    val activeReviewLevel: String? = null,
     val currentCard: FlashcardCardUi? = null,
     val isFlipped: Boolean = false,
     val sessionTotal: Int = 0,
@@ -80,20 +106,37 @@ class SrsViewModel @Inject constructor(
     private val savedWordDao: SavedWordDao,
     private val dictionaryRepository: DictionaryRepository,
     private val progressRepository: LearningProgressRepository,
+    private val vocabPackSeeder: VocabPackSeeder,
+    private val vocabImageCatalog: VocabImageCatalog,
+    private val vocabImageResolver: VocabImageResolver,
+    private val settingsDataStore: SettingsDataStore,
     private val ttsManager: TtsManager,
     private val json: Json
 ) : ViewModel() {
 
     private val refreshTick = MutableStateFlow(System.currentTimeMillis())
     private val selectedFolderIdFlow = MutableStateFlow<Long?>(null)
+    private val selectedCefrFilterFlow = MutableStateFlow<String?>(null)
+    private val isLoadingBuiltInPackFlow = MutableStateFlow(false)
     private val reviewQueueFlow = MutableStateFlow<List<SavedWordWithEntry>>(emptyList())
     private val activeReviewTitleFlow = MutableStateFlow<String?>(null)
+    private val activeReviewLevelFlow = MutableStateFlow<String?>(null)
+    private val activeReviewTopicKeyFlow = MutableStateFlow<String?>(null)
     private val isFlippedFlow = MutableStateFlow(false)
     private val sessionTotalFlow = MutableStateFlow(0)
     private val reviewedCountFlow = MutableStateFlow(0)
     private val sessionCompletedFlow = MutableStateFlow(false)
     private val sessionRecapFlow = MutableStateFlow<SrsSessionRecapUi?>(null)
     private val statusMessageFlow = MutableStateFlow<String?>(null)
+    private val resolvedImageUrlsFlow = MutableStateFlow<Map<Long, String?>>(emptyMap())
+    private val resolvingEntryIdsFlow = MutableStateFlow<Set<Long>>(emptySet())
+
+    @Volatile
+    private var showImagesEnabledSnapshot: Boolean = true
+
+    private val imageSettingsFlow = settingsDataStore.settingsFlow
+        .map { it.showFlashcardImages to it.flashcardImageOnFront }
+        .distinctUntilChanged()
 
     private var sessionAccurateCount = 0
     private var sessionXpEarned = 0
@@ -101,6 +144,19 @@ class SrsViewModel @Inject constructor(
     private var sessionStreakIncreased = false
     private var sessionFreezeUsed = 0
     private var sessionGoalJustCompleted = false
+
+    init {
+        viewModelScope.launch {
+            imageSettingsFlow.collect { (showImages, _) ->
+                showImagesEnabledSnapshot = showImages
+            }
+        }
+        viewModelScope.launch {
+            vocabImageCatalog.ensureLoaded()
+            runCatching { vocabPackSeeder.seedCoreIfNeeded() }
+            refreshTick.value = System.currentTimeMillis()
+        }
+    }
 
     private val foldersFlow = refreshTick.flatMapLatest { now ->
         wordFolderDao.observeFoldersWithCounts(now + 60_000L)
@@ -110,10 +166,15 @@ class SrsViewModel @Inject constructor(
                 id = item.folder.id,
                 name = item.folder.name,
                 colorHex = item.folder.colorHex,
+                iconName = item.folder.iconName,
                 totalCount = item.wordCount,
                 dueCount = item.dueCount,
+                masteredCount = item.masteredCount,
                 isDefault = item.folder.name == WordFolders.DEFAULT,
-                isPreset = item.folder.name in WordFolders.PRESETS
+                isPreset = item.folder.name in WordFolders.PRESETS,
+                isBuiltIn = item.folder.isBuiltIn,
+                cefrLevel = item.folder.cefrLevel,
+                topicKey = item.folder.topicKey
             )
         }
     }
@@ -143,7 +204,14 @@ class SrsViewModel @Inject constructor(
         reviewedCountFlow,
         sessionCompletedFlow,
         sessionRecapFlow,
-        statusMessageFlow
+        statusMessageFlow,
+        selectedCefrFilterFlow,
+        isLoadingBuiltInPackFlow,
+        activeReviewLevelFlow,
+        activeReviewTopicKeyFlow,
+        resolvedImageUrlsFlow,
+        resolvingEntryIdsFlow,
+        imageSettingsFlow
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val folders = values[0] as List<WordFolderUi>
@@ -161,17 +229,60 @@ class SrsViewModel @Inject constructor(
         val sessionCompleted = values[10] as Boolean
         val sessionRecap = values[11] as SrsSessionRecapUi?
         val statusMsg = values[12] as String?
+        val cefrFilter = values[13] as String?
+        val isLoadingPack = values[14] as Boolean
+        val activeReviewLevel = values[15] as String?
+        val activeReviewTopicKey = values[16] as String?
+        @Suppress("UNCHECKED_CAST")
+        val resolvedImages = values[17] as Map<Long, String?>
+        @Suppress("UNCHECKED_CAST")
+        val resolvingIds = values[18] as Set<Long>
+        @Suppress("UNCHECKED_CAST")
+        val imagePrefs = values[19] as Pair<Boolean, Boolean>
+
+        val personalFolders = folders.filter { !it.isBuiltIn }
+        val builtInTopics = folders
+            .filter { it.isBuiltIn }
+            .filter { cefrFilter == null || it.cefrLevel.equals(cefrFilter, ignoreCase = true) }
+            .sortedWith(
+                compareBy<WordFolderUi> { VocabPackLevel.sortOrderOf(it.cefrLevel) }
+                    .thenBy { it.id }
+            )
+
+        val personalIds = personalFolders.map { it.id }.toSet()
+        val displayFilteredWords = if (selectedFolderId == null) {
+            filteredWords.filter { it.savedWord.folderId in personalIds }
+        } else {
+            filteredWords
+        }
 
         val head = queue.firstOrNull()
-        val cardUi = head?.let { toFlashcardCardUi(it) }
+        val cardUi = head?.let {
+            toFlashcardCardUi(
+                item = it,
+                activeLevel = activeReviewLevel,
+                activeTopicKey = activeReviewTopicKey,
+                resolvedImages = resolvedImages,
+                resolvingIds = resolvingIds
+            )
+        }
 
         SrsUiState(
             folders = folders,
+            personalFolders = personalFolders,
+            builtInTopicFolders = builtInTopics,
+            selectedCefrFilter = cefrFilter,
+            isLoadingBuiltInPack = isLoadingPack,
+            showFlashcardImages = imagePrefs.first,
+            flashcardImageOnFront = imagePrefs.second,
             totalCards = total,
             dueCount = due,
+            personalTotalCards = personalFolders.sumOf { it.totalCount },
+            personalDueCount = personalFolders.sumOf { it.dueCount },
             selectedFolderId = selectedFolderId,
-            filteredWords = filteredWords,
+            filteredWords = displayFilteredWords,
             activeReviewTitle = reviewTitle,
+            activeReviewLevel = activeReviewLevel,
             currentCard = cardUi,
             isFlipped = isFlipped,
             sessionTotal = sessionTotal,
@@ -187,10 +298,68 @@ class SrsViewModel @Inject constructor(
         statusMessageFlow.value = null
     }
 
+    fun selectCefrFilter(level: String?) {
+        val normalized = level?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+        selectedCefrFilterFlow.value = normalized
+        viewModelScope.launch {
+            isLoadingBuiltInPackFlow.value = true
+            try {
+                vocabImageCatalog.ensureLoaded()
+                runCatching { vocabPackSeeder.seedForLevelIfNeeded(normalized) }
+                refreshTick.value = System.currentTimeMillis()
+            } finally {
+                isLoadingBuiltInPackFlow.value = false
+            }
+        }
+    }
+
+    fun toggleShowFlashcardImages(enabled: Boolean) {
+        showImagesEnabledSnapshot = enabled
+        viewModelScope.launch {
+            settingsDataStore.saveShowFlashcardImages(enabled)
+            if (enabled) {
+                vocabImageCatalog.ensureLoaded()
+                ensureImageResolvedForQueue(reviewQueueFlow.value, activeReviewTopicKeyFlow.value)
+            }
+        }
+    }
+
+    fun toggleFlashcardImageOnFront(onFront: Boolean) {
+        viewModelScope.launch {
+            settingsDataStore.saveFlashcardImageOnFront(onFront)
+        }
+    }
+
+    fun startBuiltInTopicStudy(folderId: Long) {
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            refreshTick.value = now
+            vocabImageCatalog.ensureLoaded()
+            val folder = wordFolderDao.findById(folderId) ?: return@launch
+            val dueCards = savedWordDao.getDueWordsByFolderId(folder.id, now + 60_000L, limit = 30)
+            val cardsToStudy = if (dueCards.isNotEmpty()) {
+                dueCards
+            } else {
+                savedWordDao.getAllWordsByFolderId(folder.id, limit = 30)
+            }
+            if (cardsToStudy.isEmpty()) {
+                statusMessageFlow.value = "Đang nạp bộ từ \"${folder.name}\", vui lòng thử lại sau giây lát."
+                return@launch
+            }
+            launchSession(
+                title = folder.name,
+                cards = cardsToStudy,
+                levelCode = folder.cefrLevel,
+                topicKey = folder.topicKey
+            )
+        }
+    }
+
     fun startReviewSession(folderId: Long? = selectedFolderIdFlow.value) {
         viewModelScope.launch {
             val now = System.currentTimeMillis()
             refreshTick.value = now
+            vocabImageCatalog.ensureLoaded()
             val folder = folderId?.let { wordFolderDao.findById(it) }
             val due = if (folder == null) {
                 savedWordDao.getDueWords(now + 60_000L, limit = 30)
@@ -206,28 +375,49 @@ class SrsViewModel @Inject constructor(
                 }
                 return@launch
             }
+            launchSession(
+                title = folder?.name ?: "Tất cả đến hạn",
+                cards = due,
+                levelCode = folder?.cefrLevel,
+                topicKey = folder?.topicKey
+            )
+        }
+    }
 
-            sessionAccurateCount = 0
-            sessionXpEarned = 0
-            sessionStreakAfter = 0
-            sessionStreakIncreased = false
-            sessionFreezeUsed = 0
-            sessionGoalJustCompleted = false
+    private fun launchSession(
+        title: String,
+        cards: List<SavedWordWithEntry>,
+        levelCode: String? = null,
+        topicKey: String? = null
+    ) {
+        sessionAccurateCount = 0
+        sessionXpEarned = 0
+        sessionStreakAfter = 0
+        sessionStreakIncreased = false
+        sessionFreezeUsed = 0
+        sessionGoalJustCompleted = false
 
-            activeReviewTitleFlow.value = folder?.name ?: "Tất cả đến hạn"
-            reviewQueueFlow.value = due
-            sessionTotalFlow.value = due.size
-            reviewedCountFlow.value = 0
-            sessionCompletedFlow.value = false
-            sessionRecapFlow.value = null
-            isFlippedFlow.value = false
-            statusMessageFlow.value = null
+        activeReviewTitleFlow.value = title
+        activeReviewLevelFlow.value = levelCode
+        activeReviewTopicKeyFlow.value = topicKey
+        reviewQueueFlow.value = cards
+        sessionTotalFlow.value = cards.size
+        reviewedCountFlow.value = 0
+        sessionCompletedFlow.value = false
+        sessionRecapFlow.value = null
+        isFlippedFlow.value = false
+        statusMessageFlow.value = null
+
+        if (showImagesEnabledSnapshot) {
+            ensureImageResolvedForQueue(cards, topicKey)
         }
     }
 
     fun exitReviewSession() {
         reviewQueueFlow.value = emptyList()
         activeReviewTitleFlow.value = null
+        activeReviewLevelFlow.value = null
+        activeReviewTopicKeyFlow.value = null
         isFlippedFlow.value = false
         sessionCompletedFlow.value = false
         sessionRecapFlow.value = null
@@ -302,9 +492,47 @@ class SrsViewModel @Inject constructor(
                     streakAfter = sessionStreakAfter,
                     streakIncreased = sessionStreakIncreased,
                     freezeUsedCount = sessionFreezeUsed,
-                    goalJustCompleted = sessionGoalJustCompleted
+                    goalJustCompleted = sessionGoalJustCompleted,
+                    levelCode = activeReviewLevelFlow.value ?: current.entry.cefrLevel
                 )
                 sessionCompletedFlow.value = true
+            } else if (showImagesEnabledSnapshot) {
+                ensureImageResolvedForQueue(remaining, activeReviewTopicKeyFlow.value)
+            }
+        }
+    }
+
+    private fun ensureImageResolvedForQueue(cards: List<SavedWordWithEntry>, topicKey: String?) {
+        if (cards.isEmpty()) return
+        cards.take(2).forEach { target ->
+            val entry = target.entry
+            val visualMeta = vocabImageCatalog.lookup(entry.word, topicKey)
+            val cachedUrl = vocabImageResolver.getCachedUrl(
+                word = entry.word,
+                imageQuery = visualMeta?.imageQuery,
+                explicitImageUrl = visualMeta?.imageUrl
+            )
+            if (!cachedUrl.isNullOrBlank()) {
+                resolvedImageUrlsFlow.update { it + (entry.id to cachedUrl) }
+                return@forEach
+            }
+            if (entry.id in resolvedImageUrlsFlow.value || entry.id in resolvingEntryIdsFlow.value) {
+                return@forEach
+            }
+
+            resolvingEntryIdsFlow.update { it + entry.id }
+            viewModelScope.launch {
+                try {
+                    val resolved = vocabImageResolver.resolveImageUrl(
+                        word = entry.word,
+                        partOfSpeech = entry.pos,
+                        imageQuery = visualMeta?.imageQuery,
+                        explicitImageUrl = visualMeta?.imageUrl
+                    )
+                    resolvedImageUrlsFlow.update { it + (entry.id to resolved) }
+                } finally {
+                    resolvingEntryIdsFlow.update { it - entry.id }
+                }
             }
         }
     }
@@ -356,7 +584,13 @@ class SrsViewModel @Inject constructor(
         }
     }
 
-    private fun toFlashcardCardUi(item: SavedWordWithEntry): FlashcardCardUi {
+    private fun toFlashcardCardUi(
+        item: SavedWordWithEntry,
+        activeLevel: String?,
+        activeTopicKey: String?,
+        resolvedImages: Map<Long, String?>,
+        resolvingIds: Set<Long>
+    ): FlashcardCardUi {
         val previews = Sm2Scheduler.previewAllGrades(
             currentEf = item.savedWord.easeFactor,
             currentIntervalDays = item.savedWord.intervalDays,
@@ -364,12 +598,23 @@ class SrsViewModel @Inject constructor(
             currentLapses = item.savedWord.lapses
         ).mapValues { (grade, result) -> Sm2Scheduler.formatIntervalLabel(grade, result) }
 
+        val visualMeta = vocabImageCatalog.lookup(item.entry.word, activeTopicKey)
+        val cachedOrResolvedUrl = resolvedImages[item.entry.id] ?: vocabImageResolver.getCachedUrl(
+            word = item.entry.word,
+            imageQuery = visualMeta?.imageQuery,
+            explicitImageUrl = visualMeta?.imageUrl
+        )
+
         return FlashcardCardUi(
             item = item,
             examples = decodeOrEmpty(item.entry.examplesJson),
             collocations = decodeOrEmpty(item.entry.collocationsJson),
             synonyms = decodeOrEmpty(item.entry.synonymsJson),
-            intervalPreviews = previews
+            intervalPreviews = previews,
+            visualMeta = visualMeta,
+            displayLevel = activeLevel?.takeIf { it.isNotBlank() } ?: item.entry.cefrLevel,
+            resolvedImageUrl = cachedOrResolvedUrl,
+            isResolvingImage = item.entry.id in resolvingIds
         )
     }
 

@@ -36,9 +36,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.enziidict.app.core.model.VocabPackLevel
 import com.enziidict.app.feature.speaking.SpeakingSessionRecapUi
 import com.enziidict.app.feature.srs.SrsSessionRecapUi
 import com.enziidict.app.ui.components.DuiMascotView
+import com.enziidict.app.ui.components.MascotLevel
 import com.enziidict.app.ui.components.MascotMood
 import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.theme.StreakAmber
@@ -59,6 +61,8 @@ fun FlashcardRecapCard(
     val streakIncreased = recap?.streakIncreased ?: false
     val freezeUsed = recap?.freezeUsedCount ?: 0
     val goalCompleted = recap?.goalJustCompleted ?: false
+    val normalizedLevel = recap?.levelCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+    val isHighLevel = VocabPackLevel.isHighLevelCode(normalizedLevel)
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -73,7 +77,15 @@ fun FlashcardRecapCard(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             DuiMascotView(
-                state = MascotState(mood = MascotMood.HAPPY),
+                state = if (isHighLevel) {
+                    MascotState(
+                        mood = MascotMood.SMART,
+                        level = MascotLevel.ADVANCED,
+                        badgeOverride = normalizedLevel
+                    )
+                } else {
+                    MascotState(mood = MascotMood.HAPPY)
+                },
                 size = 86.dp
             )
 
@@ -85,7 +97,11 @@ fun FlashcardRecapCard(
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    text = "Lịch ôn SM-2 đã được cập nhật cho tất cả thẻ.",
+                    text = if (isHighLevel && normalizedLevel != null) {
+                        "Xuất sắc! Chú Dúi Học Giả ghi nhận phiên ôn $normalizedLevel của bạn."
+                    } else {
+                        "Lịch ôn SM-2 đã được cập nhật cho tất cả thẻ."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center

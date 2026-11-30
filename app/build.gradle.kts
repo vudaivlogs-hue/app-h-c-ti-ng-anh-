@@ -169,6 +169,7 @@ dependencies {
     implementation(libs.okhttp.logging)
 
     implementation(libs.mlkit.translate)
+    implementation(libs.coil.compose)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
