@@ -1,8 +1,13 @@
 package com.enziidict.app.feature.srs
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,6 +37,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AccountBalance
@@ -39,7 +45,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.Biotech
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Edit
@@ -52,6 +57,7 @@ import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.Park
 import androidx.compose.material.icons.filled.PlayArrow
@@ -78,8 +84,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -92,6 +96,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -99,6 +104,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -112,7 +118,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.enziidict.app.core.audio.TtsAccent
 import com.enziidict.app.core.model.ReviewGrade
 import com.enziidict.app.core.model.VocabPackLevel
-import com.enziidict.app.data.local.dao.SavedWordWithEntry
 import com.enziidict.app.feature.progress.FlashcardRecapCard
 import com.enziidict.app.ui.components.CefrPill
 import com.enziidict.app.ui.components.DuiMascotView
@@ -131,6 +136,8 @@ import java.util.Locale
 
 @Composable
 fun FlashcardScreen(
+    autoStartDueReview: Boolean = false,
+    onAutoStartDueReviewConsumed: () -> Unit = {},
     onOpenLearningSummary: () -> Unit = {},
     viewModel: SrsViewModel = hiltViewModel()
 ) {
@@ -138,6 +145,13 @@ fun FlashcardScreen(
     val haptics = rememberEnziiHaptics()
     var showCreateFolderDialog by remember { mutableStateOf(false) }
     var renamingFolder by remember { mutableStateOf<WordFolderUi?>(null) }
+
+    LaunchedEffect(autoStartDueReview) {
+        if (autoStartDueReview) {
+            onAutoStartDueReviewConsumed()
+            viewModel.startReviewSession(null)
+        }
+    }
 
     if (state.activeReviewTitle != null) {
         FlashcardReviewMode(
@@ -177,34 +191,33 @@ fun FlashcardScreen(
             }
         )
     } else {
-        NotebookHomeScreen(
+        FlashcardHubScreen(
             state = state,
-            onSelectFolder = { id ->
+            onSelectPersonalFolder = { id ->
                 haptics.lightTap()
                 viewModel.selectFolderFilter(id)
             },
-            onSelectCefrFilter = { level ->
-                haptics.lightTap()
-                viewModel.selectCefrFilter(level)
-            },
-            onStartReview = { folderId ->
+            onStartPersonalReview = { folderId ->
                 haptics.confirm()
                 viewModel.startReviewSession(folderId)
-            },
-            onStartBuiltInTopic = { folderId ->
-                haptics.confirm()
-                viewModel.startBuiltInTopicStudy(folderId)
             },
             onOpenCreateFolder = { showCreateFolderDialog = true },
             onRequestRenameFolder = { renamingFolder = it },
             onDeleteCustomFolder = { folder ->
                 viewModel.deleteCustomFolder(folder.id, folder.name)
             },
-            onSpeakWord = { word ->
+            onToggleExpandLevel = { levelCode ->
                 haptics.lightTap()
-                viewModel.speakWord(word, TtsAccent.US)
+                viewModel.toggleExpandLevelGroup(levelCode)
             },
-            onDeleteWord = viewModel::deleteSavedWord
+            onStudyLevelGroup = { level ->
+                haptics.confirm()
+                viewModel.startLevelGroupStudy(level)
+            },
+            onStudyTopic = { folderId ->
+                haptics.confirm()
+                viewModel.startBuiltInTopicStudy(folderId)
+            }
         )
     }
 
@@ -302,59 +315,80 @@ fun FlashcardScreen(
 }
 
 @Composable
-private fun NotebookHomeScreen(
+private fun FlashcardHubScreen(
     state: SrsUiState,
-    onSelectFolder: (Long?) -> Unit,
-    onSelectCefrFilter: (String?) -> Unit,
-    onStartReview: (Long?) -> Unit,
-    onStartBuiltInTopic: (Long) -> Unit,
+    onSelectPersonalFolder: (Long?) -> Unit,
+    onStartPersonalReview: (Long?) -> Unit,
     onOpenCreateFolder: () -> Unit,
     onRequestRenameFolder: (WordFolderUi) -> Unit,
     onDeleteCustomFolder: (WordFolderUi) -> Unit,
-    onSpeakWord: (String) -> Unit,
-    onDeleteWord: (Long) -> Unit
+    onToggleExpandLevel: (String) -> Unit,
+    onStudyLevelGroup: (VocabPackLevel) -> Unit,
+    onStudyTopic: (Long) -> Unit
 ) {
+    val mascotState = mascotStateForVocabFilter(state.expandedLevelCode)
     val selectedFolder = state.personalFolders.firstOrNull { it.id == state.selectedFolderId }
     val activeTitle = selectedFolder?.name ?: "Tất cả thư mục của tôi"
+    val activeTotalCount = selectedFolder?.totalCount ?: state.personalTotalCards
     val activeDueCount = selectedFolder?.dueCount ?: state.personalDueCount
+    val canStudyPersonal = if (selectedFolder != null) activeTotalCount > 0 else state.dueCount > 0
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // 1. Top Summary Banner
-        item(key = "summary_banner") {
+        // 1. Compact Top Summary & Mascot Header
+        item(key = "hub_header") {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    DuiMascotView(
+                        state = mascotState,
+                        size = 50.dp
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         Text(
-                            text = "Sổ tay & Flashcard SM-2",
+                            text = "Sổ tay & Flashcard",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Đến hạn hôm nay: ${state.dueCount} • Từ của tôi: ${state.personalTotalCards}",
-                            style = MaterialTheme.typography.bodyMedium
+                            text = "Đến hạn: ${state.dueCount} • Từ của tôi: ${state.personalTotalCards}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                         )
                     }
-                    Button(
-                        onClick = { onStartReview(null) },
-                        enabled = state.dueCount > 0,
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null)
-                        Text("Ôn tất cả")
+                    if (state.dueCount > 0) {
+                        Button(
+                            onClick = { onStartPersonalReview(null) },
+                            shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.PlayArrow,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Text(
+                                text = "Ôn nhanh",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }
@@ -366,12 +400,13 @@ private fun NotebookHomeScreen(
                     text = msg,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
         }
 
-        // 2. Section 1: "Thư mục của tôi"
+        // 2. Section: "Thư mục của tôi" (gọn gàng, không liệt kê danh sách từ bên dưới)
         item(key = "personal_folders_header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -407,7 +442,7 @@ private fun NotebookHomeScreen(
                         dueCount = state.personalDueCount,
                         accentColor = MaterialTheme.colorScheme.primary,
                         selected = state.selectedFolderId == null,
-                        onClick = { onSelectFolder(null) }
+                        onClick = { onSelectPersonalFolder(null) }
                     )
                 }
                 items(state.personalFolders, key = { it.id }) { folder ->
@@ -417,7 +452,7 @@ private fun NotebookHomeScreen(
                         dueCount = folder.dueCount,
                         accentColor = parseFolderColor(folder.colorHex, MaterialTheme.colorScheme.primary),
                         selected = state.selectedFolderId == folder.id,
-                        onClick = { onSelectFolder(folder.id) }
+                        onClick = { onSelectPersonalFolder(folder.id) }
                     )
                 }
             }
@@ -438,7 +473,7 @@ private fun NotebookHomeScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${state.filteredWords.size} từ • $activeDueCount đến hạn",
+                        text = "$activeTotalCount từ • $activeDueCount đến hạn",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -462,189 +497,58 @@ private fun NotebookHomeScreen(
                         }
                     }
                     FilledTonalButton(
-                        onClick = { onStartReview(state.selectedFolderId) },
-                        enabled = activeDueCount > 0,
+                        onClick = { onStartPersonalReview(state.selectedFolderId) },
+                        enabled = canStudyPersonal,
                         shape = RoundedCornerShape(14.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Ôn ($activeDueCount)")
+                        Text(if (activeDueCount > 0) "Ôn ($activeDueCount)" else "Học")
                     }
                 }
             }
         }
 
-        if (state.filteredWords.isEmpty()) {
-            item(key = "personal_words_empty") {
-                Surface(
+        // 3. Section: Expandable Level / Exam Group Cards (A1, A2, B1, B2, C1, C2, IELTS, TOEIC)
+        item(key = "builtin_groups_header") {
+            Column(
+                modifier = Modifier.padding(top = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Chưa có từ nào trong \"$activeTitle\".\nTra từ hoặc học các bộ chủ đề A1–C2, IELTS, TOEIC bên dưới nhé!",
-                        modifier = Modifier.padding(16.dp),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodySmall,
+                        text = "Kho chủ đề theo Cấp độ",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "${state.builtInMasteredCards}/${state.builtInTotalCards} đã thuộc",
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-        } else {
-            items(state.filteredWords, key = { "pw_${it.savedWord.id}" }) { item ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = item.entry.word,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                PosPill(item.entry.pos)
-                            }
-                            Text(
-                                text = item.entry.meaningVi,
-                                style = MaterialTheme.typography.bodyMedium,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = buildString {
-                                    if (state.selectedFolderId == null) {
-                                        append("${item.savedWord.folderName} • ")
-                                    }
-                                    append("EF ${String.format(Locale.US, "%.2f", item.savedWord.easeFactor)}")
-                                    append(" • Chu kỳ ${item.savedWord.intervalDays} ngày")
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Row {
-                            IconButton(onClick = { onSpeakWord(item.entry.word) }) {
-                                Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Phát âm")
-                            }
-                            IconButton(onClick = { onDeleteWord(item.savedWord.id) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Xóa khỏi sổ tay")
-                            }
-                        }
-                    }
-                }
-            }
         }
 
-        // 3. Section 2: "Kho chủ đề A1–C2 • IELTS • TOEIC"
-        item(key = "builtin_packs_header") {
-            val activeFilter = state.selectedCefrFilter
-            val mascotState = mascotStateForVocabFilter(activeFilter)
-            val mascotTip = when (activeFilter?.uppercase()) {
-                "IELTS" -> "Chú Dúi Học Giả đồng hành luyện IELTS Academic — chú ý collocation & từ học thuật nhé!"
-                "TOEIC" -> "Chú Dúi Học Giả luyện TOEIC công sở — nắm chắc cụm từ giao dịch & vận hành!"
-                "B2", "C1", "C2" -> "Chế độ Học Giả $activeFilter — nâng tầm sắc thái từ vựng & tư duy học thuật!"
-                else -> "Chọn cấp độ A1–C2 hoặc nhánh luyện thi IELTS / TOEIC rồi bấm Học ngay!"
-            }
+        items(state.levelGroups, key = { "group_${it.level.code}" }) { group ->
+            val isExpanded = state.expandedLevelCode == group.level.code
+            val isLoading = state.loadingLevelCode == group.level.code
 
-            Column(
-                modifier = Modifier.padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "Kho chủ đề A1–C2 • IELTS • TOEIC",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-
-                DuiMascotView(
-                    state = mascotState,
-                    size = 56.dp,
-                    messageBubble = mascotTip,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                val filterChips = listOf<Pair<String?, String>>(null to "Tất cả") +
-                    VocabPackLevel.entries.map { it.code to it.labelVi }
-
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(vertical = 2.dp)
-                ) {
-                    items(filterChips, key = { it.first ?: "ALL" }) { (levelCode, label) ->
-                        val selected = state.selectedCefrFilter == levelCode
-                        val chipTint = when (levelCode) {
-                            "IELTS" -> CefrIeltsFg
-                            "TOEIC" -> CefrToeicFg
-                            "C1", "C2" -> CefrAdvancedFg
-                            "B1", "B2" -> CefrIntermediateFg
-                            else -> Color(0xFF0D9488)
-                        }
-                        FilterChip(
-                            selected = selected,
-                            onClick = { onSelectCefrFilter(levelCode) },
-                            label = { Text(label, fontWeight = FontWeight.SemiBold) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = chipTint.copy(alpha = 0.16f),
-                                selectedLabelColor = chipTint
-                            )
-                        )
-                    }
-                }
-            }
-        }
-
-        if (state.builtInTopicFolders.isEmpty()) {
-            item(key = "builtin_loading") {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        if (state.isLoadingBuiltInPack) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.2.dp
-                            )
-                        }
-                        Text(
-                            text = "Đang nạp bộ từ vựng ${state.selectedCefrFilter ?: "mẫu"}...",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        } else {
-            items(state.builtInTopicFolders, key = { "topic_${it.id}" }) { topic ->
-                BuiltInTopicCard(
-                    folder = topic,
-                    onStudyNow = { onStartBuiltInTopic(topic.id) }
-                )
-            }
+            LevelGroupCard(
+                group = group,
+                isExpanded = isExpanded,
+                isLoading = isLoading,
+                onToggleExpand = { onToggleExpandLevel(group.level.code) },
+                onStudyGroup = { onStudyLevelGroup(group.level) },
+                onStudyTopic = onStudyTopic
+            )
         }
 
         item(key = "bottom_spacer") {
@@ -654,97 +558,294 @@ private fun NotebookHomeScreen(
 }
 
 @Composable
-private fun BuiltInTopicCard(
-    folder: WordFolderUi,
-    onStudyNow: () -> Unit
+private fun FolderFilterCard(
+    title: String,
+    wordCount: Int,
+    dueCount: Int,
+    accentColor: Color,
+    selected: Boolean,
+    onClick: () -> Unit
 ) {
-    val accent = parseFolderColor(folder.colorHex, Color(0xFF0D9488))
-    val total = folder.totalCount.coerceAtLeast(1)
-    val progress = (folder.masteredCount.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+    Surface(
+        modifier = Modifier
+            .width(136.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) {
+            accentColor.copy(alpha = 0.16f)
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        border = BorderStroke(
+            width = if (selected) 1.5.dp else 1.dp,
+            color = if (selected) accentColor else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(11.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Folder,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(19.dp)
+                )
+                if (dueCount > 0) {
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = accentColor
+                    ) {
+                        Text(
+                            text = "$dueCount ôn",
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "$wordCount từ",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun LevelGroupCard(
+    group: VocabLevelGroupUi,
+    isExpanded: Boolean,
+    isLoading: Boolean,
+    onToggleExpand: () -> Unit,
+    onStudyGroup: () -> Unit,
+    onStudyTopic: (Long) -> Unit
+) {
+    val accent = levelAccentColor(group.level.code)
+    val progress = if (group.totalCount > 0) {
+        (group.masteredCount.toFloat() / group.totalCount.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        animationSpec = tween(durationMillis = 220),
+        label = "group_expand_arrow"
+    )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
-        shadowElevation = 1.dp
+        border = BorderStroke(
+            width = if (isExpanded) 1.5.dp else 1.dp,
+            color = if (isExpanded) accent.copy(alpha = 0.65f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)
+        ),
+        shadowElevation = if (isExpanded) 2.dp else 1.dp
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Group Header Row (tap anywhere to expand/collapse)
+            Row(
                 modifier = Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(accent.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggleExpand)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Icon(
-                    imageVector = mapTopicIcon(folder.iconName),
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+                CefrPill(level = group.level.code)
 
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = folder.name,
+                        text = group.level.groupTitleVi,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                        overflow = TextOverflow.Ellipsis
                     )
-                    folder.cefrLevel?.let { CefrPill(it) }
+                    Text(
+                        text = if (isLoading && group.topics.isEmpty()) {
+                            "Đang nạp ${group.displayTopicCount} chủ đề..."
+                        } else {
+                            "${group.displayTopicCount} chủ đề • ${group.masteredCount}/${group.totalCount} đã thuộc"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(5.dp)
+                            .clip(RoundedCornerShape(999.dp)),
+                        color = accent,
+                        trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                    )
                 }
 
-                Text(
-                    text = "${folder.masteredCount}/${folder.totalCount} đã thuộc",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                FilledTonalButton(
+                    onClick = onStudyGroup,
+                    enabled = !isLoading,
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = accent.copy(alpha = 0.15f),
+                        contentColor = accent
+                    )
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            strokeWidth = 2.dp,
+                            color = accent
+                        )
+                    } else {
+                        Text(
+                            text = "Học cả nhóm",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+                }
 
-                LinearProgressIndicator(
-                    progress = { progress },
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = if (isExpanded) "Thu gọn" else "Mở rộng",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(5.dp)
-                        .clip(RoundedCornerShape(999.dp)),
-                    color = Color(0xFF0D9488),
-                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                        .size(22.dp)
+                        .rotate(arrowRotation)
                 )
             }
 
-            Button(
-                onClick = onStudyNow,
-                shape = RoundedCornerShape(14.dp),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF0D9488),
-                    contentColor = Color.White
-                )
+            // Expanded Sub-Topics List
+            AnimatedVisibility(
+                visible = isExpanded,
+                enter = expandVertically(animationSpec = tween(220)) + fadeIn(animationSpec = tween(180)),
+                exit = shrinkVertically(animationSpec = tween(200)) + fadeOut(animationSpec = tween(150))
             ) {
-                Text(
-                    text = "Học ngay",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1
-                )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
+                    if (group.topics.isEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = accent
+                            )
+                            Text(
+                                text = "Đang nạp danh sách chủ đề ${group.level.code}...",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
+                        group.topics.forEachIndexed { index, topic ->
+                            TopicSubRow(
+                                topic = topic,
+                                fallbackAccent = accent,
+                                onClick = { onStudyTopic(topic.id) }
+                            )
+                            if (index < group.topics.lastIndex) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 14.dp),
+                                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun TopicSubRow(
+    topic: WordFolderUi,
+    fallbackAccent: Color,
+    onClick: () -> Unit
+) {
+    val iconAccent = parseFolderColor(topic.colorHex, fallbackAccent)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(iconAccent.copy(alpha = 0.13f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = mapTopicIcon(topic.iconName),
+                contentDescription = null,
+                tint = iconAccent,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Text(
+            text = topic.name,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = "${topic.masteredCount}/${topic.totalCount}",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.SemiBold
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = "Học chủ đề",
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}
+
+private fun levelAccentColor(levelCode: String): Color = when (levelCode.uppercase()) {
+    "IELTS" -> CefrIeltsFg
+    "TOEIC" -> CefrToeicFg
+    "C1", "C2" -> CefrAdvancedFg
+    "B1", "B2" -> CefrIntermediateFg
+    else -> Color(0xFF0D9488)
 }
 
 private fun mapTopicIcon(iconName: String): ImageVector = when (iconName.lowercase()) {
@@ -777,77 +878,6 @@ private fun mapTopicIcon(iconName: String): ImageVector = when (iconName.lowerca
     "handshake" -> Icons.Default.Handshake
     "local_shipping" -> Icons.Default.LocalShipping
     else -> Icons.Default.Folder
-}
-
-@Composable
-private fun FolderFilterCard(
-    title: String,
-    wordCount: Int,
-    dueCount: Int,
-    accentColor: Color,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .width(142.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        color = if (selected) {
-            accentColor.copy(alpha = 0.16f)
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        border = BorderStroke(
-            width = if (selected) 1.5.dp else 1.dp,
-            color = if (selected) accentColor else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Folder,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                if (dueCount > 0) {
-                    Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = accentColor
-                    ) {
-                        Text(
-                            text = "$dueCount ôn",
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = "$wordCount từ",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

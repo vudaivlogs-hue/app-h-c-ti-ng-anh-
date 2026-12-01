@@ -10,9 +10,13 @@ import com.enziidict.app.core.database.LearningProgressRepository
 import com.enziidict.app.core.database.StreakCalculator
 import com.enziidict.app.core.database.WeekDayProgress
 import com.enziidict.app.core.model.DictionaryEntry
+import com.enziidict.app.core.model.LearningGoalDefaults
+import com.enziidict.app.core.model.LearningGoalTrack
 import com.enziidict.app.core.network.SettingsDataStore
 import com.enziidict.app.data.local.dao.ReadingDao
 import com.enziidict.app.data.local.dao.SavedWordDao
+import com.enziidict.app.data.local.dao.WordFolderDao
+import com.enziidict.app.data.local.dao.WordFolderWithCount
 import com.enziidict.app.data.local.entity.DailyStudyLog
 import com.enziidict.app.data.local.entity.UserStreakState
 import com.enziidict.app.ui.components.MascotLevel
@@ -36,11 +40,16 @@ data class HomeUiState(
     val dailyQuests: List<DailyQuestItem> = StreakCalculator.buildDailyQuests(null),
     val studiedToday: Boolean = false,
     val dueCardsCount: Int = 0,
+    val learnedCount: Int = 0,
     val totalSavedCount: Int = 0,
     val masteredCount: Int = 0,
     val mascotLevel: MascotLevel = MascotLevel.BASIC,
     val showMascotTip: Boolean = false,
     val articlesCount: Int = 0,
+    val goalTrack: LearningGoalTrack = LearningGoalTrack.COMMUNICATION_B1_B2,
+    val dailyStudyMinutes: Int = LearningGoalDefaults.DEFAULT_STUDY_MINUTES,
+    val dailyCardsGoal: Int = LearningGoalDefaults.DEFAULT_DAILY_CARDS,
+    val recommendedTopics: List<WordFolderWithCount> = emptyList(),
     val wordOfTheDay: DictionaryEntry? = null,
     val isLoadingWord: Boolean = true,
     val statusMessage: String? = null
@@ -51,6 +60,7 @@ class HomeViewModel @Inject constructor(
     private val dictionaryRepository: DictionaryRepository,
     private val progressRepository: LearningProgressRepository,
     savedWordDao: SavedWordDao,
+    wordFolderDao: WordFolderDao,
     readingDao: ReadingDao,
     private val settingsDataStore: SettingsDataStore,
     private val ttsManager: TtsManager
@@ -67,9 +77,10 @@ class HomeViewModel @Inject constructor(
         progressRepository.observeStreakState(),
         progressRepository.observeTodayLog(),
         progressRepository.observeLogsForDays(14),
-        savedWordDao.observeMasteredCount()
-    ) { streakState, todayLog, recentLogs, masteredCount ->
-        ProgressSnapshot(streakState, todayLog, recentLogs, masteredCount)
+        savedWordDao.observeMasteredCount(),
+        savedWordDao.observeLearnedCount()
+    ) { streakState, todayLog, recentLogs, masteredCount, learnedCount ->
+        ProgressSnapshot(streakState, todayLog, recentLogs, masteredCount, learnedCount)
     }
 
     val uiState: StateFlow<HomeUiState> = combine(
@@ -81,7 +92,8 @@ class HomeViewModel @Inject constructor(
         featuredPoolFlow,
         wordIndexOffsetFlow,
         isLoadingWordFlow,
-        statusMessageFlow
+        statusMessageFlow,
+        wordFolderDao.observeFoldersWithCounts(nowMillis)
     ) { values ->
         val settings = values[0] as com.enziidict.app.core.network.UserSettings
         val progress = values[1] as ProgressSnapshot
@@ -94,6 +106,8 @@ class HomeViewModel @Inject constructor(
         val offset = values[6] as Int
         val loading = values[7] as Boolean
         val status = values[8] as String?
+        @Suppress("UNCHECKED_CAST")
+        val folders = values[9] as List<WordFolderWithCount>
 
         val today = LocalDate.now()
         val todayEpoch = today.toEpochDay()
@@ -108,6 +122,19 @@ class HomeViewModel @Inject constructor(
             .coerceAtLeast(if (progress.streakState.lastActiveDate == null) settings.streakDays else 0)
         val xpToday = progress.todayLog?.xpEarned ?: 0
         val studiedToday = xpToday > 0 || settings.lastStudyEpochDay == todayEpoch
+        val preferredLevels = settings.goalTrack.levelCodes
+        val builtInTopics = folders.filter { it.folder.isBuiltIn }
+        val recommendedTopics = builtInTopics
+            .filter { item ->
+                val level = item.folder.cefrLevel?.trim()?.uppercase()
+                level != null && level in preferredLevels
+            }
+            .sortedWith(
+                compareBy<WordFolderWithCount> { preferredLevels.indexOf(it.folder.cefrLevel?.trim()?.uppercase()) }
+                    .thenBy { it.folder.id }
+            )
+            .take(4)
+            .ifEmpty { builtInTopics.take(4) }
 
         HomeUiState(
             streakDays = effectiveStreak,
@@ -116,14 +143,23 @@ class HomeViewModel @Inject constructor(
             xpToday = xpToday,
             dailyXpGoal = progress.streakState.dailyXpGoal,
             weekStrip = StreakCalculator.buildCurrentWeekStrip(progress.recentLogs, today),
-            dailyQuests = StreakCalculator.buildDailyQuests(progress.todayLog),
+            dailyQuests = StreakCalculator.buildDailyQuests(
+                todayLog = progress.todayLog,
+                dailyCardsTarget = settings.dailyCardsGoal,
+                dailyMinutesTarget = settings.dailyStudyMinutes
+            ),
             studiedToday = studiedToday,
             dueCardsCount = dueCount,
+            learnedCount = progress.learnedCount,
             totalSavedCount = totalSaved,
             masteredCount = progress.masteredCount,
             mascotLevel = MascotLevel.fromMasteredCount(progress.masteredCount),
             showMascotTip = !settings.dismissedMascotTip,
             articlesCount = articles.size,
+            goalTrack = settings.goalTrack,
+            dailyStudyMinutes = settings.dailyStudyMinutes,
+            dailyCardsGoal = settings.dailyCardsGoal,
+            recommendedTopics = recommendedTopics,
             wordOfTheDay = dailyWord,
             isLoadingWord = loading,
             statusMessage = status
@@ -174,6 +210,7 @@ class HomeViewModel @Inject constructor(
         val streakState: UserStreakState,
         val todayLog: DailyStudyLog?,
         val recentLogs: List<DailyStudyLog>,
-        val masteredCount: Int
+        val masteredCount: Int,
+        val learnedCount: Int
     )
 }

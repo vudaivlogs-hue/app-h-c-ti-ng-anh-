@@ -25,6 +25,7 @@ import com.enziidict.app.core.network.SecureApiKeyStore
 import com.enziidict.app.core.network.SettingsDataStore
 import com.enziidict.app.core.network.SpeakingEvaluationOutcome
 import com.enziidict.app.core.network.SpeakingEvaluationService
+import com.enziidict.app.core.network.SpeakingTurnFeedback
 import com.enziidict.app.core.network.SpeakingTurnOutcome
 import com.enziidict.app.data.local.dao.SpeakingDao
 import com.enziidict.app.data.local.entity.SpeakingMessage
@@ -91,7 +92,9 @@ data class SpeakingUiState(
     val pastSessions: List<SpeakingSession> = emptyList(),
     val showHistoryScreen: Boolean = false,
     val historyDetail: HistoryDetailUiState? = null,
-    val sessionRecap: SpeakingSessionRecapUi? = null
+    val sessionRecap: SpeakingSessionRecapUi? = null,
+    val latestTurnFeedback: SpeakingTurnFeedback? = null,
+    val turnFeedbackError: String? = null
 )
 
 @HiltViewModel
@@ -131,6 +134,8 @@ class SpeakingViewModel @Inject constructor(
     private val showHistoryFlow = MutableStateFlow(false)
     private val historyDetailFlow = MutableStateFlow<HistoryDetailUiState?>(null)
     private val sessionRecapFlow = MutableStateFlow<SpeakingSessionRecapUi?>(null)
+    private val latestTurnFeedbackFlow = MutableStateFlow<SpeakingTurnFeedback?>(null)
+    private val turnFeedbackErrorFlow = MutableStateFlow<String?>(null)
 
     private var sessionStartedAtMillis: Long = 0L
     private var timerJob: Job? = null
@@ -158,13 +163,28 @@ class SpeakingViewModel @Inject constructor(
         LiveAudioSnapshot(mic, ai, aec, muted, elapsed)
     }
 
+    private val turnCoachFlow = combine(
+        latestTurnFeedbackFlow,
+        turnFeedbackErrorFlow
+    ) { feedback, error ->
+        feedback to error
+    }
+
     private val fallbackModeFlow = combine(
         isLiveSocketActiveFlow,
         shadowingSpeechRecognizer.isListening,
         isAiReplyingFallbackFlow,
-        activeLiveModelLabelFlow
-    ) { liveActive, listeningFallback, replyingFallback, modelLabel ->
-        FallbackModeSnapshot(liveActive, listeningFallback, replyingFallback, modelLabel)
+        activeLiveModelLabelFlow,
+        turnCoachFlow
+    ) { liveActive, listeningFallback, replyingFallback, modelLabel, coach ->
+        FallbackModeSnapshot(
+            isLiveSocketActive = liveActive,
+            isListeningSpeechFallback = listeningFallback,
+            isAiReplyingFallback = replyingFallback,
+            activeLiveModelLabel = modelLabel,
+            latestTurnFeedback = coach.first,
+            turnFeedbackError = coach.second
+        )
     }
 
     private val transcriptFlow = combine(
@@ -239,7 +259,9 @@ class SpeakingViewModel @Inject constructor(
             pastSessions = sessions,
             showHistoryScreen = showHistory,
             historyDetail = detail,
-            sessionRecap = recap
+            sessionRecap = recap,
+            latestTurnFeedback = fallback.latestTurnFeedback,
+            turnFeedbackError = fallback.turnFeedbackError
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SpeakingUiState())
 
@@ -358,6 +380,8 @@ class SpeakingViewModel @Inject constructor(
             liveAiDraftFlow.value = ""
             activeMessagesFlow.value = emptyList()
             subtitleTranslationsFlow.value = emptyMap()
+            latestTurnFeedbackFlow.value = null
+            turnFeedbackErrorFlow.value = null
             showHistoryFlow.value = false
             historyDetailFlow.value = null
 
@@ -456,13 +480,14 @@ class SpeakingViewModel @Inject constructor(
         if (cleaned.isEmpty()) return
 
         viewModelScope.launch {
+            turnFeedbackErrorFlow.value = null
             appendCommittedMessage(sessionId, "USER", cleaned)
             val apiKey = secureApiKeyStore.getApiKey()
             if (isLiveSocketActiveFlow.value && geminiLiveClient.isReadyForAudio) {
                 geminiLiveClient.sendTextTurn(cleaned)
             } else if (apiKey.isNotBlank()) {
                 isAiReplyingFallbackFlow.value = true
-                connectionNoteFlow.value = "Gia sư AI đang suy nghĩ..."
+                connectionNoteFlow.value = "Gia sư AI đang lắng nghe & phân tích lượt nói..."
                 val history = speakingDao.getMessagesForSession(sessionId)
                 when (
                     val outcome = geminiSpeakingTurnService.generateReply(
@@ -475,20 +500,29 @@ class SpeakingViewModel @Inject constructor(
                     )
                 ) {
                     is SpeakingTurnOutcome.Success -> {
+                        latestTurnFeedbackFlow.value = outcome.turnFeedback
                         appendCommittedMessage(sessionId, "AI", outcome.replyText)
                         ttsManager.speak(outcome.replyText, TtsAccent.US, speechRate = 0.95f)
-                        connectionNoteFlow.value = "AI Giọng nói sẵn sàng — bấm Mic hoặc nhập câu tiếp theo."
+                        connectionNoteFlow.value = if (outcome.turnFeedback != null) {
+                            "Đã có phản hồi sửa lỗi cho lượt nói vừa rồi — xem gợi ý hoặc nói câu tiếp theo."
+                        } else {
+                            "AI Giọng nói sẵn sàng — bấm Mic hoặc nhập câu tiếp theo."
+                        }
                     }
                     SpeakingTurnOutcome.MissingApiKey -> {
                         val reply = "That's a great point! Could you tell me a little more?"
                         appendCommittedMessage(sessionId, "AI", reply)
                         ttsManager.speak(reply, TtsAccent.US, speechRate = 0.95f)
+                        turnFeedbackErrorFlow.value =
+                            "Chưa nhập Gemini API Key — vào Cài đặt để bật phản hồi sửa lỗi AI sau mỗi lượt nói."
                     }
                     is SpeakingTurnOutcome.NetworkError -> {
                         connectionNoteFlow.value = outcome.messageVi
+                        turnFeedbackErrorFlow.value = outcome.messageVi
                     }
                     is SpeakingTurnOutcome.ApiError -> {
                         connectionNoteFlow.value = outcome.messageVi
+                        turnFeedbackErrorFlow.value = outcome.messageVi
                     }
                 }
                 isAiReplyingFallbackFlow.value = false
@@ -496,6 +530,8 @@ class SpeakingViewModel @Inject constructor(
                 val reply = "That's a great point! Could you tell me a little more about what you mean?"
                 appendCommittedMessage(sessionId, "AI", reply)
                 ttsManager.speak(reply, TtsAccent.US, speechRate = 0.95f)
+                turnFeedbackErrorFlow.value =
+                    "Đang chạy chế độ dự phòng offline (chưa nhập Gemini API Key trong Cài đặt)."
             }
         }
     }
@@ -537,6 +573,8 @@ class SpeakingViewModel @Inject constructor(
     fun endSession(openReviewAfter: Boolean = true) {
         val sessionId = activeSessionIdFlow.value ?: return
         activeSessionIdFlow.value = null
+        latestTurnFeedbackFlow.value = null
+        turnFeedbackErrorFlow.value = null
 
         stopHardwareResources()
 
@@ -720,6 +758,23 @@ class SpeakingViewModel @Inject constructor(
         ttsManager.speak(text, TtsAccent.US, speechRate = 0.95f)
     }
 
+    fun retryLastTurnWithVoice() {
+        latestTurnFeedbackFlow.value = null
+        turnFeedbackErrorFlow.value = null
+        ttsManager.stop()
+        if (!isLiveSocketActiveFlow.value && !isAiReplyingFallbackFlow.value) {
+            toggleFallbackVoiceInput()
+        } else {
+            connectionNoteFlow.value = "Hãy đọc lại câu theo gợi ý tự nhiên nhé!"
+        }
+    }
+
+    fun continueToNextTurn() {
+        latestTurnFeedbackFlow.value = null
+        turnFeedbackErrorFlow.value = null
+        connectionNoteFlow.value = "Sẵn sàng cho câu tiếp theo — bấm Nói với AI hoặc nhập câu trả lời."
+    }
+
     override fun onCleared() {
         stopHardwareResources()
         super.onCleared()
@@ -850,6 +905,8 @@ class SpeakingViewModel @Inject constructor(
         val isLiveSocketActive: Boolean,
         val isListeningSpeechFallback: Boolean,
         val isAiReplyingFallback: Boolean,
-        val activeLiveModelLabel: String
+        val activeLiveModelLabel: String,
+        val latestTurnFeedback: SpeakingTurnFeedback?,
+        val turnFeedbackError: String?
     )
 }

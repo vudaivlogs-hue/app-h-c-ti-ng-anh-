@@ -16,6 +16,17 @@ data class WordFolderWithCount(
     @ColumnInfo(name = "mastered_count") val masteredCount: Int = 0
 )
 
+data class BuiltInTopicWordCount(
+    @ColumnInfo(name = "topic_key") val topicKey: String,
+    @ColumnInfo(name = "word_count") val wordCount: Int
+)
+
+data class BuiltInTopicAchievementStat(
+    @ColumnInfo(name = "cefr_level") val cefrLevel: String?,
+    @ColumnInfo(name = "word_count") val wordCount: Int,
+    @ColumnInfo(name = "learned_count") val learnedCount: Int
+)
+
 @Dao
 interface WordFolderDao {
 
@@ -23,7 +34,12 @@ interface WordFolderDao {
         """
         SELECT f.*,
             COUNT(s.id) AS word_count,
-            COALESCE(SUM(CASE WHEN s.id IS NOT NULL AND s.next_review_at <= :nowMillis THEN 1 ELSE 0 END), 0) AS due_count,
+            COALESCE(SUM(CASE
+                WHEN s.id IS NOT NULL
+                 AND s.next_review_at > 0
+                 AND s.next_review_at <= :nowMillis
+                 AND (f.is_built_in = 0 OR COALESCE(s.last_reviewed_at, 0) > 0 OR s.repetitions > 0)
+                THEN 1 ELSE 0 END), 0) AS due_count,
             COALESCE(SUM(CASE WHEN s.id IS NOT NULL AND s.repetitions >= 1 AND s.state != 'RELEARNING' THEN 1 ELSE 0 END), 0) AS mastered_count
         FROM word_folders f
         LEFT JOIN saved_words s ON s.folder_id = f.id
@@ -53,6 +69,43 @@ interface WordFolderDao {
 
     @Query("SELECT topic_key FROM word_folders WHERE is_built_in = 1 AND topic_key IS NOT NULL")
     suspend fun getBuiltInTopicKeys(): List<String>
+
+    @Query(
+        """
+        SELECT f.topic_key AS topic_key, COUNT(s.id) AS word_count
+        FROM word_folders f
+        LEFT JOIN saved_words s ON s.folder_id = f.id
+        WHERE f.is_built_in = 1 AND f.topic_key IS NOT NULL
+        GROUP BY f.id
+        """
+    )
+    suspend fun getBuiltInTopicWordCounts(): List<BuiltInTopicWordCount>
+
+    @Query(
+        """
+        SELECT f.cefr_level AS cefr_level,
+            COUNT(s.id) AS word_count,
+            COALESCE(SUM(CASE WHEN s.id IS NOT NULL AND (COALESCE(s.last_reviewed_at, 0) > 0 OR s.repetitions > 0) THEN 1 ELSE 0 END), 0) AS learned_count
+        FROM word_folders f
+        LEFT JOIN saved_words s ON s.folder_id = f.id
+        WHERE f.is_built_in = 1
+        GROUP BY f.id
+        """
+    )
+    suspend fun getBuiltInTopicAchievementStats(): List<BuiltInTopicAchievementStat>
+
+    @Query(
+        """
+        SELECT f.cefr_level AS cefr_level,
+            COUNT(s.id) AS word_count,
+            COALESCE(SUM(CASE WHEN s.id IS NOT NULL AND (COALESCE(s.last_reviewed_at, 0) > 0 OR s.repetitions > 0) THEN 1 ELSE 0 END), 0) AS learned_count
+        FROM word_folders f
+        LEFT JOIN saved_words s ON s.folder_id = f.id
+        WHERE f.is_built_in = 1
+        GROUP BY f.id
+        """
+    )
+    fun observeBuiltInTopicAchievementStats(): Flow<List<BuiltInTopicAchievementStat>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertFolder(folder: WordFolder): Long

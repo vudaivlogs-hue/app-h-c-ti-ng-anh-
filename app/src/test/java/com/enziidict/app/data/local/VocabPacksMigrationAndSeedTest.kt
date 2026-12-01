@@ -3,12 +3,16 @@ package com.enziidict.app.data.local
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
+import androidx.room.RoomDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.enziidict.app.core.database.DictionaryRepository
 import com.enziidict.app.core.database.VocabPackAsset
 import com.enziidict.app.core.database.VocabPackSeeder
 import com.enziidict.app.core.database.VocabPacksRootDto
 import com.enziidict.app.core.model.VocabPackLevel
+import com.enziidict.app.data.local.entity.DictionaryEntry
+import com.enziidict.app.data.local.entity.SavedWord
+import com.enziidict.app.data.local.entity.WordFolder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -28,35 +32,7 @@ class VocabPacksMigrationAndSeedTest {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     @Test
-    fun `vocab_packs_a1_b1 json contains A1 A2 B1 levels, 15 topics and complete word metadata`() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val raw = context.assets.open(VocabPackSeeder.ASSET_FILE_NAME)
-            .bufferedReader(Charsets.UTF_8)
-            .use { it.readText() }
-        val root = json.decodeFromString<VocabPacksRootDto>(raw)
-
-        assertEquals(listOf("A1", "A2", "B1"), root.packs.map { it.level })
-        val allTopics = root.packs.flatMap { it.topics }
-        assertEquals(15, allTopics.size)
-
-        allTopics.forEach { topic ->
-            assertTrue("Topic ${topic.topicId} should have >=15 words", topic.words.size >= 15)
-            topic.words.forEach { word ->
-                assertTrue(word.word.isNotBlank())
-                assertTrue(word.phonetic.isNotBlank())
-                assertTrue(word.partOfSpeech.isNotBlank())
-                assertTrue(word.meaningVi.isNotBlank())
-                assertTrue(word.exampleEn.isNotBlank())
-                assertTrue(word.exampleVi.isNotBlank())
-                assertTrue(word.level in setOf("A1", "A2", "B1"))
-                assertEquals(topic.topicId, word.topicId)
-                assertTrue(word.imageQuery.isNotBlank())
-            }
-        }
-    }
-
-    @Test
-    fun `all 4 bundled vocab JSON assets cover A1-C2, IELTS, TOEIC with 38 unique topics and 595 words`() {
+    fun `all 8 per-level vocab JSON assets cover A1-C2, IELTS, TOEIC with 62 unique topics and 1240 words`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val seenTopicIds = mutableSetOf<String>()
         val seenTitlesLower = mutableSetOf<String>()
@@ -70,15 +46,18 @@ class VocabPacksMigrationAndSeedTest {
             val root = json.decodeFromString<VocabPacksRootDto>(raw)
             root.packs.forEach { pack ->
                 seenLevels.add(pack.level)
+                assertEquals(asset.levelCode, pack.level)
                 pack.topics.forEach { topic ->
                     assertTrue("Duplicate topicId ${topic.topicId}", seenTopicIds.add(topic.topicId))
                     assertTrue(
                         "Duplicate titleVi ${topic.titleVi}",
                         seenTitlesLower.add(topic.titleVi.trim().lowercase())
                     )
-                    assertTrue("Topic ${topic.topicId} should have >=15 words", topic.words.size >= 15)
+                    assertEquals("Topic ${topic.topicId} should have 20 words", 20, topic.words.size)
+                    val seenInTopic = mutableSetOf<String>()
                     topic.words.forEach { word ->
-                        assertTrue(word.word.isNotBlank())
+                        val norm = word.word.trim().lowercase()
+                        assertTrue("Duplicate word '$norm' in ${topic.topicId}", seenInTopic.add(norm))
                         assertTrue(word.phonetic.isNotBlank())
                         assertTrue(word.partOfSpeech.isNotBlank())
                         assertTrue(word.meaningVi.isNotBlank())
@@ -102,9 +81,9 @@ class VocabPacksMigrationAndSeedTest {
             setOf("A1", "A2", "B1", "B2", "C1", "C2", "IELTS", "TOEIC"),
             seenLevels
         )
-        assertEquals(38, seenTopicIds.size)
-        assertEquals(38, seenTitlesLower.size)
-        assertEquals(595, totalWords)
+        assertEquals(62, seenTopicIds.size)
+        assertEquals(62, seenTitlesLower.size)
+        assertEquals(1_240, totalWords)
     }
 
     @Test
@@ -118,21 +97,22 @@ class VocabPacksMigrationAndSeedTest {
     }
 
     @Test
-    fun `incremental seeding upgrades A1-B1 to full 38 topics and 595 words without duplicates`() = runTest {
+    fun `lazy batch seeding expands existing topics and preserves user SRS progress without duplicates`() = runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val dbName = "test_vocab_packs_incremental_upgrade.db"
+        val dbName = "test_vocab_packs_lazy_batch.db"
         val dbFile = context.getDatabasePath(dbName)
         dbFile.parentFile?.mkdirs()
         if (dbFile.exists()) dbFile.delete()
 
         val db = Room.databaseBuilder(context, EnziiDatabase::class.java, dbName)
-            .setJournalMode(androidx.room.RoomDatabase.JournalMode.TRUNCATE)
+            .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
             .allowMainThreadQueries()
             .build()
 
         try {
+            // Pre-existing personal folder + reviewed personal word
             val personalId = db.wordFolderDao().insertFolder(
-                com.enziidict.app.data.local.entity.WordFolder(
+                WordFolder(
                     name = "Từ cá nhân",
                     iconName = "folder",
                     colorHex = "#0D9488",
@@ -140,7 +120,7 @@ class VocabPacksMigrationAndSeedTest {
                 )
             )
             val personalEntryId = db.dictionaryDao().insertEntry(
-                com.enziidict.app.data.local.entity.DictionaryEntry(
+                DictionaryEntry(
                     word = "customword",
                     wordNormalized = "customword",
                     ipaUk = "/ˈkʌstəm/",
@@ -155,7 +135,7 @@ class VocabPacksMigrationAndSeedTest {
                 )
             )
             db.savedWordDao().insertSavedWord(
-                com.enziidict.app.data.local.entity.SavedWord(
+                SavedWord(
                     entryId = personalEntryId,
                     folderId = personalId,
                     folderName = "Từ cá nhân",
@@ -170,6 +150,49 @@ class VocabPacksMigrationAndSeedTest {
                 )
             )
 
+            // Simulate an older version that already had 1 reviewed word in `a1_food_drinks`
+            val oldFoodFolderId = db.wordFolderDao().insertFolder(
+                WordFolder(
+                    name = "Thức ăn & Đồ uống",
+                    iconName = "restaurant",
+                    colorHex = "#EA580C",
+                    createdAt = 1_500L,
+                    isBuiltIn = true,
+                    cefrLevel = "A1",
+                    topicKey = "a1_food_drinks"
+                )
+            )
+            val waterEntryId = db.dictionaryDao().insertEntry(
+                DictionaryEntry(
+                    word = "water",
+                    wordNormalized = "water",
+                    ipaUk = "/ˈwɔːtər/",
+                    ipaUs = "/ˈwɔːtər/",
+                    pos = "noun",
+                    meaningVi = "nước uống",
+                    examplesJson = "[]",
+                    synonymsJson = "[]",
+                    collocationsJson = "[]",
+                    cefrLevel = "A1",
+                    frequencyRank = 50
+                )
+            )
+            db.savedWordDao().insertSavedWord(
+                SavedWord(
+                    entryId = waterEntryId,
+                    folderId = oldFoodFolderId,
+                    folderName = "Thức ăn & Đồ uống",
+                    easeFactor = 2.65,
+                    intervalDays = 10,
+                    repetitions = 4,
+                    lapses = 0,
+                    state = "REVIEW",
+                    nextReviewAt = 8_888_888_888_888L,
+                    lastReviewedAt = 2_500L,
+                    createdAt = 1_500L
+                )
+            )
+
             val seeder = VocabPackSeeder(
                 context = context,
                 database = db,
@@ -179,39 +202,115 @@ class VocabPacksMigrationAndSeedTest {
                 json = json
             )
 
-            // 1. Seed fast core A1-B1 (15 topics, 240 words)
+            // 1. Fast core A1 lazy seed: upgrades `a1_food_drinks` (+19 new words) + adds 7 other A1 topics (+140 words)
             val coreRun = seeder.seedCoreIfNeeded()
             assertFalse(coreRun.skippedAlreadySeeded)
-            assertEquals(15, coreRun.topicsEnsured)
-            assertEquals(240, coreRun.wordsLinked)
+            assertEquals(8, coreRun.topicsEnsured)
+            assertEquals(159, coreRun.wordsLinked)
 
-            // 2. User taps IELTS filter -> on-demand seed 5 IELTS topics (80 words)
+            // Previously reviewed built-in word keeps its exact SRS progress
+            val preservedWater = db.savedWordDao().findSavedWordByFolderId(oldFoodFolderId, waterEntryId)!!
+            assertEquals(4, preservedWater.repetitions)
+            assertEquals(10, preservedWater.intervalDays)
+            assertEquals(2.65, preservedWater.easeFactor, 0.001)
+
+            // 2. User expands IELTS -> lazy batch seed 8 IELTS topics (160 words)
             val ieltsRun = seeder.seedForLevelIfNeeded("IELTS")
             assertFalse(ieltsRun.skippedAlreadySeeded)
-            assertEquals(5, ieltsRun.topicsEnsured)
-            assertEquals(80, ieltsRun.wordsLinked)
+            assertEquals(8, ieltsRun.topicsEnsured)
+            assertEquals(160, ieltsRun.wordsLinked)
 
             val bioEntry = db.dictionaryDao().findExact("biodiversity").firstOrNull()
             assertNotNull(bioEntry)
             assertTrue(bioEntry!!.collocationsJson.contains("protect biodiversity"))
 
-            // 3. Background sync seeds remaining B1-C2 (13 topics, 195 words) + TOEIC (5 topics, 80 words)
-            val upgradeRun = seeder.seedAllIfNeeded()
-            assertFalse(upgradeRun.skippedAlreadySeeded)
-            assertEquals(18, upgradeRun.topicsEnsured)
-            assertEquals(275, upgradeRun.wordsLinked)
+            // 3. Seed remaining 6 levels (46 topics, 920 words)
+            val restRun = seeder.seedAllIfNeeded()
+            assertFalse(restRun.skippedAlreadySeeded)
+            assertEquals(46, restRun.topicsEnsured)
+            assertEquals(920, restRun.wordsLinked)
 
             // 4. Subsequent runs are 100% idempotent
             val repeatRun = seeder.seedAllIfNeeded()
             assertTrue(repeatRun.skippedAlreadySeeded)
             assertEquals(0, repeatRun.wordsLinked)
 
-            assertEquals(38, db.wordFolderDao().countBuiltInFolders())
-            assertEquals(596, db.savedWordDao().observeTotalCount().first())
+            assertEquals(62, db.wordFolderDao().countBuiltInFolders())
+            assertEquals(1_241, db.savedWordDao().observeTotalCount().first())
 
-            val preserved = db.savedWordDao().findSavedWordByFolderId(personalId, personalEntryId)!!
-            assertEquals(5, preserved.repetitions)
-            assertEquals(12, preserved.intervalDays)
+            val preservedPersonal = db.savedWordDao().findSavedWordByFolderId(personalId, personalEntryId)!!
+            assertEquals(5, preservedPersonal.repetitions)
+            assertEquals(12, preservedPersonal.intervalDays)
+
+            // 5. Level-wide queries ("Học cả nhóm") return exact built-in counts and exclude personal folders
+            val now = System.currentTimeMillis() + 60_000L
+            assertEquals(0, db.savedWordDao().getDueWordsByCefrLevel("A1", now, limit = 200).size) // unstudied words are not due
+            assertEquals(160, db.savedWordDao().getAllWordsByCefrLevel("A1", limit = 200).size)
+            assertEquals(180, db.savedWordDao().getAllWordsByCefrLevel("B1", limit = 200).size)
+            assertEquals(0, db.savedWordDao().getDueWordsByCefrLevel("IELTS", now, limit = 200).size)
+            assertEquals(160, db.savedWordDao().getAllWordsByCefrLevel("IELTS", limit = 200).size)
+            assertEquals(160, db.savedWordDao().getAllWordsByCefrLevel("TOEIC", limit = 200).size)
+            val b1Words = db.savedWordDao().getAllWordsByCefrLevel("B1", limit = 200)
+            assertTrue(b1Words.none { it.entry.word == "customword" })
+        } finally {
+            db.close()
+            dbFile.delete()
+        }
+    }
+
+    @Test
+    fun `pre-seeded 1240 built-in words report zero dueCount and zero learnedCount until actually studied`() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val dbName = "test_srs_due_zero_on_preseed.db"
+        val dbFile = context.getDatabasePath(dbName)
+        dbFile.parentFile?.mkdirs()
+        if (dbFile.exists()) dbFile.delete()
+
+        val db = Room.databaseBuilder(context, EnziiDatabase::class.java, dbName)
+            .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
+            .allowMainThreadQueries()
+            .build()
+
+        try {
+            val seeder = VocabPackSeeder(
+                context = context,
+                database = db,
+                dictionaryDao = db.dictionaryDao(),
+                wordFolderDao = db.wordFolderDao(),
+                savedWordDao = db.savedWordDao(),
+                json = json
+            )
+
+            val seeded = seeder.seedAllIfNeeded()
+            assertEquals(62, seeded.topicsEnsured)
+            assertEquals(1_240, seeded.wordsLinked)
+
+            val now = System.currentTimeMillis() + 60_000L
+            assertEquals(1_240, db.savedWordDao().observeTotalCount().first())
+            assertEquals(0, db.savedWordDao().observeDueCount(now).first())
+            assertEquals(0, db.savedWordDao().observeLearnedCount().first())
+            assertTrue(db.savedWordDao().getDueWords(now, limit = 50).isEmpty())
+
+            // Simulate user studying 1 card and it becoming due for review
+            val foodFolder = db.wordFolderDao().findByTopicKey("a1_food_drinks")!!
+            val firstCard = db.savedWordDao().getAllWordsByFolderId(foodFolder.id, limit = 1).first()
+            assertEquals(0L, firstCard.savedWord.nextReviewAt)
+            assertEquals(0L, firstCard.savedWord.lastReviewedAt)
+
+            db.savedWordDao().updateSavedWord(
+                firstCard.savedWord.copy(
+                    repetitions = 1,
+                    intervalDays = 1,
+                    state = "REVIEW",
+                    lastReviewedAt = now - 10_000L,
+                    nextReviewAt = now - 1_000L
+                )
+            )
+
+            assertEquals(1, db.savedWordDao().observeLearnedCount().first())
+            assertEquals(1, db.savedWordDao().observeDueCount(now).first())
+            assertEquals(1, db.savedWordDao().getDueWords(now, limit = 50).size)
+            assertEquals(1, db.savedWordDao().getDueWordsByCefrLevel("A1", now, limit = 200).size)
         } finally {
             db.close()
             dbFile.delete()
@@ -419,7 +518,11 @@ class VocabPacksMigrationAndSeedTest {
         }
 
         val db = Room.databaseBuilder(context, EnziiDatabase::class.java, dbName)
-            .addMigrations(EnziiDatabaseMigrations.MIGRATION_4_5)
+            .addMigrations(
+                EnziiDatabaseMigrations.MIGRATION_4_5,
+                EnziiDatabaseMigrations.MIGRATION_5_6,
+                EnziiDatabaseMigrations.MIGRATION_6_7
+            )
             .allowMainThreadQueries()
             .build()
 
@@ -439,8 +542,8 @@ class VocabPacksMigrationAndSeedTest {
 
             val firstRun = seeder.seedIfNeeded()
             assertFalse(firstRun.skippedAlreadySeeded)
-            assertEquals(38, firstRun.topicsEnsured)
-            assertEquals(595, firstRun.wordsLinked)
+            assertEquals(62, firstRun.topicsEnsured)
+            assertEquals(1_240, firstRun.wordsLinked)
 
             // Idempotent second run inserts zero duplicates
             val secondRun = seeder.seedIfNeeded()
@@ -466,8 +569,8 @@ class VocabPacksMigrationAndSeedTest {
             assertFalse(repo.deleteFolder(builtIn.id))
 
             val topicCards = db.savedWordDao().getAllWordsByFolderId(builtIn.id, limit = 30)
-            assertEquals(16, topicCards.size)
-            assertEquals(596, db.savedWordDao().observeTotalCount().first())
+            assertEquals(20, topicCards.size)
+            assertEquals(1_241, db.savedWordDao().observeTotalCount().first())
         } finally {
             db.close()
             dbFile.delete()

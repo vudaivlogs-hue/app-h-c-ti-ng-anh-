@@ -4,11 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.enziidict.app.core.audio.TtsAccent
 import com.enziidict.app.core.audio.TtsManager
+import com.enziidict.app.core.database.AchievementRepository
 import com.enziidict.app.core.database.LearningProgressRepository
 import com.enziidict.app.core.database.StreakCalculator
 import com.enziidict.app.core.database.WeekDayProgress
+import com.enziidict.app.core.model.AchievementBadgeUi
 import com.enziidict.app.data.local.dao.SavedWordDao
 import com.enziidict.app.data.local.dao.SavedWordWithEntry
+import com.enziidict.app.data.local.dao.StudyProgressDao
 import com.enziidict.app.data.local.entity.DailyStudyLog
 import com.enziidict.app.data.local.entity.UserStreakState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -31,6 +35,12 @@ enum class SummaryPeriod(val labelVi: String, val days: Int) {
 enum class SummaryChartMetric(val labelVi: String) {
     WORDS("Số từ đã học/ôn"),
     MINUTES("Phút luyện tập")
+}
+
+enum class BadgeFilter(val labelVi: String) {
+    ALL("Tất cả"),
+    UNLOCKED("Đã đạt"),
+    LOCKED("Chưa đạt")
 }
 
 data class DailyChartBarUi(
@@ -61,7 +71,9 @@ data class LearningSummaryUiState(
     val activeDaysInPeriod: Int = 0,
     val goalsCompletedInPeriod: Int = 0,
     val masteredCount: Int = 0,
+    val learnedCount: Int = 0,
     val totalSavedCount: Int = 0,
+    val totalXpAllTime: Int = 0,
     val topStrength: TopStrengthUi = TopStrengthUi(
         skillNameVi = "Chưa có dữ liệu",
         detailVi = "Hãy ôn 1 thẻ SRS, luyện Shadowing hoặc nói AI để mở khóa thống kê",
@@ -69,24 +81,59 @@ data class LearningSummaryUiState(
     ),
     val chartBars: List<DailyChartBarUi> = emptyList(),
     val weekStrip: List<WeekDayProgress> = emptyList(),
-    val weeklyHighlightWords: List<SavedWordWithEntry> = emptyList()
-)
+    val weeklyHighlightWords: List<SavedWordWithEntry> = emptyList(),
+    val badges: List<AchievementBadgeUi> = emptyList(),
+    val badgeFilter: BadgeFilter = BadgeFilter.ALL
+) {
+    val unlockedBadgesCount: Int
+        get() = badges.count { it.isUnlocked }
+}
 
 @HiltViewModel
 class LearningSummaryViewModel @Inject constructor(
     progressRepository: LearningProgressRepository,
+    private val achievementRepository: AchievementRepository,
     savedWordDao: SavedWordDao,
+    studyProgressDao: StudyProgressDao,
     private val ttsManager: TtsManager
 ) : ViewModel() {
 
     private val periodFlow = MutableStateFlow(SummaryPeriod.WEEK)
     private val metricFlow = MutableStateFlow(SummaryChartMetric.WORDS)
+    private val badgeFilterFlow = MutableStateFlow(BadgeFilter.ALL)
 
     private val sevenDaysAgoMillis = LocalDate.now()
         .minusDays(6)
         .atStartOfDay(ZoneId.systemDefault())
         .toInstant()
         .toEpochMilli()
+
+    private data class AchievementsSnapshot(
+        val badges: List<AchievementBadgeUi>,
+        val filter: BadgeFilter,
+        val learnedCount: Int,
+        val totalXpAllTime: Int
+    )
+
+    private val achievementsSnapshotFlow = combine(
+        achievementRepository.observeBadges(),
+        badgeFilterFlow,
+        savedWordDao.observeLearnedCount(),
+        studyProgressDao.observeTotalXp()
+    ) { badges, filter, learnedCount, totalXp ->
+        AchievementsSnapshot(
+            badges = badges,
+            filter = filter,
+            learnedCount = learnedCount,
+            totalXpAllTime = totalXp
+        )
+    }
+
+    init {
+        viewModelScope.launch {
+            achievementRepository.evaluateAndUnlockMilestones()
+        }
+    }
 
     val uiState: StateFlow<LearningSummaryUiState> = combine(
         periodFlow,
@@ -95,7 +142,8 @@ class LearningSummaryViewModel @Inject constructor(
         progressRepository.observeLogsForDays(30),
         savedWordDao.observeMasteredCount(),
         savedWordDao.observeTotalCount(),
-        savedWordDao.observeRecentlyStudiedWords(sevenDaysAgoMillis, limit = 10)
+        savedWordDao.observeRecentlyStudiedWords(sevenDaysAgoMillis, limit = 10),
+        achievementsSnapshotFlow
     ) { values ->
         val period = values[0] as SummaryPeriod
         val metric = values[1] as SummaryChartMetric
@@ -106,6 +154,7 @@ class LearningSummaryViewModel @Inject constructor(
         val totalSaved = values[5] as Int
         @Suppress("UNCHECKED_CAST")
         val recentWords = values[6] as List<SavedWordWithEntry>
+        val achSnapshot = values[7] as AchievementsSnapshot
 
         val today = LocalDate.now()
         val byDate = logs30.associateBy { it.dateYyyyMmDd }
@@ -152,11 +201,15 @@ class LearningSummaryViewModel @Inject constructor(
             activeDaysInPeriod = activeDays,
             goalsCompletedInPeriod = goalsCompleted,
             masteredCount = mastered,
+            learnedCount = achSnapshot.learnedCount,
             totalSavedCount = totalSaved,
+            totalXpAllTime = achSnapshot.totalXpAllTime,
             topStrength = computeTopStrength(periodLogs),
             chartBars = bars,
             weekStrip = StreakCalculator.buildCurrentWeekStrip(logs30, today),
-            weeklyHighlightWords = recentWords
+            weeklyHighlightWords = recentWords,
+            badges = achSnapshot.badges,
+            badgeFilter = achSnapshot.filter
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LearningSummaryUiState())
 
@@ -166,6 +219,10 @@ class LearningSummaryViewModel @Inject constructor(
 
     fun selectMetric(metric: SummaryChartMetric) {
         metricFlow.value = metric
+    }
+
+    fun selectBadgeFilter(filter: BadgeFilter) {
+        badgeFilterFlow.value = filter
     }
 
     fun speakWord(word: String) {

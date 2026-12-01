@@ -274,6 +274,34 @@ class ShadowingViewModel @Inject constructor(
         )
     }
 
+    fun speakSamplePhrase(phrase: String) {
+        val textToSpeak = phrase.trim().ifEmpty { activeItemFlow.value.sentenceEn }
+        speakChunk(textToSpeak)
+    }
+
+    fun retryCurrentSentence() {
+        val current = activeItemFlow.value
+        resetItemSession(current)
+        statusFlow.value = "Sẵn sàng đọc lại câu này — bấm Nghe mẫu hoặc Ghi âm / Đọc chấm điểm."
+    }
+
+    fun moveToNextSentence() {
+        val currentCategory = categoryFlow.value
+        val items = ShadowingPresets.ALL.filter { it.category == currentCategory }
+        val currentIdx = items.indexOfFirst { it.id == activeItemFlow.value.id }
+        if (currentIdx in 0 until items.lastIndex) {
+            resetItemSession(items[currentIdx + 1])
+            return
+        }
+        val categories = ShadowingCategory.entries
+        val nextCatIdx = (categories.indexOf(currentCategory) + 1) % categories.size
+        val nextCat = categories[nextCatIdx]
+        categoryFlow.value = nextCat
+        ShadowingPresets.ALL.firstOrNull { it.category == nextCat }?.let { nextItem ->
+            resetItemSession(nextItem)
+        }
+    }
+
     fun toggleModelAudio(hasMicPermission: Boolean, onNeedMicPermission: () -> Unit) {
         if (isPlayingModelFlow.value || countdownFlow.value != null) {
             stopAllPlaybackAndCountdown()
@@ -352,10 +380,16 @@ class ShadowingViewModel @Inject constructor(
         val recordedFile = audioController.stopRecording()
         if (recordedFile != null) {
             latestTakeFlow.value = recordedFile
-            statusFlow.value = if (secureApiKeyStore.getApiKey().isNotBlank()) {
-                "Đã ghi xong! Bấm \"Phân tích AI\" để chấm trọng âm/nối âm hoặc nghe đối chiếu."
+            if (secureApiKeyStore.getApiKey().isNotBlank()) {
+                statusFlow.value = "Đã ghi xong! Đang phân tích phát âm bằng Gemini AI..."
+                requestAiCoaching(
+                    item = activeItemFlow.value,
+                    spokenTranscript = recognizedTranscriptFlow.value.takeIf { it.isNotBlank() },
+                    audioFile = recordedFile,
+                    offlineScoreFallback = wordDiffFlow.value
+                )
             } else {
-                "Đã ghi xong! Bấm \"Giọng của bạn\" hoặc \"So sánh\" để đối chiếu (thuần offline)."
+                statusFlow.value = "Đã ghi xong! Bấm \"Giọng của bạn\" hoặc \"So sánh\" để đối chiếu (thuần offline)."
             }
         } else {
             errorFlow.value = "Đoạn ghi quá ngắn hoặc không thu được âm thanh. Hãy giữ nói ít nhất 1 giây."

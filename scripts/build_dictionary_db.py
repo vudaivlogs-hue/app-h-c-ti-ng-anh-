@@ -208,6 +208,42 @@ CREATE TABLE locked_apps (
     added_at INTEGER NOT NULL,
     PRIMARY KEY(package_name)
 );
+
+CREATE TABLE achievements (
+    achievement_id TEXT NOT NULL,
+    unlocked_at INTEGER NOT NULL,
+    unlocked_date TEXT NOT NULL,
+    seen_by_user INTEGER NOT NULL,
+    PRIMARY KEY(achievement_id)
+);
+
+CREATE TABLE focus_discipline_days (
+    date_yyyy_mm_dd TEXT NOT NULL,
+    unlocked_at INTEGER NOT NULL,
+    PRIMARY KEY(date_yyyy_mm_dd)
+);
+
+CREATE TABLE exam_attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    exam_key TEXT NOT NULL,
+    exam_type TEXT NOT NULL,
+    skill TEXT NOT NULL,
+    test_number INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    correct_count INTEGER NOT NULL,
+    total_questions INTEGER NOT NULL,
+    score_percent INTEGER NOT NULL,
+    band_or_score_label TEXT NOT NULL,
+    duration_spent_sec INTEGER NOT NULL,
+    ai_feedback_summary TEXT,
+    completed_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_exam_attempts_lookup
+ON exam_attempts (exam_type, skill, test_number, completed_at);
+
+CREATE INDEX idx_exam_attempts_key
+ON exam_attempts (exam_key, completed_at);
 """
 
 # ~460+ common English words (paired with 40 curated entries -> ~500 total entries)

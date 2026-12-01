@@ -11,6 +11,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.enziidict.app.core.model.AiVoice
+import com.enziidict.app.core.model.LearningGoalDefaults
+import com.enziidict.app.core.model.LearningGoalTrack
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -68,7 +70,12 @@ data class UserSettings(
     val dailyWordSource: DailyWordSource = DailyWordSource.MIXED,
     val dismissedMascotTip: Boolean = false,
     val showFlashcardImages: Boolean = true,
-    val flashcardImageOnFront: Boolean = true
+    val flashcardImageOnFront: Boolean = true,
+    val onboardingCompleted: Boolean = true,
+    val isFirstLaunchCandidate: Boolean = false,
+    val goalTrack: LearningGoalTrack = LearningGoalTrack.COMMUNICATION_B1_B2,
+    val dailyStudyMinutes: Int = LearningGoalDefaults.DEFAULT_STUDY_MINUTES,
+    val dailyCardsGoal: Int = LearningGoalDefaults.DEFAULT_DAILY_CARDS
 )
 
 @Singleton
@@ -95,6 +102,10 @@ class SettingsDataStore @Inject constructor(
         val DISMISSED_MASCOT_TIP = booleanPreferencesKey("dismissed_mascot_tip")
         val SHOW_FLASHCARD_IMAGES = booleanPreferencesKey("show_flashcard_images")
         val FLASHCARD_IMAGE_ON_FRONT = booleanPreferencesKey("flashcard_image_on_front")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val GOAL_TRACK = stringPreferencesKey("goal_track")
+        val DAILY_STUDY_MINUTES = intPreferencesKey("daily_study_minutes")
+        val DAILY_CARDS_GOAL = intPreferencesKey("daily_cards_goal")
     }
 
     val settingsFlow: Flow<UserSettings> = context.settingsDataStore.data.map { prefs ->
@@ -121,6 +132,16 @@ class SettingsDataStore @Inject constructor(
             ?.filter { it.isNotEmpty() }
             ?: emptyList()
 
+        val explicitOnboarding = prefs[Keys.ONBOARDING_COMPLETED]
+        val hasPriorPreferences = prefs.asMap().isNotEmpty()
+        val onboardingCompleted = explicitOnboarding ?: hasPriorPreferences
+        val isFirstLaunchCandidate = explicitOnboarding == null && !hasPriorPreferences
+        val goalTrack = LearningGoalTrack.fromNameOrDefault(prefs[Keys.GOAL_TRACK])
+        val dailyStudyMinutes = (prefs[Keys.DAILY_STUDY_MINUTES] ?: LearningGoalDefaults.DEFAULT_STUDY_MINUTES)
+            .coerceIn(5, 120)
+        val dailyCardsGoal = (prefs[Keys.DAILY_CARDS_GOAL] ?: LearningGoalDefaults.DEFAULT_DAILY_CARDS)
+            .coerceIn(5, 100)
+
         UserSettings(
             geminiModel = GeminiModelCatalogService.normalizeModelId(
                 prefs[Keys.GEMINI_MODEL] ?: GeminiModelPresets.FLASH_25
@@ -145,7 +166,12 @@ class SettingsDataStore @Inject constructor(
             dailyWordSource = wordSource,
             dismissedMascotTip = prefs[Keys.DISMISSED_MASCOT_TIP] ?: false,
             showFlashcardImages = prefs[Keys.SHOW_FLASHCARD_IMAGES] ?: true,
-            flashcardImageOnFront = prefs[Keys.FLASHCARD_IMAGE_ON_FRONT] ?: true
+            flashcardImageOnFront = prefs[Keys.FLASHCARD_IMAGE_ON_FRONT] ?: true,
+            onboardingCompleted = onboardingCompleted,
+            isFirstLaunchCandidate = isFirstLaunchCandidate,
+            goalTrack = goalTrack,
+            dailyStudyMinutes = dailyStudyMinutes,
+            dailyCardsGoal = dailyCardsGoal
         )
     }
 
@@ -164,6 +190,28 @@ class SettingsDataStore @Inject constructor(
     suspend fun saveFlashcardImageOnFront(onFront: Boolean) {
         context.settingsDataStore.edit { prefs ->
             prefs[Keys.FLASHCARD_IMAGE_ON_FRONT] = onFront
+        }
+    }
+
+    suspend fun saveLearningGoalConfig(
+        goalTrack: LearningGoalTrack,
+        dailyStudyMinutes: Int,
+        dailyCardsGoal: Int,
+        markOnboardingCompleted: Boolean = true
+    ) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.GOAL_TRACK] = goalTrack.name
+            prefs[Keys.DAILY_STUDY_MINUTES] = dailyStudyMinutes.coerceIn(5, 120)
+            prefs[Keys.DAILY_CARDS_GOAL] = dailyCardsGoal.coerceIn(5, 100)
+            if (markOnboardingCompleted) {
+                prefs[Keys.ONBOARDING_COMPLETED] = true
+            }
+        }
+    }
+
+    suspend fun markOnboardingCompleted() {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.ONBOARDING_COMPLETED] = true
         }
     }
 

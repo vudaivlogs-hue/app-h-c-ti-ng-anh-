@@ -17,9 +17,16 @@ data class VocabVisualMeta(
     val accentHex: String
 )
 
+data class VocabLevelManifest(
+    val levelCode: String,
+    val topicCount: Int,
+    val wordCount: Int
+)
+
 /**
- * Reads visual cue metadata (`imageQuery`, `imageUrl`, topic icon & accent color) lazily from
- * bundled vocabulary pack JSON files so Flashcards stay lightweight and work fully offline.
+ * Reads visual cue metadata (`imageQuery`, `imageUrl`, topic icon & accent color) and lightweight
+ * per-level topic/word counts lazily from bundled per-level vocabulary JSON files so the Flashcard
+ * hub displays accurate group totals immediately before lazy-seeding into Room.
  */
 @Singleton
 class VocabImageCatalog @Inject constructor(
@@ -37,12 +44,16 @@ class VocabImageCatalog @Inject constructor(
     @Volatile
     private var byWord: Map<String, VocabVisualMeta> = emptyMap()
 
+    @Volatile
+    private var levelManifests: Map<String, VocabLevelManifest> = emptyMap()
+
     suspend fun ensureLoaded() {
         if (loaded) return
         mutex.withLock {
             if (loaded) return
-            val topicMap = LinkedHashMap<String, VocabVisualMeta>(640)
-            val wordMap = LinkedHashMap<String, VocabVisualMeta>(640)
+            val topicMap = LinkedHashMap<String, VocabVisualMeta>(1_400)
+            val wordMap = LinkedHashMap<String, VocabVisualMeta>(1_400)
+            val manifests = LinkedHashMap<String, VocabLevelManifest>(10)
 
             withContext(Dispatchers.IO) {
                 VocabPackAsset.entries.forEach { asset ->
@@ -53,9 +64,14 @@ class VocabImageCatalog @Inject constructor(
                     val root = runCatching { json.decodeFromString<VocabPacksRootDto>(raw) }.getOrNull()
                         ?: return@forEach
 
+                    var assetTopics = 0
+                    var assetWords = 0
+
                     root.packs.forEach { pack ->
                         pack.topics.forEach { topic ->
+                            assetTopics += 1
                             topic.words.forEach { item ->
+                                assetWords += 1
                                 val normalizedWord = item.word.trim().lowercase()
                                 if (normalizedWord.isEmpty()) return@forEach
 
@@ -70,13 +86,24 @@ class VocabImageCatalog @Inject constructor(
                             }
                         }
                     }
+
+                    manifests[asset.levelCode] = VocabLevelManifest(
+                        levelCode = asset.levelCode,
+                        topicCount = assetTopics,
+                        wordCount = assetWords
+                    )
                 }
             }
 
             byTopicWord = topicMap
             byWord = wordMap
+            levelManifests = manifests
             loaded = true
         }
+    }
+
+    fun getLevelManifest(levelCode: String): VocabLevelManifest? {
+        return levelManifests[levelCode.trim().uppercase()]
     }
 
     fun lookup(word: String, topicKey: String? = null): VocabVisualMeta? {

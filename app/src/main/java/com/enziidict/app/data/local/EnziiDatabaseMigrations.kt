@@ -243,4 +243,74 @@ object EnziiDatabaseMigrations {
             )
         }
     }
+
+    /**
+     * Schema v5 -> v6:
+     * - Adds `achievements` and `focus_discipline_days` tables for persistent
+     *   badge/milestone tracking and Focus discipline streak days.
+     */
+    val MIGRATION_5_6: Migration = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `achievements` (
+                    `achievement_id` TEXT NOT NULL,
+                    `unlocked_at` INTEGER NOT NULL,
+                    `unlocked_date` TEXT NOT NULL,
+                    `seen_by_user` INTEGER NOT NULL,
+                    PRIMARY KEY(`achievement_id`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `focus_discipline_days` (
+                    `date_yyyy_mm_dd` TEXT NOT NULL,
+                    `unlocked_at` INTEGER NOT NULL,
+                    PRIMARY KEY(`date_yyyy_mm_dd`)
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
+    /**
+     * Schema v6 -> v7:
+     * - Adds `exam_attempts` table + indexes for Exam Hub & Mock Tests history/scores.
+     */
+    val MIGRATION_6_7: Migration = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `exam_attempts` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `exam_key` TEXT NOT NULL,
+                    `exam_type` TEXT NOT NULL,
+                    `skill` TEXT NOT NULL,
+                    `test_number` INTEGER NOT NULL,
+                    `title` TEXT NOT NULL,
+                    `correct_count` INTEGER NOT NULL,
+                    `total_questions` INTEGER NOT NULL,
+                    `score_percent` INTEGER NOT NULL,
+                    `band_or_score_label` TEXT NOT NULL,
+                    `duration_spent_sec` INTEGER NOT NULL,
+                    `ai_feedback_summary` TEXT,
+                    `completed_at` INTEGER NOT NULL
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS `idx_exam_attempts_lookup`
+                ON `exam_attempts` (`exam_type`, `skill`, `test_number`, `completed_at`)
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS `idx_exam_attempts_key`
+                ON `exam_attempts` (`exam_key`, `completed_at`)
+                """.trimIndent()
+            )
+        }
+    }
 }

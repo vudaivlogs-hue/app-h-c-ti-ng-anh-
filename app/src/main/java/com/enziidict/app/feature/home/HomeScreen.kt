@@ -36,10 +36,13 @@ import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -48,8 +51,12 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +69,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.enziidict.app.core.audio.TtsAccent
 import com.enziidict.app.core.database.DailyQuestType
+import com.enziidict.app.core.model.ExamTrack
 import com.enziidict.app.core.model.SpeakingTopic
 import com.enziidict.app.ui.components.BentoCard
 import com.enziidict.app.ui.components.CefrPill
@@ -80,16 +88,22 @@ import com.enziidict.app.ui.theme.StreakCoral
 fun HomeScreen(
     onOpenDictionary: () -> Unit,
     onOpenSrs: () -> Unit,
+    onOpenSrsDueReview: () -> Unit = onOpenSrs,
     onOpenSpeakingWithTopic: (SpeakingTopic) -> Unit,
     onOpenTranslate: () -> Unit,
     onOpenReading: () -> Unit,
     onOpenShadowing: () -> Unit = {},
     onOpenLearningSummary: () -> Unit = {},
     onOpenFocusLock: () -> Unit = {},
+    onOpenGoalSetup: () -> Unit = {},
+    onOpenExamHub: (ExamTrack?) -> Unit = {},
+    showExamPromoPopup: Boolean = false,
+    onDismissExamPromo: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = rememberEnziiHaptics()
+    var showNoDueCardsDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -315,6 +329,85 @@ fun HomeScreen(
             }
         }
 
+        // PERSONALIZED ROADMAP & RECOMMENDED TOPICS CARD
+        BentoCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 22.dp,
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Lộ trình: ${state.goalTrack.titleVi}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Mục tiêu ngày: ${state.dailyStudyMinutes} phút • ${state.dailyCardsGoal} thẻ SRS",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            haptics.lightTap()
+                            onOpenGoalSetup()
+                        }
+                    ) {
+                        Text("Đổi mục tiêu", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+
+                if (state.recommendedTopics.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        state.recommendedTopics.forEach { topic ->
+                            Surface(
+                                onClick = {
+                                    haptics.lightTap()
+                                    onOpenSrs()
+                                },
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    topic.folder.cefrLevel?.let { lvl ->
+                                        Text(
+                                            text = lvl,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    Text(
+                                        text = topic.folder.name,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // BENTO DAILY QUESTS CARD (3 quests)
         val completedQuests = state.dailyQuests.count { it.isCompleted }
         BentoCard(
@@ -444,7 +537,11 @@ fun HomeScreen(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 onClick = {
                     haptics.lightTap()
-                    onOpenSrs()
+                    if (state.dueCardsCount > 0) {
+                        onOpenSrsDueReview()
+                    } else {
+                        showNoDueCardsDialog = true
+                    }
                 }
             ) {
                 Column(
@@ -475,7 +572,7 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Text(
-                        text = "thẻ đến hạn • Tổng ${state.totalSavedCount}",
+                        text = "${state.dueCardsCount} thẻ đến hạn • ${state.learnedCount} đã học",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                     )
@@ -812,6 +909,82 @@ fun HomeScreen(
             }
         }
 
+        // BENTO EXAM HUB PROMO CARD (A1–B1, B2–C2, IELTS, TOEIC)
+        BentoCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 22.dp,
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.72f),
+            onClick = {
+                haptics.confirm()
+                onOpenExamHub(ExamTrack.fromGoalTrack(state.goalTrack))
+            }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    DuiMascotView(
+                        state = MascotState(mood = MascotMood.SMART, level = state.mascotLevel),
+                        size = 52.dp
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Trung tâm Luyện thi (50 đề/kỹ năng)",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            text = "Mini Test • Full Test 4 kỹ năng • Đồng hồ chuẩn quốc tế",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    ExamTrack.entries.forEach { track ->
+                        Surface(
+                            onClick = {
+                                haptics.lightTap()
+                                onOpenExamHub(track)
+                            },
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
+                        ) {
+                            Text(
+                                text = track.labelVi,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+                Button(
+                    onClick = {
+                        haptics.confirm()
+                        onOpenExamHub(ExamTrack.fromGoalTrack(state.goalTrack))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(Icons.Default.Quiz, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Vào luyện thi ngay", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
         // BENTO SHADOWING SHORTCUT CARD
         BentoCard(
             modifier = Modifier.fillMaxWidth(),
@@ -887,5 +1060,108 @@ fun HomeScreen(
         }
 
         Spacer(modifier = Modifier.height(6.dp))
+    }
+
+    if (showNoDueCardsDialog) {
+        AlertDialog(
+            onDismissRequest = { showNoDueCardsDialog = false },
+            icon = {
+                DuiMascotView(
+                    state = MascotState(mood = MascotMood.HAPPY, level = state.mascotLevel),
+                    size = 64.dp
+                )
+            },
+            title = {
+                Text(
+                    text = "Chưa có thẻ đến hạn hôm nay!",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = if (state.learnedCount == 0) {
+                        "Bạn chưa bắt đầu học thẻ nào. Hãy chọn một chủ đề trong kho A1–C2, IELTS hoặc TOEIC để bắt đầu lộ trình SRS nhé!"
+                    } else {
+                        "Tuyệt vời! Bạn đã ôn hết các thẻ đến hạn (đã học ${state.learnedCount}/${state.totalSavedCount} từ). Hãy chọn thêm chủ đề mới để mở rộng vốn từ nhé!"
+                    }
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showNoDueCardsDialog = false
+                        onOpenSrs()
+                    }
+                ) {
+                    Text("Chọn chủ đề học mới")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNoDueCardsDialog = false }) {
+                    Text("Để sau")
+                }
+            }
+        )
+    }
+
+    if (showExamPromoPopup) {
+        AlertDialog(
+            onDismissRequest = onDismissExamPromo,
+            icon = {
+                DuiMascotView(
+                    state = MascotState(mood = MascotMood.SMART, level = state.mascotLevel),
+                    size = 70.dp
+                )
+            },
+            title = {
+                Text(
+                    text = "Sẵn sàng thi thử cùng Chú Dúi!",
+                    fontWeight = FontWeight.ExtraBold
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Khám phá ngân hàng 50 đề mỗi kỹ năng (Reading, Listening, Writing, Speaking), Mini Test & Full Test 4 kỹ năng chuẩn quốc tế:",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        ExamTrack.entries.forEach { track ->
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Text(
+                                    text = track.labelVi,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        haptics.confirm()
+                        onDismissExamPromo()
+                        onOpenExamHub(ExamTrack.fromGoalTrack(state.goalTrack))
+                    }
+                ) {
+                    Text("Vào luyện thi ngay", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissExamPromo) {
+                    Text("Để sau")
+                }
+            }
+        )
     }
 }

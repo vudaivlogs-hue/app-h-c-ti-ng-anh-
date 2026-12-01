@@ -4,6 +4,8 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.enziidict.app.BuildConfig
+import com.enziidict.app.core.model.LearningGoalDefaults
+import com.enziidict.app.core.model.LearningGoalTrack
 import com.enziidict.app.core.network.AppReleaseInfo
 import com.enziidict.app.core.network.AppThemeMode
 import com.enziidict.app.core.network.AppUpdateManager
@@ -57,7 +59,10 @@ data class SettingsUiState(
     val dailyReminderMinute: Int = 0,
     val dailyWordEnabled: Boolean = false,
     val dailyWordFrequency: Int = 1,
-    val dailyWordSource: DailyWordSource = DailyWordSource.MIXED
+    val dailyWordSource: DailyWordSource = DailyWordSource.MIXED,
+    val goalTrack: LearningGoalTrack = LearningGoalTrack.COMMUNICATION_B1_B2,
+    val dailyStudyMinutes: Int = LearningGoalDefaults.DEFAULT_STUDY_MINUTES,
+    val dailyCardsGoal: Int = LearningGoalDefaults.DEFAULT_DAILY_CARDS
 )
 
 @HiltViewModel
@@ -149,7 +154,10 @@ class SettingsViewModel @Inject constructor(
             dailyReminderMinute = settings.dailyReminderMinute,
             dailyWordEnabled = settings.dailyWordEnabled,
             dailyWordFrequency = settings.dailyWordFrequency,
-            dailyWordSource = settings.dailyWordSource
+            dailyWordSource = settings.dailyWordSource,
+            goalTrack = settings.goalTrack,
+            dailyStudyMinutes = settings.dailyStudyMinutes,
+            dailyCardsGoal = settings.dailyCardsGoal
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 

@@ -30,9 +30,16 @@ data class ShadowingAiFeedback(
     @SerialName("recognized_transcript") val recognizedTranscript: String = "",
     @SerialName("fluency_score") val fluencyScore: Int = 0,
     @SerialName("summary_vi") val summaryVi: String = "",
+    @SerialName("what_went_well") val whatWentWell: List<String> = emptyList(),
+    @SerialName("needs_improvement") val needsImprovement: List<String> = emptyList(),
+    @SerialName("natural_retry_tip_vi") val naturalRetryTipVi: String = "",
+    @SerialName("sample_repeat_phrase") val sampleRepeatPhrase: String = "",
     @SerialName("stress_notes") val stressNotes: List<String> = emptyList(),
     @SerialName("linking_and_rhythm_tips") val linkingAndRhythmTips: List<String> = emptyList()
-)
+) {
+    val isGoodTurn: Boolean
+        get() = fluencyScore >= 75
+}
 
 sealed interface ShadowingAiOutcome {
     data class Success(val feedback: ShadowingAiFeedback) : ShadowingAiOutcome
@@ -136,7 +143,11 @@ class GeminiShadowingCoachService(
                         response.statusCode,
                         "Lỗi máy chủ Gemini (HTTP ${response.statusCode}).$googleDetail"
                     )
-                    else -> parseEnvelope(response.body, fallbackTranscript = cleanedTranscript)
+                    else -> parseEnvelope(
+                        rawEnvelope = response.body,
+                        fallbackTranscript = cleanedTranscript,
+                        targetSentence = targetSentence
+                    )
                 }
             } catch (_: UnknownHostException) {
                 ShadowingAiOutcome.OfflineFallback(
@@ -159,7 +170,11 @@ class GeminiShadowingCoachService(
         return httpExecutor.postJson(url, requestBody)
     }
 
-    internal fun parseEnvelope(rawEnvelope: String, fallbackTranscript: String): ShadowingAiOutcome {
+    internal fun parseEnvelope(
+        rawEnvelope: String,
+        fallbackTranscript: String,
+        targetSentence: String = ""
+    ): ShadowingAiOutcome {
         return runCatching {
             val root = json.parseToJsonElement(rawEnvelope).jsonObject
             val text = root["candidates"]
@@ -183,9 +198,24 @@ class GeminiShadowingCoachService(
                 .removeSuffix("```")
                 .trim()
             val parsed = json.decodeFromString<ShadowingAiFeedback>(cleaned)
+            val cleanedGood = parsed.whatWentWell.map { it.trim() }.filter { it.isNotEmpty() }
+            val cleanedImprove = parsed.needsImprovement.map { it.trim() }.filter { it.isNotEmpty() }
+            val legacyImprove = (parsed.stressNotes + parsed.linkingAndRhythmTips)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .distinct()
             val normalized = parsed.copy(
                 recognizedTranscript = parsed.recognizedTranscript.ifBlank { fallbackTranscript },
-                fluencyScore = parsed.fluencyScore.coerceIn(0, 100)
+                fluencyScore = parsed.fluencyScore.coerceIn(0, 100),
+                whatWentWell = cleanedGood.ifEmpty {
+                    listOfNotNull(parsed.summaryVi.trim().takeIf { it.isNotEmpty() })
+                },
+                needsImprovement = cleanedImprove.ifEmpty { legacyImprove },
+                naturalRetryTipVi = parsed.naturalRetryTipVi.trim().ifEmpty {
+                    parsed.linkingAndRhythmTips.firstOrNull()?.trim().orEmpty()
+                        .ifEmpty { parsed.summaryVi.trim() }
+                },
+                sampleRepeatPhrase = parsed.sampleRepeatPhrase.trim().ifEmpty { targetSentence.trim() }
             )
             ShadowingAiOutcome.Success(normalized)
         }.getOrElse { err ->
@@ -213,16 +243,25 @@ class GeminiShadowingCoachService(
             $transcriptContext
 
             Evaluate the learner's pronunciation match, word stress, linking, reduction, and natural rhythm.
+            Keep every item short, concrete, and easy to understand for a Vietnamese learner.
             Respond ONLY with valid JSON matching this schema (all explanations in clear, concise Vietnamese):
             {
               "recognized_transcript": "Exact English words the learner actually said",
               "fluency_score": 84,
-              "summary_vi": "Nhận xét ngắn gọn (1-2 câu) về độ rõ, nhịp điệu và độ tự nhiên",
+              "summary_vi": "Nhận xét tổng quan ngắn gọn 1 câu",
+              "what_went_well": [
+                "Từ/cụm từ hoặc nhịp điệu đọc rõ ràng, chính xác (1-2 ý ngắn)"
+              ],
+              "needs_improvement": [
+                "Từ có thể phát âm chưa chuẩn, bị nuốt âm/nối âm chưa tự nhiên, hoặc trọng âm/ngữ điệu lệch so với câu gốc (1-3 ý cụ thể)"
+              ],
+              "natural_retry_tip_vi": "Một câu gợi ý ngắn gọn cách đọc lại tự nhiên hơn (VD: nối âm hoặc nhấn trọng âm đúng chỗ)",
+              "sample_repeat_phrase": "$targetSentence",
               "stress_notes": [
-                "Từ/cụm dễ đọc sai hoặc cần nhấn trọng âm rõ hơn (VD: 'schedule' nhấn âm 1)"
+                "Từ/cụm cần nhấn trọng âm rõ hơn (nếu có)"
               ],
               "linking_and_rhythm_tips": [
-                "Mẹo nối âm (linking), giảm âm (reduction) hoặc ngắt nhịp cho câu này (VD: 'pick it up' nối thành /pɪ-kɪ-tʌp/)"
+                "Mẹo nối âm (linking), giảm âm (reduction) hoặc ngắt nhịp (nếu có)"
               ]
             }
         """.trimIndent()

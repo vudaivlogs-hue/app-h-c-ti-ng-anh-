@@ -34,4 +34,10 @@ interface StudyProgressDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertStreakState(state: UserStreakState)
+
+    @Query("SELECT COALESCE(SUM(xp_earned), 0) FROM daily_study_logs")
+    fun observeTotalXp(): Flow<Int>
+
+    @Query("SELECT COALESCE(SUM(xp_earned), 0) FROM daily_study_logs")
+    suspend fun getTotalXp(): Int
 }

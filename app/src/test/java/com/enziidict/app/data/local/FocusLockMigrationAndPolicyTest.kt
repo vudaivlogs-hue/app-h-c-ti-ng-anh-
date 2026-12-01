@@ -197,7 +197,9 @@ class FocusLockMigrationAndPolicyTest {
         val migratedDb = Room.databaseBuilder(context, EnziiDatabase::class.java, dbName)
             .addMigrations(
                 EnziiDatabaseMigrations.MIGRATION_3_4,
-                EnziiDatabaseMigrations.MIGRATION_4_5
+                EnziiDatabaseMigrations.MIGRATION_4_5,
+                EnziiDatabaseMigrations.MIGRATION_5_6,
+                EnziiDatabaseMigrations.MIGRATION_6_7
             )
             .allowMainThreadQueries()
             .build()

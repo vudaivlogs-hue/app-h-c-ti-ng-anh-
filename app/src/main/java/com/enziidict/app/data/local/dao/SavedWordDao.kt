@@ -41,8 +41,27 @@ interface SavedWordDao {
     )
     fun observeFolderStats(nowMillis: Long): Flow<List<FolderStats>>
 
-    @Query("SELECT COUNT(*) FROM saved_words WHERE next_review_at <= :nowMillis")
+    @Query(
+        """
+        SELECT COUNT(*)
+        FROM saved_words s
+        INNER JOIN word_folders f ON s.folder_id = f.id
+        WHERE s.next_review_at > 0
+          AND s.next_review_at <= :nowMillis
+          AND (
+              COALESCE(s.last_reviewed_at, 0) > 0
+              OR s.repetitions > 0
+              OR f.is_built_in = 0
+          )
+        """
+    )
     fun observeDueCount(nowMillis: Long): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM saved_words WHERE COALESCE(last_reviewed_at, 0) > 0 OR repetitions > 0")
+    fun observeLearnedCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM saved_words WHERE COALESCE(last_reviewed_at, 0) > 0 OR repetitions > 0")
+    suspend fun getLearnedCount(): Int
 
     @Query("SELECT COUNT(*) FROM saved_words")
     fun observeTotalCount(): Flow<Int>
@@ -127,7 +146,14 @@ interface SavedWordDao {
             d.frequency_rank AS dict_frequency_rank
         FROM saved_words s
         INNER JOIN dictionary_entries d ON s.entry_id = d.id
-        WHERE s.next_review_at <= :nowMillis
+        INNER JOIN word_folders f ON s.folder_id = f.id
+        WHERE s.next_review_at > 0
+          AND s.next_review_at <= :nowMillis
+          AND (
+              COALESCE(s.last_reviewed_at, 0) > 0
+              OR s.repetitions > 0
+              OR f.is_built_in = 0
+          )
         ORDER BY s.next_review_at ASC
         LIMIT :limit
         """
@@ -151,7 +177,15 @@ interface SavedWordDao {
             d.frequency_rank AS dict_frequency_rank
         FROM saved_words s
         INNER JOIN dictionary_entries d ON s.entry_id = d.id
-        WHERE s.folder_id = :folderId AND s.next_review_at <= :nowMillis
+        INNER JOIN word_folders f ON s.folder_id = f.id
+        WHERE s.folder_id = :folderId
+          AND s.next_review_at > 0
+          AND s.next_review_at <= :nowMillis
+          AND (
+              COALESCE(s.last_reviewed_at, 0) > 0
+              OR s.repetitions > 0
+              OR f.is_built_in = 0
+          )
         ORDER BY s.next_review_at ASC
         LIMIT :limit
         """
@@ -257,6 +291,68 @@ interface SavedWordDao {
             d.frequency_rank AS dict_frequency_rank
         FROM saved_words s
         INNER JOIN dictionary_entries d ON s.entry_id = d.id
+        INNER JOIN word_folders f ON s.folder_id = f.id
+        WHERE f.is_built_in = 1
+          AND UPPER(f.cefr_level) = UPPER(:cefrLevel)
+          AND s.next_review_at > 0
+          AND s.next_review_at <= :nowMillis
+          AND (COALESCE(s.last_reviewed_at, 0) > 0 OR s.repetitions > 0)
+        ORDER BY s.next_review_at ASC, f.id ASC, s.id ASC
+        LIMIT :limit
+        """
+    )
+    suspend fun getDueWordsByCefrLevel(
+        cefrLevel: String,
+        nowMillis: Long,
+        limit: Int = 200
+    ): List<SavedWordWithEntry>
+
+    @Query(
+        """
+        SELECT s.*,
+            d.id AS dict_id,
+            d.word AS dict_word,
+            d.word_normalized AS dict_word_normalized,
+            d.ipa_uk AS dict_ipa_uk,
+            d.ipa_us AS dict_ipa_us,
+            d.pos AS dict_pos,
+            d.meaning_vi AS dict_meaning_vi,
+            d.examples_json AS dict_examples_json,
+            d.synonyms_json AS dict_synonyms_json,
+            d.collocations_json AS dict_collocations_json,
+            d.cefr_level AS dict_cefr_level,
+            d.frequency_rank AS dict_frequency_rank
+        FROM saved_words s
+        INNER JOIN dictionary_entries d ON s.entry_id = d.id
+        INNER JOIN word_folders f ON s.folder_id = f.id
+        WHERE f.is_built_in = 1
+          AND UPPER(f.cefr_level) = UPPER(:cefrLevel)
+        ORDER BY s.next_review_at ASC, f.id ASC, s.id ASC
+        LIMIT :limit
+        """
+    )
+    suspend fun getAllWordsByCefrLevel(
+        cefrLevel: String,
+        limit: Int = 200
+    ): List<SavedWordWithEntry>
+
+    @Query(
+        """
+        SELECT s.*,
+            d.id AS dict_id,
+            d.word AS dict_word,
+            d.word_normalized AS dict_word_normalized,
+            d.ipa_uk AS dict_ipa_uk,
+            d.ipa_us AS dict_ipa_us,
+            d.pos AS dict_pos,
+            d.meaning_vi AS dict_meaning_vi,
+            d.examples_json AS dict_examples_json,
+            d.synonyms_json AS dict_synonyms_json,
+            d.collocations_json AS dict_collocations_json,
+            d.cefr_level AS dict_cefr_level,
+            d.frequency_rank AS dict_frequency_rank
+        FROM saved_words s
+        INNER JOIN dictionary_entries d ON s.entry_id = d.id
         WHERE s.folder_name = :folderName
         ORDER BY s.created_at DESC
         """
@@ -271,6 +367,9 @@ interface SavedWordDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSavedWord(savedWord: SavedWord): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertSavedWords(savedWords: List<SavedWord>): List<Long>
 
     @Update
     suspend fun updateSavedWord(savedWord: SavedWord)

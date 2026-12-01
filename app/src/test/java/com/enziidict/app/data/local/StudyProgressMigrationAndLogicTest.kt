@@ -178,7 +178,9 @@ class StudyProgressMigrationAndLogicTest {
             .addMigrations(
                 EnziiDatabaseMigrations.MIGRATION_2_3,
                 EnziiDatabaseMigrations.MIGRATION_3_4,
-                EnziiDatabaseMigrations.MIGRATION_4_5
+                EnziiDatabaseMigrations.MIGRATION_4_5,
+                EnziiDatabaseMigrations.MIGRATION_5_6,
+                EnziiDatabaseMigrations.MIGRATION_6_7
             )
             .allowMainThreadQueries()
             .build()

@@ -35,6 +35,15 @@ interface DictionaryDao {
 
     @Query(
         """
+        SELECT * FROM dictionary_entries
+        WHERE word_normalized IN (:wordsNormalized)
+        ORDER BY frequency_rank ASC
+        """
+    )
+    suspend fun findExactBatch(wordsNormalized: List<String>): List<DictionaryEntry>
+
+    @Query(
+        """
         SELECT d.* FROM dictionary_entries d
         INNER JOIN dictionary_fts fts ON d.id = fts.rowid
         WHERE dictionary_fts MATCH :ftsQuery
@@ -69,6 +78,12 @@ interface DictionaryDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertEntry(entry: DictionaryEntry): Long
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertEntries(entries: List<DictionaryEntry>): List<Long>
+
     @Update
     suspend fun updateEntry(entry: DictionaryEntry)
+
+    @Update
+    suspend fun updateEntries(entries: List<DictionaryEntry>)
 }

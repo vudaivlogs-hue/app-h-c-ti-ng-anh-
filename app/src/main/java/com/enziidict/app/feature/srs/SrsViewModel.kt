@@ -50,6 +50,17 @@ data class WordFolderUi(
     val topicKey: String? = null
 )
 
+data class VocabLevelGroupUi(
+    val level: VocabPackLevel,
+    val topics: List<WordFolderUi>,
+    val expectedTopicCount: Int,
+    val totalCount: Int,
+    val masteredCount: Int,
+    val dueCount: Int
+) {
+    val displayTopicCount: Int get() = maxOf(topics.size, expectedTopicCount)
+}
+
 data class FlashcardCardUi(
     val item: SavedWordWithEntry,
     val examples: List<ExampleItem>,
@@ -75,19 +86,19 @@ data class SrsSessionRecapUi(
 )
 
 data class SrsUiState(
-    val folders: List<WordFolderUi> = emptyList(),
     val personalFolders: List<WordFolderUi> = emptyList(),
-    val builtInTopicFolders: List<WordFolderUi> = emptyList(),
-    val selectedCefrFilter: String? = null,
-    val isLoadingBuiltInPack: Boolean = false,
+    val selectedFolderId: Long? = null,
+    val personalTotalCards: Int = 0,
+    val personalDueCount: Int = 0,
+    val levelGroups: List<VocabLevelGroupUi> = emptyList(),
+    val expandedLevelCode: String? = null,
+    val loadingLevelCode: String? = null,
     val showFlashcardImages: Boolean = true,
     val flashcardImageOnFront: Boolean = true,
     val totalCards: Int = 0,
     val dueCount: Int = 0,
-    val personalTotalCards: Int = 0,
-    val personalDueCount: Int = 0,
-    val selectedFolderId: Long? = null,
-    val filteredWords: List<SavedWordWithEntry> = emptyList(),
+    val builtInTotalCards: Int = 0,
+    val builtInMasteredCards: Int = 0,
     val activeReviewTitle: String? = null,
     val activeReviewLevel: String? = null,
     val currentCard: FlashcardCardUi? = null,
@@ -116,8 +127,8 @@ class SrsViewModel @Inject constructor(
 
     private val refreshTick = MutableStateFlow(System.currentTimeMillis())
     private val selectedFolderIdFlow = MutableStateFlow<Long?>(null)
-    private val selectedCefrFilterFlow = MutableStateFlow<String?>(null)
-    private val isLoadingBuiltInPackFlow = MutableStateFlow(false)
+    private val expandedLevelCodeFlow = MutableStateFlow<String?>(null)
+    private val loadingLevelCodeFlow = MutableStateFlow<String?>(null)
     private val reviewQueueFlow = MutableStateFlow<List<SavedWordWithEntry>>(emptyList())
     private val activeReviewTitleFlow = MutableStateFlow<String?>(null)
     private val activeReviewLevelFlow = MutableStateFlow<String?>(null)
@@ -153,6 +164,7 @@ class SrsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             vocabImageCatalog.ensureLoaded()
+            refreshTick.value = System.currentTimeMillis()
             runCatching { vocabPackSeeder.seedCoreIfNeeded() }
             refreshTick.value = System.currentTimeMillis()
         }
@@ -183,20 +195,11 @@ class SrsViewModel @Inject constructor(
         savedWordDao.observeDueCount(now + 60_000L)
     }
 
-    private val filteredWordsFlow = selectedFolderIdFlow.flatMapLatest { folderId ->
-        if (folderId == null) {
-            savedWordDao.observeAllSavedWords()
-        } else {
-            savedWordDao.observeWordsByFolderId(folderId)
-        }
-    }
-
     val uiState: StateFlow<SrsUiState> = combine(
         foldersFlow,
         savedWordDao.observeTotalCount(),
         totalDueFlow,
         selectedFolderIdFlow,
-        filteredWordsFlow,
         reviewQueueFlow,
         activeReviewTitleFlow,
         isFlippedFlow,
@@ -205,8 +208,8 @@ class SrsViewModel @Inject constructor(
         sessionCompletedFlow,
         sessionRecapFlow,
         statusMessageFlow,
-        selectedCefrFilterFlow,
-        isLoadingBuiltInPackFlow,
+        expandedLevelCodeFlow,
+        loadingLevelCodeFlow,
         activeReviewLevelFlow,
         activeReviewTopicKeyFlow,
         resolvedImageUrlsFlow,
@@ -219,41 +222,41 @@ class SrsViewModel @Inject constructor(
         val due = values[2] as Int
         val selectedFolderId = values[3] as Long?
         @Suppress("UNCHECKED_CAST")
-        val filteredWords = values[4] as List<SavedWordWithEntry>
+        val queue = values[4] as List<SavedWordWithEntry>
+        val reviewTitle = values[5] as String?
+        val isFlipped = values[6] as Boolean
+        val sessionTotal = values[7] as Int
+        val reviewedCount = values[8] as Int
+        val sessionCompleted = values[9] as Boolean
+        val sessionRecap = values[10] as SrsSessionRecapUi?
+        val statusMsg = values[11] as String?
+        val expandedLevel = values[12] as String?
+        val loadingLevel = values[13] as String?
+        val activeReviewLevel = values[14] as String?
+        val activeReviewTopicKey = values[15] as String?
         @Suppress("UNCHECKED_CAST")
-        val queue = values[5] as List<SavedWordWithEntry>
-        val reviewTitle = values[6] as String?
-        val isFlipped = values[7] as Boolean
-        val sessionTotal = values[8] as Int
-        val reviewedCount = values[9] as Int
-        val sessionCompleted = values[10] as Boolean
-        val sessionRecap = values[11] as SrsSessionRecapUi?
-        val statusMsg = values[12] as String?
-        val cefrFilter = values[13] as String?
-        val isLoadingPack = values[14] as Boolean
-        val activeReviewLevel = values[15] as String?
-        val activeReviewTopicKey = values[16] as String?
+        val resolvedImages = values[16] as Map<Long, String?>
         @Suppress("UNCHECKED_CAST")
-        val resolvedImages = values[17] as Map<Long, String?>
+        val resolvingIds = values[17] as Set<Long>
         @Suppress("UNCHECKED_CAST")
-        val resolvingIds = values[18] as Set<Long>
-        @Suppress("UNCHECKED_CAST")
-        val imagePrefs = values[19] as Pair<Boolean, Boolean>
+        val imagePrefs = values[18] as Pair<Boolean, Boolean>
 
         val personalFolders = folders.filter { !it.isBuiltIn }
-        val builtInTopics = folders
-            .filter { it.isBuiltIn }
-            .filter { cefrFilter == null || it.cefrLevel.equals(cefrFilter, ignoreCase = true) }
-            .sortedWith(
-                compareBy<WordFolderUi> { VocabPackLevel.sortOrderOf(it.cefrLevel) }
-                    .thenBy { it.id }
+        val builtInFolders = folders.filter { it.isBuiltIn }
+        val levelGroups = VocabPackLevel.entries.map { level ->
+            val topics = builtInFolders
+                .filter { it.cefrLevel.equals(level.code, ignoreCase = true) }
+                .sortedBy { it.id }
+            val manifest = vocabImageCatalog.getLevelManifest(level.code)
+            val seededCount = topics.sumOf { it.totalCount }
+            VocabLevelGroupUi(
+                level = level,
+                topics = topics,
+                expectedTopicCount = manifest?.topicCount ?: topics.size,
+                totalCount = maxOf(seededCount, manifest?.wordCount ?: 0),
+                masteredCount = topics.sumOf { it.masteredCount },
+                dueCount = topics.sumOf { it.dueCount }
             )
-
-        val personalIds = personalFolders.map { it.id }.toSet()
-        val displayFilteredWords = if (selectedFolderId == null) {
-            filteredWords.filter { it.savedWord.folderId in personalIds }
-        } else {
-            filteredWords
         }
 
         val head = queue.firstOrNull()
@@ -268,19 +271,19 @@ class SrsViewModel @Inject constructor(
         }
 
         SrsUiState(
-            folders = folders,
             personalFolders = personalFolders,
-            builtInTopicFolders = builtInTopics,
-            selectedCefrFilter = cefrFilter,
-            isLoadingBuiltInPack = isLoadingPack,
+            selectedFolderId = selectedFolderId,
+            personalTotalCards = personalFolders.sumOf { it.totalCount },
+            personalDueCount = personalFolders.sumOf { it.dueCount },
+            levelGroups = levelGroups,
+            expandedLevelCode = expandedLevel,
+            loadingLevelCode = loadingLevel,
             showFlashcardImages = imagePrefs.first,
             flashcardImageOnFront = imagePrefs.second,
             totalCards = total,
             dueCount = due,
-            personalTotalCards = personalFolders.sumOf { it.totalCount },
-            personalDueCount = personalFolders.sumOf { it.dueCount },
-            selectedFolderId = selectedFolderId,
-            filteredWords = displayFilteredWords,
+            builtInTotalCards = levelGroups.sumOf { it.totalCount },
+            builtInMasteredCards = levelGroups.sumOf { it.masteredCount },
             activeReviewTitle = reviewTitle,
             activeReviewLevel = activeReviewLevel,
             currentCard = cardUi,
@@ -298,35 +301,144 @@ class SrsViewModel @Inject constructor(
         statusMessageFlow.value = null
     }
 
-    fun selectCefrFilter(level: String?) {
-        val normalized = level?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
-        selectedCefrFilterFlow.value = normalized
+    fun startReviewSession(folderId: Long? = selectedFolderIdFlow.value) {
         viewModelScope.launch {
-            isLoadingBuiltInPackFlow.value = true
-            try {
-                vocabImageCatalog.ensureLoaded()
-                runCatching { vocabPackSeeder.seedForLevelIfNeeded(normalized) }
+            val now = System.currentTimeMillis()
+            refreshTick.value = now
+            vocabImageCatalog.ensureLoaded()
+            val folder = folderId?.let { wordFolderDao.findById(it) }
+            val cards = if (folder == null) {
+                savedWordDao.getDueWords(now + 60_000L, limit = 30)
+            } else {
+                val due = savedWordDao.getDueWordsByFolderId(folder.id, now + 60_000L, limit = 30)
+                due.ifEmpty { savedWordDao.getAllWordsByFolderId(folder.id, limit = 30) }
+            }
+
+            if (cards.isEmpty()) {
+                statusMessageFlow.value = if (folder == null) {
+                    "Không còn thẻ nào đến hạn ôn tập lúc này."
+                } else {
+                    "Thư mục \"${folder.name}\" chưa có từ vựng nào."
+                }
+                return@launch
+            }
+            launchSession(
+                title = folder?.name ?: "Ôn tập đến hạn",
+                cards = cards,
+                levelCode = folder?.cefrLevel,
+                topicKey = folder?.topicKey
+            )
+        }
+    }
+
+    fun createCustomFolder(rawName: String, colorHex: String = "#0F766E") {
+        val cleaned = rawName.trim()
+        if (cleaned.isEmpty()) return
+        viewModelScope.launch {
+            val created = dictionaryRepository.createFolder(cleaned, colorHex = colorHex)
+            if (created != null) {
+                selectedFolderIdFlow.value = created.id
                 refreshTick.value = System.currentTimeMillis()
-            } finally {
-                isLoadingBuiltInPackFlow.value = false
+                statusMessageFlow.value = "Đã tạo thư mục \"${created.name}\""
             }
         }
     }
 
-    fun toggleShowFlashcardImages(enabled: Boolean) {
-        showImagesEnabledSnapshot = enabled
+    fun renameCustomFolder(folderId: Long, rawNewName: String) {
+        val cleaned = rawNewName.trim()
+        if (cleaned.isEmpty()) return
         viewModelScope.launch {
-            settingsDataStore.saveShowFlashcardImages(enabled)
-            if (enabled) {
+            val ok = dictionaryRepository.renameFolder(folderId, cleaned)
+            refreshTick.value = System.currentTimeMillis()
+            statusMessageFlow.value = if (ok) {
+                "Đã đổi tên thư mục thành \"$cleaned\""
+            } else {
+                "Không thể đổi tên thư mục (tên trùng hoặc thư mục mặc định)."
+            }
+        }
+    }
+
+    fun deleteCustomFolder(folderId: Long, folderName: String) {
+        viewModelScope.launch {
+            val deleted = dictionaryRepository.deleteFolder(folderId)
+            if (deleted) {
+                if (selectedFolderIdFlow.value == folderId) {
+                    selectedFolderIdFlow.value = null
+                }
+                refreshTick.value = System.currentTimeMillis()
+                statusMessageFlow.value = "Đã xóa thư mục \"$folderName\""
+            }
+        }
+    }
+
+    fun toggleExpandLevelGroup(levelCode: String) {
+        val normalized = levelCode.trim().uppercase()
+        val nextExpanded = if (expandedLevelCodeFlow.value == normalized) null else normalized
+        expandedLevelCodeFlow.value = nextExpanded
+        statusMessageFlow.value = null
+
+        if (nextExpanded != null) {
+            val currentGroup = uiState.value.levelGroups.firstOrNull { it.level.code == nextExpanded }
+            val seededWordCount = currentGroup?.topics?.sumOf { it.totalCount } ?: 0
+            val needsLazySeed = currentGroup == null ||
+                currentGroup.topics.size < currentGroup.expectedTopicCount ||
+                seededWordCount < currentGroup.totalCount
+            if (needsLazySeed) {
+                viewModelScope.launch {
+                    loadingLevelCodeFlow.value = nextExpanded
+                    try {
+                        vocabImageCatalog.ensureLoaded()
+                        runCatching { vocabPackSeeder.seedForLevelIfNeeded(nextExpanded) }
+                        refreshTick.value = System.currentTimeMillis()
+                    } finally {
+                        if (loadingLevelCodeFlow.value == nextExpanded) {
+                            loadingLevelCodeFlow.value = null
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun startLevelGroupStudy(level: VocabPackLevel) {
+        viewModelScope.launch {
+            loadingLevelCodeFlow.value = level.code
+            try {
+                val now = System.currentTimeMillis()
                 vocabImageCatalog.ensureLoaded()
-                ensureImageResolvedForQueue(reviewQueueFlow.value, activeReviewTopicKeyFlow.value)
-            }
-        }
-    }
+                runCatching { vocabPackSeeder.seedForLevelIfNeeded(level.code) }
+                refreshTick.value = now
 
-    fun toggleFlashcardImageOnFront(onFront: Boolean) {
-        viewModelScope.launch {
-            settingsDataStore.saveFlashcardImageOnFront(onFront)
+                val dueCards = savedWordDao.getDueWordsByCefrLevel(
+                    cefrLevel = level.code,
+                    nowMillis = now + 60_000L,
+                    limit = 200
+                )
+                val cardsToStudy = if (dueCards.isNotEmpty()) {
+                    dueCards
+                } else {
+                    savedWordDao.getAllWordsByCefrLevel(
+                        cefrLevel = level.code,
+                        limit = 200
+                    )
+                }
+
+                if (cardsToStudy.isEmpty()) {
+                    statusMessageFlow.value = "Đang nạp bộ từ nhóm ${level.code}, vui lòng thử lại sau giây lát."
+                    return@launch
+                }
+
+                launchSession(
+                    title = level.groupTitleVi,
+                    cards = cardsToStudy,
+                    levelCode = level.code,
+                    topicKey = null
+                )
+            } finally {
+                if (loadingLevelCodeFlow.value == level.code) {
+                    loadingLevelCodeFlow.value = null
+                }
+            }
         }
     }
 
@@ -355,32 +467,20 @@ class SrsViewModel @Inject constructor(
         }
     }
 
-    fun startReviewSession(folderId: Long? = selectedFolderIdFlow.value) {
+    fun toggleShowFlashcardImages(enabled: Boolean) {
+        showImagesEnabledSnapshot = enabled
         viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            refreshTick.value = now
-            vocabImageCatalog.ensureLoaded()
-            val folder = folderId?.let { wordFolderDao.findById(it) }
-            val due = if (folder == null) {
-                savedWordDao.getDueWords(now + 60_000L, limit = 30)
-            } else {
-                savedWordDao.getDueWordsByFolderId(folder.id, now + 60_000L, limit = 30)
+            settingsDataStore.saveShowFlashcardImages(enabled)
+            if (enabled) {
+                vocabImageCatalog.ensureLoaded()
+                ensureImageResolvedForQueue(reviewQueueFlow.value, activeReviewTopicKeyFlow.value)
             }
+        }
+    }
 
-            if (due.isEmpty()) {
-                statusMessageFlow.value = if (folder == null) {
-                    "Không còn thẻ nào đến hạn ôn tập lúc này."
-                } else {
-                    "Thư mục \"${folder.name}\" chưa có thẻ đến hạn."
-                }
-                return@launch
-            }
-            launchSession(
-                title = folder?.name ?: "Tất cả đến hạn",
-                cards = due,
-                levelCode = folder?.cefrLevel,
-                topicKey = folder?.topicKey
-            )
+    fun toggleFlashcardImageOnFront(onFront: Boolean) {
+        viewModelScope.launch {
+            settingsDataStore.saveFlashcardImageOnFront(onFront)
         }
     }
 
@@ -534,53 +634,6 @@ class SrsViewModel @Inject constructor(
                     resolvingEntryIdsFlow.update { it - entry.id }
                 }
             }
-        }
-    }
-
-    fun createCustomFolder(rawName: String, colorHex: String = "#0F766E") {
-        val cleaned = rawName.trim()
-        if (cleaned.isEmpty()) return
-        viewModelScope.launch {
-            val created = dictionaryRepository.createFolder(cleaned, colorHex = colorHex)
-            if (created != null) {
-                selectedFolderIdFlow.value = created.id
-                refreshTick.value = System.currentTimeMillis()
-                statusMessageFlow.value = "Đã tạo thư mục \"${created.name}\""
-            }
-        }
-    }
-
-    fun renameCustomFolder(folderId: Long, rawNewName: String) {
-        val cleaned = rawNewName.trim()
-        if (cleaned.isEmpty()) return
-        viewModelScope.launch {
-            val ok = dictionaryRepository.renameFolder(folderId, cleaned)
-            refreshTick.value = System.currentTimeMillis()
-            statusMessageFlow.value = if (ok) {
-                "Đã đổi tên thư mục thành \"$cleaned\""
-            } else {
-                "Không thể đổi tên thư mục (tên trùng hoặc thư mục mặc định)."
-            }
-        }
-    }
-
-    fun deleteCustomFolder(folderId: Long, folderName: String) {
-        viewModelScope.launch {
-            val deleted = dictionaryRepository.deleteFolder(folderId)
-            if (deleted) {
-                if (selectedFolderIdFlow.value == folderId) {
-                    selectedFolderIdFlow.value = null
-                }
-                refreshTick.value = System.currentTimeMillis()
-                statusMessageFlow.value = "Đã xóa thư mục \"$folderName\""
-            }
-        }
-    }
-
-    fun deleteSavedWord(savedWordId: Long) {
-        viewModelScope.launch {
-            savedWordDao.deleteSavedWord(savedWordId)
-            refreshTick.value = System.currentTimeMillis()
         }
     }
 

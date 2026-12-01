@@ -2,7 +2,9 @@ package com.enziidict.app.data.local
 
 import android.content.Context
 import androidx.room.Room
+import com.enziidict.app.data.local.dao.AchievementDao
 import com.enziidict.app.data.local.dao.DictionaryDao
+import com.enziidict.app.data.local.dao.ExamAttemptDao
 import com.enziidict.app.data.local.dao.FocusLockDao
 import com.enziidict.app.data.local.dao.ReadingDao
 import com.enziidict.app.data.local.dao.SavedWordDao
@@ -41,7 +43,9 @@ object DatabaseModule {
                 EnziiDatabaseMigrations.MIGRATION_1_2,
                 EnziiDatabaseMigrations.MIGRATION_2_3,
                 EnziiDatabaseMigrations.MIGRATION_3_4,
-                EnziiDatabaseMigrations.MIGRATION_4_5
+                EnziiDatabaseMigrations.MIGRATION_4_5,
+                EnziiDatabaseMigrations.MIGRATION_5_6,
+                EnziiDatabaseMigrations.MIGRATION_6_7
             )
             .build()
     }
@@ -66,4 +70,10 @@ object DatabaseModule {
 
     @Provides
     fun provideFocusLockDao(db: EnziiDatabase): FocusLockDao = db.focusLockDao()
+
+    @Provides
+    fun provideAchievementDao(db: EnziiDatabase): AchievementDao = db.achievementDao()
+
+    @Provides
+    fun provideExamAttemptDao(db: EnziiDatabase): ExamAttemptDao = db.examAttemptDao()
 }

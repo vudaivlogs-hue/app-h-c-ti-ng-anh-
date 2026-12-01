@@ -156,18 +156,24 @@ object StreakCalculator {
         }
     }
 
-    fun buildDailyQuests(todayLog: DailyStudyLog?): List<DailyQuestItem> {
+    fun buildDailyQuests(
+        todayLog: DailyStudyLog?,
+        dailyCardsTarget: Int = 10,
+        dailyMinutesTarget: Int = 10
+    ): List<DailyQuestItem> {
         val reviewed = todayLog?.wordsReviewed ?: 0
         val shadowing = todayLog?.shadowingCount ?: 0
         val speakingMin = todayLog?.speakingMinutes ?: 0
+        val cardsGoal = dailyCardsTarget.coerceIn(5, 100)
+        val speakingGoal = (dailyMinutesTarget / 5).coerceIn(1, 6)
 
         return listOf(
             DailyQuestItem(
                 type = DailyQuestType.SRS_REVIEW,
-                title = "Ôn 10 thẻ từ vựng",
+                title = "Ôn $cardsGoal thẻ từ vựng",
                 subtitle = "Chạm để mở Sổ tay Flashcard SM-2",
                 current = reviewed.coerceAtLeast(0),
-                target = 10,
+                target = cardsGoal,
                 rewardXp = 20
             ),
             DailyQuestItem(
@@ -180,10 +186,10 @@ object StreakCalculator {
             ),
             DailyQuestItem(
                 type = DailyQuestType.SPEAKING,
-                title = "Trò chuyện 2 phút với AI",
+                title = "Trò chuyện $speakingGoal phút với AI",
                 subtitle = "Thực hành phản xạ với gia sư Speaking",
                 current = speakingMin.coerceAtLeast(0),
-                target = 2,
+                target = speakingGoal,
                 rewardXp = 25
             )
         )
@@ -239,6 +245,13 @@ class LearningProgressRepository private constructor(
     fun observeLogsForDays(days: Int, today: LocalDate = LocalDate.now()): Flow<List<DailyStudyLog>> {
         val since = today.minusDays((days - 1).coerceAtLeast(0).toLong())
         return studyProgressDao.observeLogsFrom(since.toString())
+    }
+
+    suspend fun updateDailyXpGoal(dailyXpGoal: Int) = mutex.withLock {
+        val current = studyProgressDao.getStreakState() ?: UserStreakState.default()
+        studyProgressDao.upsertStreakState(
+            current.copy(dailyXpGoal = dailyXpGoal.coerceIn(20, 300))
+        )
     }
 
     suspend fun recordFlashcardReview(
@@ -310,6 +323,22 @@ class LearningProgressRepository private constructor(
             speakingMinutesDelta = 0,
             shadowingCountDelta = 0,
             xpDelta = 3
+        )
+    }
+
+    suspend fun recordExamCompleted(
+        questionsCount: Int,
+        scorePercent: Int,
+        today: LocalDate = LocalDate.now()
+    ): ProgressAwardResult {
+        val xp = if (scorePercent >= 75) 35 else 25
+        return applyLogDelta(
+            date = today,
+            wordsReviewedDelta = questionsCount.coerceIn(1, 20),
+            wordsLearnedDelta = 0,
+            speakingMinutesDelta = 0,
+            shadowingCountDelta = 0,
+            xpDelta = xp
         )
     }
 

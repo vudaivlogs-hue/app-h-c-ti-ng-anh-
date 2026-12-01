@@ -43,15 +43,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.enziidict.app.core.database.AchievementRepository
 import com.enziidict.app.core.database.DictionaryPackUpgrader
 import com.enziidict.app.core.database.FocusLockRepository
 import com.enziidict.app.core.database.FocusLockStatus
+import com.enziidict.app.core.database.LearningProgressRepository
 import com.enziidict.app.core.database.VocabPackSeeder
+import com.enziidict.app.core.model.ExamLaunchConfig
+import com.enziidict.app.core.model.ExamTrack
 import com.enziidict.app.core.model.SpeakingTopic
 import com.enziidict.app.core.network.AppThemeMode
 import com.enziidict.app.core.network.AppUpdateManager
@@ -59,10 +64,15 @@ import com.enziidict.app.core.network.SettingsDataStore
 import com.enziidict.app.core.network.UpdateCheckOutcome
 import com.enziidict.app.core.network.UserSettings
 import com.enziidict.app.core.notification.EnziiNotificationHelper
+import com.enziidict.app.data.local.dao.SavedWordDao
 import com.enziidict.app.feature.dictionary.DictionaryScreen
+import com.enziidict.app.feature.exam.ExamHubScreen
+import com.enziidict.app.feature.exam.ExamRunnerScreen
 import com.enziidict.app.feature.focuslock.AppBlockerService
 import com.enziidict.app.feature.focuslock.FocusLockScreen
 import com.enziidict.app.feature.home.HomeScreen
+import com.enziidict.app.feature.onboarding.OnboardingScreen
+import com.enziidict.app.feature.progress.AchievementCelebrationDialog
 import com.enziidict.app.feature.progress.LearningSummaryScreen
 import com.enziidict.app.feature.reading.ReadingScreen
 import com.enziidict.app.feature.settings.SettingsScreen
@@ -76,6 +86,9 @@ import com.enziidict.app.ui.components.EnziiSplashOverlay
 import com.enziidict.app.ui.theme.EnziiDictTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -105,6 +118,15 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var focusLockRepository: FocusLockRepository
 
+    @Inject
+    lateinit var savedWordDao: SavedWordDao
+
+    @Inject
+    lateinit var learningProgressRepository: LearningProgressRepository
+
+    @Inject
+    lateinit var achievementRepository: AchievementRepository
+
     private val pendingNotificationIntent = MutableStateFlow<Intent?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -123,8 +145,25 @@ class MainActivity : ComponentActivity() {
             }
             val scope = rememberCoroutineScope()
             var hasAppUpdate by remember { mutableStateOf(false) }
+            var showOnboardingScreen by remember { mutableStateOf(false) }
+            var isReconfiguringOnboarding by remember { mutableStateOf(false) }
 
             LaunchedEffect(Unit) {
+                launch {
+                    val persisted = settingsDataStore.settingsFlow.first()
+                    if (!persisted.onboardingCompleted) {
+                        val learnedWordsCount = runCatching {
+                            savedWordDao.observeLearnedCount().first()
+                        }.getOrDefault(0)
+                        if (learnedWordsCount > 0) {
+                            // Existing user upgrading to this version: do not block with onboarding
+                            settingsDataStore.markOnboardingCompleted()
+                        } else {
+                            isReconfiguringOnboarding = false
+                            showOnboardingScreen = true
+                        }
+                    }
+                }
                 launch {
                     dictionaryPackUpgrader.upgradeIfNeeded()
                     vocabPackSeeder.seedCoreIfNeeded()
@@ -136,6 +175,26 @@ class MainActivity : ComponentActivity() {
                         context = this@MainActivity,
                         shouldRun = eval.status != FocusLockStatus.DISABLED && eval.lockedPackages.isNotEmpty()
                     )
+                }
+                launch {
+                    combine(
+                        learningProgressRepository.observeTodayLog(),
+                        learningProgressRepository.observeStreakState(),
+                        savedWordDao.observeLearnedCount(),
+                        focusLockRepository.observeEvaluation()
+                    ) { todayLog, streakState, learnedCount, focusEval ->
+                        listOf(
+                            todayLog?.xpEarned ?: 0,
+                            todayLog?.wordsReviewed ?: 0,
+                            streakState.currentStreak,
+                            learnedCount,
+                            focusEval.status.name
+                        )
+                    }
+                        .distinctUntilChanged()
+                        .collect {
+                            achievementRepository.evaluateAndUnlockMilestones()
+                        }
                 }
                 hasAppUpdate = runCatching {
                     appUpdateManager.checkLatestRelease() is UpdateCheckOutcome.UpdateAvailable
@@ -150,9 +209,30 @@ class MainActivity : ComponentActivity() {
                 var showReadingScreen by remember { mutableStateOf(false) }
                 var showShadowingScreen by remember { mutableStateOf(false) }
                 var showLearningSummaryScreen by remember { mutableStateOf(false) }
+                var showExamHubScreen by remember { mutableStateOf(false) }
+                var initialExamTrack by remember { mutableStateOf<ExamTrack?>(null) }
+                var activeExamLaunchConfig by remember { mutableStateOf<ExamLaunchConfig?>(null) }
+                var dismissedExamPromoPopup by rememberSaveable { mutableStateOf(false) }
                 var pendingShadowingItem by remember { mutableStateOf<ShadowingItem?>(null) }
                 var pendingSpeakingTopic by remember { mutableStateOf<SpeakingTopic?>(null) }
                 var pendingDictionaryQuery by remember { mutableStateOf<String?>(null) }
+                var autoStartSrsDueReview by remember { mutableStateOf(false) }
+
+                val pendingCelebration by achievementRepository.observePendingCelebration()
+                    .collectAsStateWithLifecycle(initialValue = null)
+
+                if (!showSplash && !showOnboardingScreen) {
+                    pendingCelebration?.let { celebration ->
+                        AchievementCelebrationDialog(
+                            celebration = celebration,
+                            onDismiss = {
+                                scope.launch {
+                                    achievementRepository.markCelebrationSeen(celebration.definition.id)
+                                }
+                            }
+                        )
+                    }
+                }
 
                 val incomingIntent by pendingNotificationIntent.collectAsStateWithLifecycle()
                 LaunchedEffect(incomingIntent) {
@@ -163,6 +243,8 @@ class MainActivity : ComponentActivity() {
                         showFocusLockScreen = false
                         showReadingScreen = false
                         showLearningSummaryScreen = false
+                        showExamHubScreen = false
+                        activeExamLaunchConfig = null
                         when (dest) {
                             EnziiNotificationHelper.DEST_SRS -> {
                                 showShadowingScreen = false
@@ -189,6 +271,22 @@ class MainActivity : ComponentActivity() {
                     showSplash -> {
                         EnziiSplashOverlay(onFinished = { showSplash = false })
                     }
+                    showOnboardingScreen -> {
+                        OnboardingScreen(
+                            isReconfiguring = isReconfiguringOnboarding,
+                            onCompleted = { openFocusLock ->
+                                showOnboardingScreen = false
+                                isReconfiguringOnboarding = false
+                                if (openFocusLock) {
+                                    showFocusLockScreen = true
+                                }
+                            },
+                            onCancel = {
+                                showOnboardingScreen = false
+                                isReconfiguringOnboarding = false
+                            }
+                        )
+                    }
                     showFocusLockScreen -> {
                         FocusLockScreen(onBack = { showFocusLockScreen = false })
                     }
@@ -198,11 +296,30 @@ class MainActivity : ComponentActivity() {
                             onOpenFocusLock = {
                                 showSettingsScreen = false
                                 showFocusLockScreen = true
+                            },
+                            onOpenGoalSetup = {
+                                showSettingsScreen = false
+                                isReconfiguringOnboarding = true
+                                showOnboardingScreen = true
                             }
                         )
                     }
                     showLearningSummaryScreen -> {
                         LearningSummaryScreen(onBack = { showLearningSummaryScreen = false })
+                    }
+                    activeExamLaunchConfig != null -> {
+                        ExamRunnerScreen(
+                            config = activeExamLaunchConfig!!,
+                            onExit = { activeExamLaunchConfig = null }
+                        )
+                    }
+                    showExamHubScreen -> {
+                        ExamHubScreen(
+                            initialTrack = initialExamTrack,
+                            onInitialTrackConsumed = { initialExamTrack = null },
+                            onStartExam = { launchCfg -> activeExamLaunchConfig = launchCfg },
+                            onBack = { showExamHubScreen = false }
+                        )
                     }
                     showShadowingScreen -> {
                         ShadowingScreen(
@@ -256,7 +373,14 @@ class MainActivity : ComponentActivity() {
                                 when (tab) {
                                     MainTab.HOME -> HomeScreen(
                                         onOpenDictionary = { currentTab = MainTab.DICTIONARY },
-                                        onOpenSrs = { currentTab = MainTab.SRS },
+                                        onOpenSrs = {
+                                            autoStartSrsDueReview = false
+                                            currentTab = MainTab.SRS
+                                        },
+                                        onOpenSrsDueReview = {
+                                            autoStartSrsDueReview = true
+                                            currentTab = MainTab.SRS
+                                        },
                                         onOpenSpeakingWithTopic = { topic ->
                                             pendingSpeakingTopic = topic
                                             currentTab = MainTab.SPEAKING
@@ -268,7 +392,17 @@ class MainActivity : ComponentActivity() {
                                             showShadowingScreen = true
                                         },
                                         onOpenLearningSummary = { showLearningSummaryScreen = true },
-                                        onOpenFocusLock = { showFocusLockScreen = true }
+                                        onOpenFocusLock = { showFocusLockScreen = true },
+                                        onOpenGoalSetup = {
+                                            isReconfiguringOnboarding = true
+                                            showOnboardingScreen = true
+                                        },
+                                        onOpenExamHub = { preferredTrack ->
+                                            initialExamTrack = preferredTrack
+                                            showExamHubScreen = true
+                                        },
+                                        showExamPromoPopup = !dismissedExamPromoPopup && pendingCelebration == null,
+                                        onDismissExamPromo = { dismissedExamPromoPopup = true }
                                     )
                                     MainTab.DICTIONARY -> DictionaryScreen(
                                         initialQuery = pendingDictionaryQuery,
@@ -279,6 +413,8 @@ class MainActivity : ComponentActivity() {
                                         }
                                     )
                                     MainTab.SRS -> FlashcardScreen(
+                                        autoStartDueReview = autoStartSrsDueReview,
+                                        onAutoStartDueReviewConsumed = { autoStartSrsDueReview = false },
                                         onOpenLearningSummary = { showLearningSummaryScreen = true }
                                     )
                                     MainTab.TRANSLATE -> TranslateScreen(

@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -40,6 +41,7 @@ import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stop
@@ -95,6 +97,7 @@ import com.enziidict.app.ui.components.BentoCard
 import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.MascotMood
 import com.enziidict.app.ui.components.MascotState
+import com.enziidict.app.ui.components.StructuredSpeakingFeedbackCard
 import com.enziidict.app.ui.components.rememberEnziiHaptics
 import java.util.Locale
 import kotlin.math.abs
@@ -263,7 +266,7 @@ fun ShadowingScreen(
             }
 
             // Mascot Companion Strip reacting to listening / recording / scoring
-            val shadowingScore = state.wordDiffResult?.scorePercent ?: state.aiFeedback?.fluencyScore ?: 0
+            val shadowingScore = state.aiFeedback?.fluencyScore ?: state.wordDiffResult?.scorePercent ?: 0
             val shadowingFocused = state.isPlayingModel ||
                 state.isRecording ||
                 state.isSpeechListening ||
@@ -271,14 +274,15 @@ fun ShadowingScreen(
                 state.isComparingSequence
             val shadowingMood = when {
                 shadowingFocused -> MascotMood.FOCUSED
-                shadowingScore >= 80 -> MascotMood.HAPPY
+                shadowingScore >= 75 -> MascotMood.HAPPY
                 else -> MascotMood.INQUISITIVE
             }
             val shadowingBubble = when {
-                state.isRecording || state.isSpeechListening -> "Chú Dúi đang lắng nghe từng cụm từ của bạn..."
+                state.isRecording || state.isSpeechListening -> "Chú Dúi đang tập trung lắng nghe bạn đọc..."
                 state.isPlayingModel -> "Lắng nghe ngữ điệu mẫu thật kỹ nhé!"
-                state.isEvaluatingAi -> "Chú Dúi đang nhờ AI chấm trọng âm & nối âm..."
-                shadowingScore >= 80 -> "Phát âm đạt $shadowingScore%! Tiếp tục giữ phong độ nhé!"
+                state.isEvaluatingAi -> "Chú Dúi đang phân tích trọng âm, nối âm & ngữ điệu..."
+                shadowingScore >= 75 -> "Tuyệt vời! Đạt $shadowingScore/100 — giọng đọc rất tự nhiên!"
+                state.aiFeedback != null || state.wordDiffResult != null -> "Xem gợi ý bên dưới rồi đọc lại cùng chú Dúi nhé!"
                 else -> "Nghe mẫu từng cụm rồi đọc nhại theo chú Dúi nào!"
             }
             DuiMascotView(
@@ -798,7 +802,53 @@ fun ShadowingScreen(
                     }
 
                     state.aiFeedback?.let { feedback ->
-                        AiPronunciationFeedbackSection(feedback = feedback)
+                        AiPronunciationFeedbackSection(
+                            feedback = feedback,
+                            targetSentence = state.activeItem.sentenceEn,
+                            onPlaySample = { phrase ->
+                                haptics.lightTap()
+                                viewModel.speakSamplePhrase(phrase)
+                            },
+                            onRetrySentence = {
+                                haptics.lightTap()
+                                viewModel.retryCurrentSentence()
+                            },
+                            onNextSentence = {
+                                haptics.confirm()
+                                viewModel.moveToNextSentence()
+                            }
+                        )
+                    }
+
+                    if (state.aiFeedback == null && state.wordDiffResult != null && !state.isEvaluatingAi) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    haptics.lightTap()
+                                    viewModel.retryCurrentSentence()
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Đọc lại câu này", maxLines = 1)
+                            }
+                            Button(
+                                onClick = {
+                                    haptics.confirm()
+                                    viewModel.moveToNextSentence()
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Câu tiếp theo", maxLines = 1)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+                            }
+                        }
                     }
                 }
             }
@@ -994,63 +1044,35 @@ private fun WordDiffHighlightSection(
 }
 
 @Composable
-private fun AiPronunciationFeedbackSection(feedback: ShadowingAiFeedback) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Phản hồi Trọng âm & Nối âm AI",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
-            )
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.secondaryContainer
-            ) {
-                Text(
-                    text = "${feedback.fluencyScore}/100",
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            }
-        }
-
-        if (feedback.summaryVi.isNotBlank()) {
-            Text(text = feedback.summaryVi, style = MaterialTheme.typography.bodyMedium)
-        }
-
-        if (feedback.stressNotes.isNotEmpty()) {
-            Text(
-                text = "Trọng âm (Stress) & từ dễ đọc lệch",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.tertiary
-            )
-            feedback.stressNotes.forEach { note ->
-                Text("• $note", style = MaterialTheme.typography.bodySmall)
-            }
-        }
-
-        if (feedback.linkingAndRhythmTips.isNotEmpty()) {
-            Text(
-                text = "Mẹo nối âm (Linking), giảm âm & nhịp điệu",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            feedback.linkingAndRhythmTips.forEach { tip ->
-                Text("• $tip", style = MaterialTheme.typography.bodySmall)
-            }
-        }
+private fun AiPronunciationFeedbackSection(
+    feedback: ShadowingAiFeedback,
+    targetSentence: String,
+    onPlaySample: (String) -> Unit,
+    onRetrySentence: () -> Unit,
+    onNextSentence: () -> Unit
+) {
+    val goodItems = feedback.whatWentWell.ifEmpty {
+        listOfNotNull(feedback.summaryVi.takeIf { it.isNotBlank() })
     }
+    val improveItems = feedback.needsImprovement.ifEmpty {
+        (feedback.stressNotes + feedback.linkingAndRhythmTips).distinct()
+    }
+    val retryTip = feedback.naturalRetryTipVi.ifBlank {
+        feedback.linkingAndRhythmTips.firstOrNull().orEmpty().ifBlank { feedback.summaryVi }
+    }
+    val samplePhrase = feedback.sampleRepeatPhrase.ifBlank { targetSentence }
+
+    StructuredSpeakingFeedbackCard(
+        title = "Phản hồi sửa lỗi Shadowing AI",
+        score = feedback.fluencyScore,
+        whatWentWell = goodItems,
+        needsImprovement = improveItems,
+        naturalRetryTipVi = retryTip,
+        sampleRepeatPhrase = samplePhrase,
+        onPlaySample = onPlaySample,
+        onRetrySentence = onRetrySentence,
+        onNextSentence = onNextSentence
+    )
 }
 
 @Composable

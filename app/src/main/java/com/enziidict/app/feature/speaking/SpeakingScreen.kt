@@ -78,6 +78,7 @@ import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.MascotLevel
 import com.enziidict.app.ui.components.MascotMood
 import com.enziidict.app.ui.components.MascotState
+import com.enziidict.app.ui.components.StructuredSpeakingFeedbackCard
 import com.enziidict.app.ui.components.rememberEnziiHaptics
 import java.util.Locale
 import kotlin.math.abs
@@ -163,6 +164,18 @@ fun SpeakingScreen(
             onToggleFallbackVoiceInput = viewModel::toggleFallbackVoiceInput,
             onToggleSubtitles = viewModel::toggleSubtitles,
             onSendFallbackMessage = viewModel::sendFallbackUserMessage,
+            onSpeakSample = { phrase ->
+                haptics.lightTap()
+                viewModel.speakSample(phrase)
+            },
+            onRetryTurn = {
+                haptics.lightTap()
+                viewModel.retryLastTurnWithVoice()
+            },
+            onNextTurn = {
+                haptics.confirm()
+                viewModel.continueToNextTurn()
+            },
             onEndCall = {
                 haptics.confirm()
                 viewModel.endSession(openReviewAfter = true)
@@ -359,6 +372,9 @@ private fun LiveCallView(
     onToggleFallbackVoiceInput: () -> Unit,
     onToggleSubtitles: () -> Unit,
     onSendFallbackMessage: (String) -> Unit,
+    onSpeakSample: (String) -> Unit,
+    onRetryTurn: () -> Unit,
+    onNextTurn: () -> Unit,
     onEndCall: () -> Unit
 ) {
     var fallbackInput by remember { mutableStateOf("") }
@@ -406,12 +422,31 @@ private fun LiveCallView(
                     )
                 }
 
+                val isSpeakingActive = state.isListeningSpeechFallback ||
+                    state.isAiReplyingFallback ||
+                    state.micAmplitude > 0.08f ||
+                    state.aiAmplitude > 0.08f
+                val latestFeedback = state.latestTurnFeedback
+                val callMascotMood = when {
+                    isSpeakingActive -> MascotMood.FOCUSED
+                    latestFeedback?.isGoodTurn == true -> MascotMood.HAPPY
+                    else -> MascotMood.FOCUSED
+                }
+                val callMascotBubble = when {
+                    state.isListeningSpeechFallback -> "Chú Dúi đang tập trung lắng nghe bạn nói..."
+                    state.isAiReplyingFallback -> "Đang phân tích phát âm & câu trả lời..."
+                    latestFeedback?.isGoodTurn == true ->
+                        "Tuyệt lắm (${latestFeedback.score}/100)! Lượt nói rất tự nhiên!"
+                    latestFeedback != null -> "Xem gợi ý sửa nhanh bên dưới rồi nói lại nhé!"
+                    else -> null
+                }
                 DuiMascotView(
                     state = MascotState(
-                        mood = MascotMood.FOCUSED,
+                        mood = callMascotMood,
                         level = MascotLevel.fromSpeakingLevel(state.selectedLevel)
                     ),
-                    size = 72.dp
+                    size = 68.dp,
+                    messageBubble = callMascotBubble
                 )
 
                 Text(
@@ -561,9 +596,74 @@ private fun LiveCallView(
                         }
                     }
                 }
+
+                state.latestTurnFeedback?.let { turnFeedback ->
+                    item(key = "latest_turn_feedback") {
+                        StructuredSpeakingFeedbackCard(
+                            title = "Phản hồi sửa lỗi lượt nói vừa rồi",
+                            score = turnFeedback.score,
+                            whatWentWell = turnFeedback.whatWentWell,
+                            needsImprovement = turnFeedback.needsImprovement,
+                            naturalRetryTipVi = turnFeedback.naturalRetryTipVi,
+                            sampleRepeatPhrase = turnFeedback.sampleRepeatPhrase,
+                            onPlaySample = onSpeakSample,
+                            onRetrySentence = onRetryTurn,
+                            onNextSentence = onNextTurn
+                        )
+                    }
+                }
+
+                state.turnFeedbackError?.let { errMsg ->
+                    item(key = "turn_feedback_error") {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                        ) {
+                            Text(
+                                text = errMsg,
+                                modifier = Modifier.padding(12.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                    }
+                }
             }
         } else {
-            Spacer(modifier = Modifier.weight(1f))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                state.latestTurnFeedback?.let { turnFeedback ->
+                    StructuredSpeakingFeedbackCard(
+                        title = "Phản hồi sửa lỗi lượt nói vừa rồi",
+                        score = turnFeedback.score,
+                        whatWentWell = turnFeedback.whatWentWell,
+                        needsImprovement = turnFeedback.needsImprovement,
+                        naturalRetryTipVi = turnFeedback.naturalRetryTipVi,
+                        sampleRepeatPhrase = turnFeedback.sampleRepeatPhrase,
+                        onPlaySample = onSpeakSample,
+                        onRetrySentence = onRetryTurn,
+                        onNextSentence = onNextTurn
+                    )
+                }
+                state.turnFeedbackError?.let { errMsg ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                    ) {
+                        Text(
+                            text = errMsg,
+                            modifier = Modifier.padding(12.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
+                }
+            }
         }
 
         // Optional text input turn bar (handy in fallback mode or quiet environments)
