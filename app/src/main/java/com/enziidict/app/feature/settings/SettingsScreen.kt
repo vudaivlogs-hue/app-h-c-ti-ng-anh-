@@ -79,6 +79,7 @@ import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.MascotMood
 import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
+import com.enziidict.app.ui.components.MascotVisualStyle
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -294,6 +295,7 @@ fun SettingsScreen(
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
+                    var previewMood by remember { mutableStateOf(MascotMood.HAPPY) }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -301,10 +303,10 @@ fun SettingsScreen(
                     ) {
                         DuiMascotView(
                             state = MascotState(
-                                mood = if (state.mascotAnimationsEnabled) MascotMood.HAPPY else MascotMood.FOCUSED,
+                                mood = if (state.mascotAnimationsEnabled) previewMood else MascotMood.FOCUSED,
                                 motionLevel = MascotMotionLevel.EXPRESSIVE
                             ),
-                            size = 46.dp
+                            size = 64.dp
                         )
                         Column(
                             modifier = Modifier.weight(1f),
@@ -316,7 +318,7 @@ fun SettingsScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Bật hiệu ứng sinh động & tương tác chạm (tự giảm nhẹ khi đọc thẻ & làm bài thi).",
+                                text = "Chớp mắt, vẫy tay, nghiêng đầu & phản ứng chạm kiểu Duolingo (giảm nhẹ khi làm bài thi).",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -325,6 +327,49 @@ fun SettingsScreen(
                             checked = state.mascotAnimationsEnabled,
                             onCheckedChange = viewModel::setMascotAnimationsEnabled
                         )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        MascotVisualStyle.entries.forEach { style ->
+                            val selected = state.mascotVisualStyle == style
+                            if (selected) {
+                                Button(
+                                    onClick = { viewModel.selectMascotVisualStyle(style) },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(style.labelVi, maxLines = 1)
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { viewModel.selectMascotVisualStyle(style) },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(style.labelVi, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            MascotMood.HAPPY to "Vui vẻ",
+                            MascotMood.INQUISITIVE to "Tò mò",
+                            MascotMood.FOCUSED to "Tập trung",
+                            MascotMood.SMART to "Học giả",
+                            MascotMood.SLEEPY to "Buồn ngủ"
+                        ).forEach { (mood, label) ->
+                            FilterChip(
+                                selected = previewMood == mood,
+                                onClick = { previewMood = mood },
+                                label = { Text(label) }
+                            )
+                        }
                     }
                 }
             }

@@ -69,12 +69,79 @@ class DuiMascotMotionTest {
             val store = SettingsDataStore(context)
 
             assertTrue(store.settingsFlow.first().mascotAnimationsEnabled)
+            assertEquals(MascotVisualStyle.VECTOR_ANIMATED, store.settingsFlow.first().mascotVisualStyle)
 
             store.saveMascotAnimationsEnabled(false)
-            assertFalse(store.settingsFlow.first().mascotAnimationsEnabled)
+            store.saveMascotVisualStyle(MascotVisualStyle.ILLUSTRATED)
+            val updated = store.settingsFlow.first()
+            assertFalse(updated.mascotAnimationsEnabled)
+            assertEquals(MascotVisualStyle.ILLUSTRATED, updated.mascotVisualStyle)
 
             store.saveMascotAnimationsEnabled(true)
-            assertTrue(store.settingsFlow.first().mascotAnimationsEnabled)
+            store.saveMascotVisualStyle(MascotVisualStyle.VECTOR_ANIMATED)
+            val restored = store.settingsFlow.first()
+            assertTrue(restored.mascotAnimationsEnabled)
+            assertEquals(MascotVisualStyle.VECTOR_ANIMATED, restored.mascotVisualStyle)
         }
+    }
+
+    @Test
+    fun rigPoseCalculator_drivesDistinctBodyPartsAndPropsPerMood() {
+        val smartPose = DuiRigPoseCalculator.computePose(
+            mood = MascotMood.SMART,
+            level = MascotMotionLevel.EXPRESSIVE,
+            wavePhase = 0.25f,
+            blinkProgress = 0f,
+            tapBurst = 0f,
+            speakingAmplitude = 0f
+        )
+        assertTrue(smartPose.showGlasses)
+        assertTrue(smartPose.showSparkles)
+
+        val focusedSpeakingPose = DuiRigPoseCalculator.computePose(
+            mood = MascotMood.FOCUSED,
+            level = MascotMotionLevel.EXPRESSIVE,
+            wavePhase = 0.4f,
+            blinkProgress = 0f,
+            tapBurst = 0f,
+            speakingAmplitude = 0.85f
+        )
+        assertTrue(focusedSpeakingPose.showHeadphones)
+        assertTrue("Voice amplitude should open mouth", focusedSpeakingPose.mouthOpen > 0.4f)
+
+        val sleepyPose = DuiRigPoseCalculator.computePose(
+            mood = MascotMood.SLEEPY,
+            level = MascotMotionLevel.STANDARD,
+            wavePhase = 0.5f,
+            blinkProgress = 0f,
+            tapBurst = 0f,
+            speakingAmplitude = 0f
+        )
+        assertTrue(sleepyPose.showSleepZzz)
+        assertTrue(sleepyPose.eyelidCover >= 0.7f)
+
+        val tappedPose = DuiRigPoseCalculator.computePose(
+            mood = MascotMood.INQUISITIVE,
+            level = MascotMotionLevel.EXPRESSIVE,
+            wavePhase = 0.1f,
+            blinkProgress = 0.5f,
+            tapBurst = 1f,
+            speakingAmplitude = 0f
+        )
+        assertTrue(tappedPose.happyEyeArc)
+        assertTrue(tappedPose.pawsRaised >= 0.85f)
+        assertTrue(tappedPose.bodyBobFraction < -0.04f)
+
+        val offPose = DuiRigPoseCalculator.computePose(
+            mood = MascotMood.HAPPY,
+            level = MascotMotionLevel.OFF,
+            wavePhase = 0.5f,
+            blinkProgress = 1f,
+            tapBurst = 1f,
+            speakingAmplitude = 0f
+        )
+        assertEquals(0f, offPose.bodyBobFraction, 0.0001f)
+        assertEquals(0f, offPose.headTiltDeg, 0.0001f)
+        assertFalse(offPose.showSparkles)
     }
 }

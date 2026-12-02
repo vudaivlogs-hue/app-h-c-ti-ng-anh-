@@ -445,11 +445,17 @@ private fun LiveCallView(
                     latestFeedback != null -> "Xem gợi ý sửa nhanh bên dưới rồi nói lại nhé!"
                     else -> null
                 }
+                val aiSpeechAmp = when {
+                    state.aiAmplitude > 0.05f -> state.aiAmplitude.coerceIn(0f, 1f)
+                    state.isAiReplyingFallback -> 0.55f
+                    else -> 0f
+                }
                 DuiMascotView(
                     state = MascotState(
                         mood = callMascotMood,
                         level = MascotLevel.fromSpeakingLevel(state.selectedLevel),
-                        motionLevel = MascotMotionLevel.EXPRESSIVE
+                        motionLevel = MascotMotionLevel.EXPRESSIVE,
+                        speakingAmplitude = aiSpeechAmp
                     ),
                     size = 68.dp,
                     messageBubble = callMascotBubble

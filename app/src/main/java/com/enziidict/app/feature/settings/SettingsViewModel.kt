@@ -23,6 +23,7 @@ import com.enziidict.app.core.notification.PreviewNotificationKind
 import com.enziidict.app.core.notification.StudyNotificationScheduler
 import com.enziidict.app.data.local.dao.WordFolderDao
 import com.enziidict.app.data.local.dao.WordFolderWithCount
+import com.enziidict.app.ui.components.MascotVisualStyle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -47,6 +48,7 @@ data class SettingsUiState(
     val keyVerificationIsError: Boolean = false,
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val mascotAnimationsEnabled: Boolean = true,
+    val mascotVisualStyle: MascotVisualStyle = MascotVisualStyle.VECTOR_ANIMATED,
     val isMlKitPackDownloaded: Boolean = false,
     val isMlKitBusy: Boolean = false,
     val statusMessage: String? = null,
@@ -176,6 +178,7 @@ class SettingsViewModel @Inject constructor(
             keyVerificationIsError = keyVerify.isError,
             themeMode = settings.themeMode,
             mascotAnimationsEnabled = settings.mascotAnimationsEnabled,
+            mascotVisualStyle = settings.mascotVisualStyle,
             isMlKitPackDownloaded = downloaded,
             isMlKitBusy = busy,
             statusMessage = status,
@@ -465,6 +468,13 @@ class SettingsViewModel @Inject constructor(
             } else {
                 "Đã tắt chuyển động linh vật chú Dúi để giữ tĩnh tối đa."
             }
+        }
+    }
+
+    fun selectMascotVisualStyle(style: MascotVisualStyle) {
+        viewModelScope.launch {
+            settingsDataStore.saveMascotVisualStyle(style)
+            statusMessageFlow.value = "Đã chọn kiểu linh vật chú Dúi: ${style.labelVi}."
         }
     }
 

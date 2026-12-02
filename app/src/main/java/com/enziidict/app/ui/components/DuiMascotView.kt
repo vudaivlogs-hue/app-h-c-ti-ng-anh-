@@ -137,7 +137,8 @@ data class MascotState(
     val level: MascotLevel? = null,
     val badgeOverride: String? = null,
     val motionLevel: MascotMotionLevel = MascotMotionLevel.STANDARD,
-    val lottieAssetPath: String? = null
+    val lottieAssetPath: String? = null,
+    val speakingAmplitude: Float = 0f
 )
 
 fun mascotStateForVocabFilter(levelCode: String?): MascotState {
@@ -226,22 +227,18 @@ private fun rememberMascotFrameMotion(
         label = "mascot_idle_scale"
     )
 
-    val accentPhase by if (profile.showVectorAccent) {
-        transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(
-                    durationMillis = profile.cycleDurationMs.coerceAtLeast(1200),
-                    easing = LinearEasing
-                ),
-                repeatMode = RepeatMode.Restart
+    val accentPhase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = profile.cycleDurationMs.coerceAtLeast(1200),
+                easing = LinearEasing
             ),
-            label = "mascot_accent_phase"
-        )
-    } else {
-        remember { mutableStateOf(0f) }
-    }
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "mascot_accent_phase"
+    )
 
     return MascotFrameMotion(
         translationYDp = floatDp,
@@ -265,6 +262,7 @@ fun DuiMascotView(
     enableTapReaction: Boolean = true
 ) {
     val globalAnimationEnabled = LocalMascotAnimationEnabled.current
+    val visualStyle = LocalMascotVisualStyle.current
     val effectiveMotion = if (!globalAnimationEnabled) MascotMotionLevel.OFF else motionLevel
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -279,6 +277,7 @@ fun DuiMascotView(
 
     val tapHopAnim = remember { Animatable(0f) }
     val tapWiggleAnim = remember { Animatable(0f) }
+    val tapBurstAnim = remember { Animatable(0f) }
 
     val pressScale by animateFloatAsState(
         targetValue = if (isPressed) 0.91f else 1f,
@@ -329,19 +328,26 @@ fun DuiMascotView(
     }
 
     val canInteract = onClick != null || enableTapReaction
+    val useVectorCharacter = lottieAssetPath == null && visualStyle == MascotVisualStyle.VECTOR_ANIMATED
 
     val avatarBox: @Composable () -> Unit = {
         Box(
             modifier = Modifier
                 .size(size)
                 .graphicsLayer {
-                    val totalScale = pressScale * frameMotion.scale
-                    scaleX = totalScale
-                    scaleY = totalScale
-                    translationY = with(density) {
-                        (frameMotion.translationYDp + tapHopAnim.value).dp.toPx()
+                    if (useVectorCharacter) {
+                        // Internal vector rig drives hop, squash/stretch, ears, head tilt, and paws cleanly
+                        scaleX = pressScale
+                        scaleY = pressScale
+                    } else {
+                        val totalScale = pressScale * frameMotion.scale
+                        scaleX = totalScale
+                        scaleY = totalScale
+                        translationY = with(density) {
+                            (frameMotion.translationYDp + tapHopAnim.value).dp.toPx()
+                        }
+                        rotationZ = frameMotion.rotationDeg + tapWiggleAnim.value
                     }
-                    rotationZ = frameMotion.rotationDeg + tapWiggleAnim.value
                 }
                 .let { base ->
                     if (!canInteract) {
@@ -358,33 +364,45 @@ fun DuiMascotView(
                                     haptics.lightTap()
                                     if (effectiveMotion != MascotMotionLevel.OFF) {
                                         coroutineScope.launch {
-                                            tapHopAnim.snapTo(0f)
-                                            tapHopAnim.animateTo(
-                                                targetValue = -6f,
-                                                animationSpec = spring(
-                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                    stiffness = Spring.StiffnessHigh
-                                                )
-                                            )
-                                            tapHopAnim.animateTo(
+                                            tapBurstAnim.snapTo(1f)
+                                            tapBurstAnim.animateTo(
                                                 targetValue = 0f,
-                                                animationSpec = spring(
-                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                    stiffness = Spring.StiffnessMedium
+                                                animationSpec = tween(
+                                                    durationMillis = 650,
+                                                    easing = FastOutSlowInEasing
                                                 )
                                             )
                                         }
-                                        coroutineScope.launch {
-                                            tapWiggleAnim.snapTo(0f)
-                                            tapWiggleAnim.animateTo(6f, tween(80))
-                                            tapWiggleAnim.animateTo(-5f, tween(90))
-                                            tapWiggleAnim.animateTo(
-                                                targetValue = 0f,
-                                                animationSpec = spring(
-                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                    stiffness = Spring.StiffnessMedium
+                                        if (!useVectorCharacter) {
+                                            coroutineScope.launch {
+                                                tapHopAnim.snapTo(0f)
+                                                tapHopAnim.animateTo(
+                                                    targetValue = -6f,
+                                                    animationSpec = spring(
+                                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                        stiffness = Spring.StiffnessHigh
+                                                    )
                                                 )
-                                            )
+                                                tapHopAnim.animateTo(
+                                                    targetValue = 0f,
+                                                    animationSpec = spring(
+                                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                        stiffness = Spring.StiffnessMedium
+                                                    )
+                                                )
+                                            }
+                                            coroutineScope.launch {
+                                                tapWiggleAnim.snapTo(0f)
+                                                tapWiggleAnim.animateTo(6f, tween(80))
+                                                tapWiggleAnim.animateTo(-5f, tween(90))
+                                                tapWiggleAnim.animateTo(
+                                                    targetValue = 0f,
+                                                    animationSpec = spring(
+                                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                        stiffness = Spring.StiffnessMedium
+                                                    )
+                                                )
+                                            }
                                         }
                                     }
 
@@ -431,15 +449,39 @@ fun DuiMascotView(
                                 .fillMaxSize()
                                 .clip(CircleShape)
                         )
+                    } else if (useVectorCharacter) {
+                        DuiVectorCharacter(
+                            mood = effectiveMood,
+                            motionLevel = effectiveMotion,
+                            wavePhase = frameMotion.accentPhase,
+                            tapBurst = tapBurstAnim.value,
+                            speakingAmplitude = state.speakingAmplitude,
+                            accentColor = borderColor,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape)
+                        )
                     } else {
                         MascotPortraitImage(mood = effectiveMood)
                     }
+                } else if (useVectorCharacter) {
+                    DuiVectorCharacter(
+                        mood = effectiveMood,
+                        motionLevel = effectiveMotion,
+                        wavePhase = frameMotion.accentPhase,
+                        tapBurst = tapBurstAnim.value,
+                        speakingAmplitude = state.speakingAmplitude,
+                        accentColor = borderColor,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
+                    )
                 } else {
                     MascotPortraitImage(mood = effectiveMood)
                 }
             }
 
-            if (profile.showVectorAccent) {
+            if (profile.showVectorAccent && !useVectorCharacter) {
                 MascotVectorAccentOverlay(
                     mood = effectiveMood,
                     accentPhase = frameMotion.accentPhase,

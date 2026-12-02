@@ -1,8 +1,8 @@
 # Trạng thái Dự án — Enzii Dict (`com.enziidict.app`)
 
-> **Cập nhật lần cuối**: 2026-12-02 (16:13)  
-> **Phiên gần nhất**: [031_animation-linh-vat-chu-dui.md](./sessions/031_animation-linh-vat-chu-dui.md)  
-> **Trạng thái build**: `BUILD SUCCESSFUL` — **85/85** unit & Robolectric tests đạt (`testDebugUnitTest`, 25 suites), Room **v8** (`dictionary.db` = `33,673,216` bytes ≈ `32.11 MB`), `assembleDebug` (`95.42 MB`), đã phát hành tag **`v0.8.0`** trên `origin/main` (gồm các phiên `028`–`031`).
+> **Cập nhật lần cuối**: 2026-12-02 (17:33)  
+> **Phiên gần nhất**: [032_linh-vat-dui-hoat-hinh-vector.md](./sessions/032_linh-vat-dui-hoat-hinh-vector.md)  
+> **Trạng thái build**: `BUILD SUCCESSFUL` — **86/86** unit & Robolectric tests đạt (`testDebugUnitTest`, 25 suites), Room **v8** (`dictionary.db` = `33,673,216` bytes ≈ `32.11 MB`), `assembleDebug` (`95.88 MB`), đã phát hành tag **`v0.9.0`** trên `origin/main` (bao gồm phiên `032`).
 
 ---
 
@@ -64,7 +64,8 @@ c:\O_D\app học tiếng anh\
 │       ├── 028_toi-gian-man-hinh-chinh-home.md          # Tái thiết kế HomeScreen tối giản (Header gọn + 5 Thẻ Chức năng học 1 chạm) & dời Lộ trình học vào Cài đặt
 │       ├── 029_bo-cuc-home-luoi-6-ky-nang.md            # Cập nhật HomeScreen: gỡ "Học nhanh 3 phút", giữ Luyện thi + Focus Lock ở trên & Lưới 2 cột 6 kỹ năng chỉ tên chức năng
 │       ├── 030_luyen-nghe-va-ngu-phap.md                # Nâng cấp toàn diện Luyện nghe (Nghe hiểu + Chép chính tả + Transcript tương tác) & Ngữ pháp (Lý thuyết + Thực hành 3 dạng + AI Tutor), Room v8
-│       └── 031_animation-linh-vat-chu-dui.md            # Hệ thống animation tương tác chú Dúi (DuiMascotMotion + Lottie fallback + chạm phản ứng + tiết chế khi thi/thẻ + tắt/bật trong Cài đặt)
+│       ├── 031_animation-linh-vat-chu-dui.md            # Hệ thống animation tương tác chú Dúi (DuiMascotMotion + Lottie fallback + chạm phản ứng + tiết chế khi thi/thẻ + tắt/bật trong Cài đặt)
+│       └── 032_linh-vat-dui-hoat-hinh-vector.md         # Nâng cấp chú Dúi Hoạt hình 2D tách bộ phận kiểu Duolingo (Compose Canvas rigging: chớp mắt, tai, vẫy tay, khẩu hình nói, kính/tai nghe) & bộ chọn trong Cài đặt
 ├── scripts/
 │   ├── build_dictionary_db.py           # Parse FVDP 109K / Wiktionary JSONL / seed -> assets/dictionary.db
 │   ├── generate_vocab_packs_a1_b1.py    # Dữ liệu gốc A1-B1 (15 chủ đề)
@@ -85,7 +86,7 @@ c:\O_D\app học tiếng anh\
     │       ├── MainActivity.kt          # EnziiSplashOverlay + DictionaryPackUpgrader + VocabPackSeeder + Focus Lock + ListeningScreen + GrammarScreen + 5 tab đáy
     │       ├── ui/
     │       │   ├── theme/               # Color.kt, Type.kt, Theme.kt (Light & Dark Mode + badge IELTS/TOEIC)
-    │       │   └── components/          # BentoCard, DuiMascotView & DuiMascotMotion (animation 5 sắc thái + Lottie/Vector fallback + chạm phản ứng + tiết chế theo ngữ cảnh), FlashcardIllustrationCard, PosPill, CefrPill, IpaAudioPill, EnziiHaptics
+    │       │   └── components/          # BentoCard, DuiVectorCharacter (nhân vật 2D tách bộ phận chớp mắt/tai/tay/khẩu hình/phụ kiện), DuiMascotView & DuiMascotMotion (5 sắc thái + Lottie/Vector/Ảnh vẽ + chạm phản ứng), FlashcardIllustrationCard, PosPill, CefrPill, IpaAudioPill, EnziiHaptics
     │       ├── data/local/              # EnziiDatabase (v8), EnziiDatabaseMigrations (1->8), DatabaseModule, entity/ (kèm ListeningProgressEntity, GrammarProgressEntity) & dao/ (SkillProgressDao)
     │       ├── core/
     │       │   ├── model/               # Dictionary, SRS, Speaking, Grammar, Reading models, LearningGoalModels, VocabPackLevel, AchievementModels & ExamModels
@@ -109,7 +110,7 @@ c:\O_D\app học tiếng anh\
     │           ├── shadowing/           # ShadowingScreen (Dúi FOCUSED/HAPPY/INQUISITIVE, chunks, 0.75x–1.15x, loop, ghi âm đối chiếu, AI stress/linking)
     │           ├── focuslock/           # FocusLockScreen, FocusLockViewModel, FocusLockPermissions, EnziiAppLockAccessibilityService, AppBlockerService, FocusLockResilience & BlockedAppActivity
     │           └── settings/            # SettingsScreen (Lộ trình & Mục tiêu học tập + chủ đề ưu tiên, BYOK API Key AES-256, model Gemini, Theme, gói offline ML Kit, thông báo WorkManager, Focus App Lock)
-    └── test/java/com/enziidict/app/     # 25 bộ test (85 test cases) — 100% PASS
+    └── test/java/com/enziidict/app/     # 25 bộ test (86 test cases) — 100% PASS
 ```
 
 ---
@@ -148,6 +149,7 @@ c:\O_D\app học tiếng anh\
 - [x] **Luyện nghe Toàn diện (`feature/listening`, `listening_lessons.json`, Room v8)**: 12 bài nghe 4 cấp độ (`A1–A2`, `B1–B2`, `C1–C2`, `IELTS/TOEIC`); 2 chế độ **Nghe hiểu** (trắc nghiệm có giải thích) & **Nghe chép chính tả** (so khớp từng từ xanh/vàng/đỏ qua `PronunciationScorer`); trình phát TTS Play/Pause, lùi 5s / nghe lại câu, `0.75x/1.0x/1.25x` và bộ chọn giọng đọc tiếng Anh khả dụng trên thiết bị (`TtsManager`); Transcript song ngữ ẩn/hiện có chạm từng từ tra nghĩa offline + lưu 1 chạm vào thư mục Flashcard; đồng bộ tiến độ vào `listening_progress`.
 - [x] **Ngữ pháp Tương tác & AI Tutor (`feature/grammar`, `grammar_topics.json`, `GeminiGrammarTutorService`, Room v8)**: 14 chủ điểm chia theo 7 nhóm (*Các thì, Bị động, Điều kiện, Mệnh đề quan hệ, So sánh, Giới từ & Liên từ, TOEIC/IELTS*); mỗi bài gồm 2 tab **Lý thuyết siêu gọn** (tình huống dùng, khung công thức, ví dụ phát âm TTS, khung cảnh báo **Lỗi thường gặp Sai vs. Đúng**) và **Thực hành tương tác** 3 dạng (*Trắc nghiệm 4 lựa chọn, Điền từ/Chia động từ, Chạm sắp xếp câu*); giải thích ngay khi chọn + tùy chọn BYOK **"Giải thích thêm với AI"** & **"Sinh thêm câu luyện tập với AI"**; đồng bộ số câu đúng/hoàn thành vào `grammar_progress`.
 - [x] **Hệ thống Animation Tương tác Linh vật Chú Dúi (`DuiMascotMotion`, `DuiMascotView`, `lottie-compose`, `SettingsScreen`)**: Animation GPU (`graphicsLayer` + `InfiniteTransition` + `animateFloatAsState`) đặc trưng cho cả 5 trạng thái (`INQUISITIVE`, `FOCUSED`, `HAPPY`, `SLEEPY`, `SMART`); tích hợp `Lottie` (`MascotLottieResolver`) tự fallback sang WebP + lớp vector động mượt mà (`MascotVectorAccentOverlay`); chạm linh vật nhún nảy + đổi biểu cảm tạm thời + bong bóng lời thoại `Popup` tự đóng; tiết chế theo ngữ cảnh (`EXPRESSIVE` ở Home/Nói AI/Tổng kết/Recap/Thành tựu, `SUBTLE` ở Flashcard/Làm bài thi/Từ điển/Nghe) và công tắc bật/tắt toàn cục trong Cài đặt (`LocalMascotAnimationEnabled`).
+- [x] **Chú Dúi Hoạt hình 2D Tách Bộ Phận Kiểu Duolingo (`DuiVectorCharacter`, `DuiRigPoseCalculator`, `MascotVisualStyle`)**: Dựng nhân vật chú Dúi 2D bằng Compose `Canvas` có khung xương tách từng bộ phận: bóng đổ mặt đất co giãn theo nhịp nhảy, thân tròn khăn quàng teal + chuông vàng, hai tay giơ vẫy độc lập, đầu nghiêng độc lập, hai tai rung rinh, mắt tự chớp theo chu kỳ + đồng tử liếc + cong `^ ^` khi vui, má ửng hồng, mũi & răng thỏ đặc trưng cùng khẩu hình mấp máy theo `speakingAmplitude` ở màn Nói AI, và phụ kiện kính học giả (`SMART`) / tai nghe (`FOCUSED`) / `Zzz` (`SLEEPY`) / sao lấp lánh (`HAPPY`). Hỗ trợ chuyển tức thì giữa **Hoạt hình 2D** và **Ảnh vẽ** cùng preview 5 biểu cảm ngay trong Cài đặt.
 
 ### Bước Tiếp Theo Cần Làm Khi Mở Lại Dự Án (Thứ tự Ưu tiên)
 1. **Kiểm thử tổng thể trên máy ảo `emulator-5554`**: kiểm tra thẻ **"SRS hôm nay"** (không còn tính nhầm từ pre-seed chưa học, hiện hộp thoại khi `dueCount == 0`), Hub 8 nhóm thu gọn (62 chủ đề / 1.240 từ) + Lazy Batch Seed trước khi commit/push phát hành **`v0.7.0`**.

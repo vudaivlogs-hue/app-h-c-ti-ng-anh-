@@ -87,6 +87,7 @@ import com.enziidict.app.feature.srs.FlashcardScreen
 import com.enziidict.app.feature.translate.TranslateScreen
 import com.enziidict.app.ui.components.EnziiSplashOverlay
 import com.enziidict.app.ui.components.LocalMascotAnimationEnabled
+import com.enziidict.app.ui.components.LocalMascotVisualStyle
 import com.enziidict.app.ui.theme.EnziiDictTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -206,7 +207,8 @@ class MainActivity : ComponentActivity() {
             }
 
             CompositionLocalProvider(
-                LocalMascotAnimationEnabled provides settings.mascotAnimationsEnabled
+                LocalMascotAnimationEnabled provides settings.mascotAnimationsEnabled,
+                LocalMascotVisualStyle provides settings.mascotVisualStyle
             ) {
                 EnziiDictTheme(darkTheme = isDark) {
                 var showSplash by remember { mutableStateOf(true) }

@@ -13,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.enziidict.app.core.model.AiVoice
 import com.enziidict.app.core.model.LearningGoalDefaults
 import com.enziidict.app.core.model.LearningGoalTrack
+import com.enziidict.app.ui.components.MascotVisualStyle
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -72,6 +73,7 @@ data class UserSettings(
     val showFlashcardImages: Boolean = true,
     val flashcardImageOnFront: Boolean = true,
     val mascotAnimationsEnabled: Boolean = true,
+    val mascotVisualStyle: MascotVisualStyle = MascotVisualStyle.VECTOR_ANIMATED,
     val onboardingCompleted: Boolean = true,
     val isFirstLaunchCandidate: Boolean = false,
     val goalTrack: LearningGoalTrack = LearningGoalTrack.COMMUNICATION_B1_B2,
@@ -104,6 +106,7 @@ class SettingsDataStore @Inject constructor(
         val SHOW_FLASHCARD_IMAGES = booleanPreferencesKey("show_flashcard_images")
         val FLASHCARD_IMAGE_ON_FRONT = booleanPreferencesKey("flashcard_image_on_front")
         val MASCOT_ANIMATIONS_ENABLED = booleanPreferencesKey("mascot_animations_enabled")
+        val MASCOT_VISUAL_STYLE = stringPreferencesKey("mascot_visual_style")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val GOAL_TRACK = stringPreferencesKey("goal_track")
         val DAILY_STUDY_MINUTES = intPreferencesKey("daily_study_minutes")
@@ -170,6 +173,7 @@ class SettingsDataStore @Inject constructor(
             showFlashcardImages = prefs[Keys.SHOW_FLASHCARD_IMAGES] ?: true,
             flashcardImageOnFront = prefs[Keys.FLASHCARD_IMAGE_ON_FRONT] ?: true,
             mascotAnimationsEnabled = prefs[Keys.MASCOT_ANIMATIONS_ENABLED] ?: true,
+            mascotVisualStyle = MascotVisualStyle.fromRaw(prefs[Keys.MASCOT_VISUAL_STYLE]),
             onboardingCompleted = onboardingCompleted,
             isFirstLaunchCandidate = isFirstLaunchCandidate,
             goalTrack = goalTrack,
@@ -199,6 +203,12 @@ class SettingsDataStore @Inject constructor(
     suspend fun saveMascotAnimationsEnabled(enabled: Boolean) {
         context.settingsDataStore.edit { prefs ->
             prefs[Keys.MASCOT_ANIMATIONS_ENABLED] = enabled
+        }
+    }
+
+    suspend fun saveMascotVisualStyle(style: MascotVisualStyle) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.MASCOT_VISUAL_STYLE] = style.name
         }
     }
 
