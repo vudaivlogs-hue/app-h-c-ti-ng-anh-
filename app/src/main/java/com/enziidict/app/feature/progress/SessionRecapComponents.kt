@@ -42,6 +42,7 @@ import com.enziidict.app.feature.srs.SrsSessionRecapUi
 import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.MascotLevel
 import com.enziidict.app.ui.components.MascotMood
+import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.theme.StreakAmber
 import com.enziidict.app.ui.theme.StreakCoral
@@ -81,10 +82,14 @@ fun FlashcardRecapCard(
                     MascotState(
                         mood = MascotMood.SMART,
                         level = MascotLevel.ADVANCED,
-                        badgeOverride = normalizedLevel
+                        badgeOverride = normalizedLevel,
+                        motionLevel = MascotMotionLevel.EXPRESSIVE
                     )
                 } else {
-                    MascotState(mood = MascotMood.HAPPY)
+                    MascotState(
+                        mood = MascotMood.HAPPY,
+                        motionLevel = MascotMotionLevel.EXPRESSIVE
+                    )
                 },
                 size = 86.dp
             )
@@ -177,7 +182,10 @@ fun SpeakingRecapDialog(
         onDismissRequest = onDismiss,
         icon = {
             DuiMascotView(
-                state = MascotState(mood = MascotMood.HAPPY),
+                state = MascotState(
+                    mood = MascotMood.HAPPY,
+                    motionLevel = MascotMotionLevel.EXPRESSIVE
+                ),
                 size = 76.dp
             )
         },

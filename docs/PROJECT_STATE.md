@@ -1,8 +1,8 @@
 # Trạng thái Dự án — Enzii Dict (`com.enziidict.app`)
 
-> **Cập nhật lần cuối**: 2026-12-02 (01:17)  
-> **Phiên gần nhất**: [027_luyen-thi-exam-hub-va-50-de-thi.md](./sessions/027_luyen-thi-exam-hub-va-50-de-thi.md)  
-> **Trạng thái build**: `BUILD SUCCESSFUL` — **78/78** unit & Robolectric tests đạt (`testDebugUnitTest`, 23 suites), Room **v7** (`dictionary.db` = `33,656,832` bytes ≈ `32.10 MB`), `assembleDebug` (`112,277,044` bytes ≈ `107.08 MB`) (Các nâng cấp phiên `021`–`027` đang ở local chưa commit/push để test trước).
+> **Cập nhật lần cuối**: 2026-12-02 (16:13)  
+> **Phiên gần nhất**: [031_animation-linh-vat-chu-dui.md](./sessions/031_animation-linh-vat-chu-dui.md)  
+> **Trạng thái build**: `BUILD SUCCESSFUL` — **85/85** unit & Robolectric tests đạt (`testDebugUnitTest`, 25 suites), Room **v8** (`dictionary.db` = `33,673,216` bytes ≈ `32.11 MB`), `assembleDebug` (`95.42 MB`), đã phát hành tag **`v0.8.0`** trên `origin/main` (gồm các phiên `028`–`031`).
 
 ---
 
@@ -60,7 +60,11 @@ c:\O_D\app học tiếng anh\
 │       ├── 024_phan-hoi-sua-loi-shadowing-noi-ai.md     # Phản hồi sửa lỗi 3 phần cho Luyện Shadowing & Nói AI + Dúi FOCUSED/HAPPY + Đọc lại / Câu tiếp theo
 │       ├── 025_onboarding-muc-tieu-va-lo-trinh-hoc.md   # Luồng Onboarding 3 bước cá nhân hóa mục tiêu học, đồng bộ Home/Daily Quests/FocusLock & mở lại từ Cài đặt
 │       ├── 026_huy-hieu-thanh-tuu-va-the-chia-se.md     # Hệ thống Huy hiệu & Mốc thành tựu (Room v6) + Thẻ chia sẻ tiến độ PNG (`Intent.ACTION_SEND`) + Dúi HAPPY
-│       └── 027_luyen-thi-exam-hub-va-50-de-thi.md       # Phân hệ Luyện thi (Exam Hub & Mock Tests): A1–B1, B2–C2, IELTS, TOEIC × 4 kỹ năng × 50 đề, Mini/Full Test, Room v7
+│       ├── 027_luyen-thi-exam-hub-va-50-de-thi.md       # Phân hệ Luyện thi (Exam Hub & Mock Tests): A1–B1, B2–C2, IELTS, TOEIC × 4 kỹ năng × 50 đề, Mini/Full Test, Room v7
+│       ├── 028_toi-gian-man-hinh-chinh-home.md          # Tái thiết kế HomeScreen tối giản (Header gọn + 5 Thẻ Chức năng học 1 chạm) & dời Lộ trình học vào Cài đặt
+│       ├── 029_bo-cuc-home-luoi-6-ky-nang.md            # Cập nhật HomeScreen: gỡ "Học nhanh 3 phút", giữ Luyện thi + Focus Lock ở trên & Lưới 2 cột 6 kỹ năng chỉ tên chức năng
+│       ├── 030_luyen-nghe-va-ngu-phap.md                # Nâng cấp toàn diện Luyện nghe (Nghe hiểu + Chép chính tả + Transcript tương tác) & Ngữ pháp (Lý thuyết + Thực hành 3 dạng + AI Tutor), Room v8
+│       └── 031_animation-linh-vat-chu-dui.md            # Hệ thống animation tương tác chú Dúi (DuiMascotMotion + Lottie fallback + chạm phản ứng + tiết chế khi thi/thẻ + tắt/bật trong Cài đặt)
 ├── scripts/
 │   ├── build_dictionary_db.py           # Parse FVDP 109K / Wiktionary JSONL / seed -> assets/dictionary.db
 │   ├── generate_vocab_packs_a1_b1.py    # Dữ liệu gốc A1-B1 (15 chủ đề)
@@ -75,23 +79,25 @@ c:\O_D\app học tiếng anh\
 └── app/src/
     ├── main/
     │   ├── AndroidManifest.xml          # MainActivity + QuickLookupActivity + BlockedAppActivity + AppBlockerService
-    │   ├── assets/                      # dictionary.db (32.07 MB) + 8 file độc lập vocab_a1.json .. vocab_toeic.json (62 chủ đề / 1.240 từ)
+    │   ├── assets/                      # dictionary.db (32.11 MB) + 8 file vocab_<level>.json + listening_lessons.json + grammar_topics.json
     │   ├── res/                         # drawable-nodpi (7 WebP chú Dúi 85.6 KB) & Adaptive Icon (#0D9488 / #F59E0B)
     │   └── java/com/enziidict/app/
-    │       ├── MainActivity.kt          # EnziiSplashOverlay + DictionaryPackUpgrader + VocabPackSeeder + đồng bộ Focus Lock + 5 tab đáy
+    │       ├── MainActivity.kt          # EnziiSplashOverlay + DictionaryPackUpgrader + VocabPackSeeder + Focus Lock + ListeningScreen + GrammarScreen + 5 tab đáy
     │       ├── ui/
     │       │   ├── theme/               # Color.kt, Type.kt, Theme.kt (Light & Dark Mode + badge IELTS/TOEIC)
-    │       │   └── components/          # BentoCard, DuiMascotView (SMART cho nhóm nâng cao), FlashcardIllustrationCard (Coil 50MB + Shimmer + Vector Fallback), PosPill, CefrPill, IpaAudioPill, EnziiHaptics
-    │       ├── data/local/              # EnziiDatabase (v7), EnziiDatabaseMigrations (1->2->3->4->5->6->7), DatabaseModule, entity/ (kèm AchievementEntity, FocusDisciplineDayEntity, ExamAttemptEntity) & dao/ (kèm AchievementDao, ExamAttemptDao)
+    │       │   └── components/          # BentoCard, DuiMascotView & DuiMascotMotion (animation 5 sắc thái + Lottie/Vector fallback + chạm phản ứng + tiết chế theo ngữ cảnh), FlashcardIllustrationCard, PosPill, CefrPill, IpaAudioPill, EnziiHaptics
+    │       ├── data/local/              # EnziiDatabase (v8), EnziiDatabaseMigrations (1->8), DatabaseModule, entity/ (kèm ListeningProgressEntity, GrammarProgressEntity) & dao/ (SkillProgressDao)
     │       ├── core/
     │       │   ├── model/               # Dictionary, SRS, Speaking, Grammar, Reading models, LearningGoalModels, VocabPackLevel, AchievementModels & ExamModels
     │       │   ├── database/            # DictionaryRepository, DictionaryPackUpgrader, VocabPackSeeder (nạp tăng dần + Worker), VocabImageCatalog, LearningProgressRepository, FocusLockRepository & AchievementRepository
-    │       │   ├── audio/               # TtsManager, OnlineAudioPlayer, LiveAudioManager, ShadowingAudioController, ShadowingSpeechRecognizer, PronunciationScorer
-    │       │   ├── network/             # SecureApiKeyStore, SettingsDataStore, VocabImageResolver, GeminiModelCatalogService, GeminiSpeakingTurnService, OfflineMlKitTranslator, OnlineDictionaryRepository, AppUpdateManager, GeminiGrammarService, GeminiLiveClient, SpeakingEvaluationService, GeminiShadowingCoachService, GeminiExamGraderService
+    │       │   ├── audio/               # TtsManager (chọn giọng thiết bị EN + speed), OnlineAudioPlayer, LiveAudioManager, ShadowingAudioController, ShadowingSpeechRecognizer, PronunciationScorer
+    │       │   ├── network/             # SecureApiKeyStore, SettingsDataStore, VocabImageResolver, GeminiModelCatalogService, GeminiSpeakingTurnService, OfflineMlKitTranslator, OnlineDictionaryRepository, AppUpdateManager, GeminiGrammarService, GeminiGrammarTutorService, GeminiLiveClient, SpeakingEvaluationService, GeminiShadowingCoachService, GeminiExamGraderService
     │       │   └── notification/        # EnziiNotificationHelper (Daily, Word, Focus Lock), StudyNotificationScheduler, DailyStudyReminderWorker, DailyWordNotificationWorker
     │       └── feature/
-    │           ├── home/                # HomeScreen (Tooltip chú Dúi, Streak Hero + Dúi HAPPY/SLEEPY, 3 Daily Quests, SRS due, Popup/Thẻ Luyện thi, Shadowing & Focus App Lock)
-    │           ├── exam/                # ExamHubScreen, ExamHubViewModel, ExamBankGenerator (50 đề/kỹ năng), ExamRunnerScreen, ExamRunnerViewModel (Mini/Full Test, Timer chuẩn quốc tế)
+    │           ├── home/                # HomeScreen (Header chú Dúi + Streak/XP + Cài đặt, Thẻ Luyện thi + Focus App Lock ở trên, Lưới 2 cột 6 chức năng nối tới Listening/Grammar/Shadowing/SRS/Reading/Writing)
+    │           ├── listening/           # ListeningScreen, ListeningViewModel, ListeningRepository, ListeningModels (A1–C2 & IELTS/TOEIC, Nghe hiểu + Chép chính tả, TTS Player + Transcript tra từ & lưu Flashcard)
+    │           ├── grammar/             # GrammarScreen, GrammarViewModel, GrammarRepository, GrammarModels (7 nhóm, Lý thuyết siêu gọn + Sai vs Đúng + Thực hành 3 dạng MCQ/Điền từ/Sắp xếp câu + AI Tutor)
+    │           ├── exam/                # ExamHubScreen (hỗ trợ initialTrack + initialSkill), ExamHubViewModel, ExamBankGenerator (50 đề/kỹ năng), ExamRunnerScreen, ExamRunnerViewModel
     │           ├── onboarding/          # OnboardingScreen & OnboardingViewModel (3 bước cá nhân hóa mục tiêu học)
     │           ├── progress/            # LearningSummaryScreen (biểu đồ + Khu vực Huy hiệu & Thành tựu), LearningSummaryViewModel, SessionRecapComponents, AchievementUiComponents & ProgressCardBitmapRenderer (1080x1350 PNG + FileProvider)
     │           ├── dictionary/          # DictionaryScreen (113.933 từ offline + Online, gợi ý chú Dúi INQUISITIVE)
@@ -102,8 +108,8 @@ c:\O_D\app học tiếng anh\
     │           ├── speaking/            # SpeakingScreen (Dúi theo cấp độ BEGINNER/INTERMEDIATE/ADVANCED + FOCUSED khi gọi, Live PCM + AEC) & SpeakingHistoryScreen
     │           ├── shadowing/           # ShadowingScreen (Dúi FOCUSED/HAPPY/INQUISITIVE, chunks, 0.75x–1.15x, loop, ghi âm đối chiếu, AI stress/linking)
     │           ├── focuslock/           # FocusLockScreen, FocusLockViewModel, FocusLockPermissions, EnziiAppLockAccessibilityService, AppBlockerService, FocusLockResilience & BlockedAppActivity
-    │           └── settings/            # SettingsScreen (BYOK API Key AES-256, model Gemini, Theme, gói offline ML Kit, thông báo WorkManager, lối vào Focus App Lock)
-    └── test/java/com/enziidict/app/     # 23 bộ test (78 test cases) — 100% PASS
+    │           └── settings/            # SettingsScreen (Lộ trình & Mục tiêu học tập + chủ đề ưu tiên, BYOK API Key AES-256, model Gemini, Theme, gói offline ML Kit, thông báo WorkManager, Focus App Lock)
+    └── test/java/com/enziidict/app/     # 25 bộ test (85 test cases) — 100% PASS
 ```
 
 ---
@@ -137,7 +143,11 @@ c:\O_D\app học tiếng anh\
 - [x] **Phản hồi Sửa lỗi 3 Phần Shadowing & Nói AI (`GeminiShadowingCoachService`, `GeminiSpeakingTurnService`, `StructuredSpeakingFeedbackCard`)**: Trả về phản hồi 3 phần (**Điểm làm tốt**, **Cần cải thiện**, **Gợi ý đọc lại tự nhiên** + TTS nghe mẫu), nút **Đọc lại câu này** / **Câu tiếp theo** và chú Dúi `FOCUSED` / `HAPPY`.
 - [x] **Onboarding / Goal Setup 3 Bước (`feature/onboarding`, `LearningGoalModels`, `SettingsDataStore`)**: Khảo sát mục tiêu (`A1–A2`, `B1–B2`, `C1–C2`, `IELTS`, `TOEIC`), cam kết phút/thẻ hằng ngày, tùy chọn Focus Lock, chú Dúi tương tác theo lựa chọn, bảo vệ người dùng cũ không bị kẹt và đồng bộ gợi ý chủ đề trên `HomeScreen` + `FocusLockConfig`.
 - [x] **Hệ thống Huy hiệu, Mốc thành tựu & Thẻ chia sẻ Tiến độ (`AchievementRepository`, Room v6, `ProgressCardBitmapRenderer`, `AchievementUiComponents`)**: Lưu trạng thái mở khóa & ngày đạt mốc 11 huy hiệu (Streak, Vốn từ, Chủ đề/Trình độ nâng cao, Kỷ luật Focus 7 ngày) trong Room v6; dialog ăn mừng chú Dúi `HAPPY`; thẻ tổng kết `#0D9488` + `#F59E0B` render `Bitmap` `1080x1350` PNG an toàn trên nền & chia sẻ qua `Intent.ACTION_SEND`; khu vực Huy hiệu trên `LearningSummaryScreen`.
-- [x] **Phân hệ Luyện thi (`feature/exam`, `ExamModels`, `GeminiExamGraderService`, Room v7)**: Popup/Card truy cập nhanh trên `HomeScreen`, hỗ trợ 4 cấp độ (`A1–B1`, `B2–C2`, `IELTS`, `TOEIC`) × 4 kỹ năng (`Reading`, `Listening`, `Writing`, `Speaking`) × **50 đề/kỹ năng**, **Mini Test** (ngẫu nhiên) & **Full Test** (popup chọn đủ 4 kỹ năng chuẩn hoặc ghép tùy ý), **`ExamInfoBottomSheet`**, đồng hồ đếm ngược chuẩn quốc tế (tự động nộp khi hết giờ), chấm trắc nghiệm tức thì + chấm Writing/Speaking bằng Gemini AI (kèm fallback offline), lưu lịch sử điểm/band (`exam_attempts`).
+- [x] **Phân hệ Luyện thi (`feature/exam`, `ExamModels`, `GeminiExamGraderService`, Room v7)**: Hỗ trợ 4 cấp độ (`A1–B1`, `B2–C2`, `IELTS`, `TOEIC`) × 4 kỹ năng (`Reading`, `Listening`, `Writing`, `Speaking`) × **50 đề/kỹ năng**, **Mini Test** (ngẫu nhiên) & **Full Test** (popup chọn đủ 4 kỹ năng chuẩn hoặc ghép tùy ý), **`ExamInfoBottomSheet`**, đồng hồ đếm ngược chuẩn quốc tế (tự động nộp khi hết giờ), chấm trắc nghiệm tức thì + chấm Writing/Speaking bằng Gemini AI (kèm fallback offline), lưu lịch sử điểm/band (`exam_attempts`).
+- [x] **HomeScreen Tối giản & Lưới 6 Kỹ năng (`HomeScreen`, `HomeViewModel`, `ExamHubScreen`, `SettingsScreen`, `MainActivity`)**: Gỡ hoàn toàn "Học nhanh 3 phút" và các mô tả dài dòng khỏi `HomeScreen`; giữ thẻ nổi **Luyện thi** + **Focus App Lock** ở phía trên, bên dưới là **lưới 2 cột 6 thẻ chỉ hiển thị tên chức năng** (**Luyện nói Shadowing**, **Từ vựng Flashcard**, **Luyện đọc**, **Luyện viết**, **Ngữ pháp**, **Luyện nghe**), hỗ trợ mở thẳng tab kỹ năng `WRITING`/`LISTENING` trong `ExamHubScreen`; khu vực xem & chỉnh sửa Lộ trình học giữ gọn trong `SettingsScreen`.
+- [x] **Luyện nghe Toàn diện (`feature/listening`, `listening_lessons.json`, Room v8)**: 12 bài nghe 4 cấp độ (`A1–A2`, `B1–B2`, `C1–C2`, `IELTS/TOEIC`); 2 chế độ **Nghe hiểu** (trắc nghiệm có giải thích) & **Nghe chép chính tả** (so khớp từng từ xanh/vàng/đỏ qua `PronunciationScorer`); trình phát TTS Play/Pause, lùi 5s / nghe lại câu, `0.75x/1.0x/1.25x` và bộ chọn giọng đọc tiếng Anh khả dụng trên thiết bị (`TtsManager`); Transcript song ngữ ẩn/hiện có chạm từng từ tra nghĩa offline + lưu 1 chạm vào thư mục Flashcard; đồng bộ tiến độ vào `listening_progress`.
+- [x] **Ngữ pháp Tương tác & AI Tutor (`feature/grammar`, `grammar_topics.json`, `GeminiGrammarTutorService`, Room v8)**: 14 chủ điểm chia theo 7 nhóm (*Các thì, Bị động, Điều kiện, Mệnh đề quan hệ, So sánh, Giới từ & Liên từ, TOEIC/IELTS*); mỗi bài gồm 2 tab **Lý thuyết siêu gọn** (tình huống dùng, khung công thức, ví dụ phát âm TTS, khung cảnh báo **Lỗi thường gặp Sai vs. Đúng**) và **Thực hành tương tác** 3 dạng (*Trắc nghiệm 4 lựa chọn, Điền từ/Chia động từ, Chạm sắp xếp câu*); giải thích ngay khi chọn + tùy chọn BYOK **"Giải thích thêm với AI"** & **"Sinh thêm câu luyện tập với AI"**; đồng bộ số câu đúng/hoàn thành vào `grammar_progress`.
+- [x] **Hệ thống Animation Tương tác Linh vật Chú Dúi (`DuiMascotMotion`, `DuiMascotView`, `lottie-compose`, `SettingsScreen`)**: Animation GPU (`graphicsLayer` + `InfiniteTransition` + `animateFloatAsState`) đặc trưng cho cả 5 trạng thái (`INQUISITIVE`, `FOCUSED`, `HAPPY`, `SLEEPY`, `SMART`); tích hợp `Lottie` (`MascotLottieResolver`) tự fallback sang WebP + lớp vector động mượt mà (`MascotVectorAccentOverlay`); chạm linh vật nhún nảy + đổi biểu cảm tạm thời + bong bóng lời thoại `Popup` tự đóng; tiết chế theo ngữ cảnh (`EXPRESSIVE` ở Home/Nói AI/Tổng kết/Recap/Thành tựu, `SUBTLE` ở Flashcard/Làm bài thi/Từ điển/Nghe) và công tắc bật/tắt toàn cục trong Cài đặt (`LocalMascotAnimationEnabled`).
 
 ### Bước Tiếp Theo Cần Làm Khi Mở Lại Dự Án (Thứ tự Ưu tiên)
 1. **Kiểm thử tổng thể trên máy ảo `emulator-5554`**: kiểm tra thẻ **"SRS hôm nay"** (không còn tính nhầm từ pre-seed chưa học, hiện hộp thoại khi `dueCount == 0`), Hub 8 nhóm thu gọn (62 chủ đề / 1.240 từ) + Lazy Batch Seed trước khi commit/push phát hành **`v0.7.0`**.

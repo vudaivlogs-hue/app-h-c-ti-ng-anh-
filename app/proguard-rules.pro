@@ -116,3 +116,7 @@
 -keep class * extends android.accessibilityservice.AccessibilityService { *; }
 -keep class * extends android.app.Service { *; }
 -keep class * extends android.content.BroadcastReceiver { *; }
+
+# 8. Lottie Compose
+-keep class com.airbnb.lottie.** { *; }
+-dontwarn com.airbnb.lottie.**

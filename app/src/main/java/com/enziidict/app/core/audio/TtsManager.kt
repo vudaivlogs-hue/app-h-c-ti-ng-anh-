@@ -16,6 +16,12 @@ enum class TtsAccent(val locale: Locale, val label: String) {
     US(Locale.US, "US")
 }
 
+data class DeviceTtsVoice(
+    val name: String,
+    val labelVi: String,
+    val localeTag: String
+)
+
 @Singleton
 class TtsManager @Inject constructor(
     @ApplicationContext private val context: Context
@@ -62,12 +68,64 @@ class TtsManager @Inject constructor(
         }
     }
 
+    fun getAvailableEnglishVoices(onResult: (List<DeviceTtsVoice>) -> Unit) {
+        ensureInitialized(
+            onReady = {
+                val engine = tts
+                val voices = runCatching {
+                    val all = engine?.voices.orEmpty()
+                        .filter { v -> v.locale?.language.equals("en", ignoreCase = true) }
+                        .sortedWith(
+                            compareBy<android.speech.tts.Voice>(
+                                { it.isNetworkConnectionRequired },
+                                {
+                                    when (it.locale?.country?.uppercase(Locale.ROOT)) {
+                                        "US" -> 0
+                                        "GB" -> 1
+                                        "AU" -> 2
+                                        "CA" -> 3
+                                        else -> 4
+                                    }
+                                },
+                                { it.name }
+                            )
+                        )
+                        .take(12)
+
+                    val regionCounter = mutableMapOf<String, Int>()
+                    all.map { voice ->
+                        val country = voice.locale?.country?.uppercase(Locale.ROOT).orEmpty()
+                        val regionLabel = when (country) {
+                            "US" -> "Anh - Mỹ"
+                            "GB" -> "Anh - Anh"
+                            "AU" -> "Anh - Úc"
+                            "CA" -> "Anh - Canada"
+                            "IN" -> "Anh - Ấn"
+                            else -> "Tiếng Anh"
+                        }
+                        val count = (regionCounter[regionLabel] ?: 0) + 1
+                        regionCounter[regionLabel] = count
+                        val netTag = if (voice.isNetworkConnectionRequired) " · Online" else ""
+                        DeviceTtsVoice(
+                            name = voice.name,
+                            labelVi = "$regionLabel (Giọng $count$netTag)",
+                            localeTag = voice.locale?.toLanguageTag().orEmpty()
+                        )
+                    }
+                }.getOrDefault(emptyList())
+                onResult(voices)
+            },
+            onInitError = { onResult(emptyList()) }
+        )
+    }
+
     fun speak(
         text: String,
         accent: TtsAccent = TtsAccent.US,
         speechRate: Float = 1.0f,
         onDone: (() -> Unit)? = null,
-        onError: ((String) -> Unit)? = null
+        onError: ((String) -> Unit)? = null,
+        voiceName: String? = null
     ) {
         if (text.isBlank()) {
             onDone?.invoke()
@@ -84,7 +142,16 @@ class TtsManager @Inject constructor(
                         onError ?: {}
                     )
                 }
-                engine.language = accent.locale
+                val matchedVoice = if (!voiceName.isNullOrBlank()) {
+                    runCatching { engine.voices?.firstOrNull { it.name == voiceName } }.getOrNull()
+                } else {
+                    null
+                }
+                if (matchedVoice != null) {
+                    engine.voice = matchedVoice
+                } else {
+                    engine.language = accent.locale
+                }
                 engine.setSpeechRate(speechRate)
                 val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
                 if (result == TextToSpeech.ERROR) {

@@ -362,7 +362,10 @@ class ExamHubMigrationAndBankTest {
 
             val db = Room.databaseBuilder(context, EnziiDatabase::class.java, dbName)
                 .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
-                .addMigrations(EnziiDatabaseMigrations.MIGRATION_6_7)
+                .addMigrations(
+                    EnziiDatabaseMigrations.MIGRATION_6_7,
+                    EnziiDatabaseMigrations.MIGRATION_7_8
+                )
                 .allowMainThreadQueries()
                 .build()
 

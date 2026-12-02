@@ -71,6 +71,7 @@ data class UserSettings(
     val dismissedMascotTip: Boolean = false,
     val showFlashcardImages: Boolean = true,
     val flashcardImageOnFront: Boolean = true,
+    val mascotAnimationsEnabled: Boolean = true,
     val onboardingCompleted: Boolean = true,
     val isFirstLaunchCandidate: Boolean = false,
     val goalTrack: LearningGoalTrack = LearningGoalTrack.COMMUNICATION_B1_B2,
@@ -102,6 +103,7 @@ class SettingsDataStore @Inject constructor(
         val DISMISSED_MASCOT_TIP = booleanPreferencesKey("dismissed_mascot_tip")
         val SHOW_FLASHCARD_IMAGES = booleanPreferencesKey("show_flashcard_images")
         val FLASHCARD_IMAGE_ON_FRONT = booleanPreferencesKey("flashcard_image_on_front")
+        val MASCOT_ANIMATIONS_ENABLED = booleanPreferencesKey("mascot_animations_enabled")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val GOAL_TRACK = stringPreferencesKey("goal_track")
         val DAILY_STUDY_MINUTES = intPreferencesKey("daily_study_minutes")
@@ -167,6 +169,7 @@ class SettingsDataStore @Inject constructor(
             dismissedMascotTip = prefs[Keys.DISMISSED_MASCOT_TIP] ?: false,
             showFlashcardImages = prefs[Keys.SHOW_FLASHCARD_IMAGES] ?: true,
             flashcardImageOnFront = prefs[Keys.FLASHCARD_IMAGE_ON_FRONT] ?: true,
+            mascotAnimationsEnabled = prefs[Keys.MASCOT_ANIMATIONS_ENABLED] ?: true,
             onboardingCompleted = onboardingCompleted,
             isFirstLaunchCandidate = isFirstLaunchCandidate,
             goalTrack = goalTrack,
@@ -190,6 +193,12 @@ class SettingsDataStore @Inject constructor(
     suspend fun saveFlashcardImageOnFront(onFront: Boolean) {
         context.settingsDataStore.edit { prefs ->
             prefs[Keys.FLASHCARD_IMAGE_ON_FRONT] = onFront
+        }
+    }
+
+    suspend fun saveMascotAnimationsEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.MASCOT_ANIMATIONS_ENABLED] = enabled
         }
     }
 

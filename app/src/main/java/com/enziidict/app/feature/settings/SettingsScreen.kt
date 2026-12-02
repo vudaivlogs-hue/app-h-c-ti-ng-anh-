@@ -51,6 +51,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -74,6 +75,10 @@ import com.enziidict.app.core.network.GeminiModelCatalogService
 import com.enziidict.app.core.network.GeminiModelPresets
 import com.enziidict.app.core.network.UpdateDownloadState
 import com.enziidict.app.core.notification.EnziiNotificationHelper
+import com.enziidict.app.ui.components.DuiMascotView
+import com.enziidict.app.ui.components.MascotMood
+import com.enziidict.app.ui.components.MascotMotionLevel
+import com.enziidict.app.ui.components.MascotState
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -164,35 +169,90 @@ fun SettingsScreen(
                 }
             }
 
-            // 0. Personalized Learning Goal & Onboarding Re-setup
+            // 0. Personalized Learning Goal & Roadmap (moved from HomeScreen)
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Default.Flag,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Mục tiêu & Lộ trình học",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Default.Flag,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Lộ trình & Mục tiêu học tập",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                text = state.goalTrack.badgeText,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
                     }
+
                     Text(
-                        text = "Trọng tâm hiện tại: ${state.goalTrack.titleVi} • ${state.dailyStudyMinutes} phút/ngày • ${state.dailyCardsGoal} thẻ SRS/ngày.",
+                        text = "${state.goalTrack.titleVi} — ${state.goalTrack.subtitleVi}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurface
                     )
+
+                    Text(
+                        text = "Cam kết hằng ngày: ${state.dailyStudyMinutes} phút • ${state.dailyCardsGoal} thẻ SRS • ${state.dailyXpGoal} XP/ngày",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    if (state.recommendedTopicNames.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "Chủ đề ưu tiên theo lộ trình:",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                state.recommendedTopicNames.forEach { (lvl, topicName) ->
+                                    Surface(
+                                        shape = MaterialTheme.shapes.small,
+                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+                                    ) {
+                                        Text(
+                                            text = if (lvl != null) "$lvl · $topicName" else topicName,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     FilledTonalButton(
                         onClick = onOpenGoalSetup,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Thiết lập lại mục tiêu học")
+                        Text("Chỉnh sửa lộ trình & mục tiêu")
                     }
                 }
             }
@@ -230,6 +290,41 @@ fun SettingsScreen(
                                 }
                             }
                         }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        DuiMascotView(
+                            state = MascotState(
+                                mood = if (state.mascotAnimationsEnabled) MascotMood.HAPPY else MascotMood.FOCUSED,
+                                motionLevel = MascotMotionLevel.EXPRESSIVE
+                            ),
+                            size = 46.dp
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = "Chuyển động linh vật chú Dúi",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Bật hiệu ứng sinh động & tương tác chạm (tự giảm nhẹ khi đọc thẻ & làm bài thi).",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = state.mascotAnimationsEnabled,
+                            onCheckedChange = viewModel::setMascotAnimationsEnabled
+                        )
                     }
                 }
             }

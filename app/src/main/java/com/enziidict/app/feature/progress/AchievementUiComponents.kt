@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.enziidict.app.core.database.AchievementCelebrationUi
 import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.MascotMood
+import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.components.rememberEnziiHaptics
 import kotlinx.coroutines.launch
@@ -108,7 +109,10 @@ fun ShareableProgressCard(
                 }
 
                 DuiMascotView(
-                    state = MascotState(mood = MascotMood.HAPPY),
+                    state = MascotState(
+                        mood = MascotMood.HAPPY,
+                        motionLevel = MascotMotionLevel.EXPRESSIVE
+                    ),
                     size = 82.dp
                 )
 

@@ -1,0 +1,897 @@
+{
+  "lessons": [
+    {
+      "id": "list_a1_coffee",
+      "level_group": "A1_A2",
+      "cefr_badge": "A1–A2",
+      "topic_vi": "Đặt đồ uống hằng ngày",
+      "title_en": "Ordering at a Neighborhood Café",
+      "title_vi": "Gọi cà phê & bánh ngọt buổi sáng",
+      "duration_label": "1 phút 15 giây",
+      "lines": [
+        {
+          "speaker": "Barista",
+          "text_en": "Good morning! Welcome to Sunny Bean Café. What can I get for you today?",
+          "text_vi": "Chào buổi sáng! Chào mừng đến với Sunny Bean Café. Hôm nay bạn muốn dùng gì ạ?"
+        },
+        {
+          "speaker": "Customer",
+          "text_en": "Hi, could I have a medium iced latte with oat milk, please?",
+          "text_vi": "Chào bạn, cho mình một ly latte đá cỡ vừa dùng sữa yến mạch nhé."
+        },
+        {
+          "speaker": "Barista",
+          "text_en": "Sure thing. Would you like any sugar or syrup in your drink?",
+          "text_vi": "Được ngay ạ. Bạn có muốn thêm đường hay siro vào đồ uống không?"
+        },
+        {
+          "speaker": "Customer",
+          "text_en": "No sugar, thanks. Do you still have fresh blueberry muffins?",
+          "text_vi": "Không đường cảm ơn bạn. Quán còn bánh muffin việt quất mới nướng không?"
+        },
+        {
+          "speaker": "Barista",
+          "text_en": "Yes, we just took a warm tray out of the oven five minutes ago.",
+          "text_vi": "Có ạ, tụi mình vừa lấy một khay bánh nóng ra khỏi lò năm phút trước."
+        },
+        {
+          "speaker": "Customer",
+          "text_en": "Perfect! I will take one muffin and pay by card.",
+          "text_vi": "Tuyệt quá! Mình lấy một cái bánh muffin và thanh toán bằng thẻ nhé."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "What milk does the customer ask for?",
+          "options": [
+            "Whole milk",
+            "Oat milk",
+            "Soy milk",
+            "Almond milk"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Khách nói: 'a medium iced latte with oat milk' (sữa yến mạch)."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "How sweet does the customer want the drink?",
+          "options": [
+            "With caramel syrup",
+            "Extra sweet",
+            "With two spoons of sugar",
+            "Without any sugar"
+          ],
+          "correct_index": 3,
+          "explanation_vi": "Khách trả lời rõ: 'No sugar, thanks.'"
+        },
+        {
+          "id": "q3",
+          "prompt_en": "How will the customer pay for the order?",
+          "options": [
+            "In cash",
+            "By mobile voucher",
+            "By card",
+            "With loyalty points"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Ở câu cuối, khách nói: 'I will take one muffin and pay by card.'"
+        }
+      ]
+    },
+    {
+      "id": "list_a1_directions",
+      "level_group": "A1_A2",
+      "cefr_badge": "A1–A2",
+      "topic_vi": "Hỏi đường & Di chuyển",
+      "title_en": "Finding the Central Train Station",
+      "title_vi": "Hỏi đường tới ga tàu trung tâm",
+      "duration_label": "1 phút 10 giây",
+      "lines": [
+        {
+          "speaker": "Traveler",
+          "text_en": "Excuse me, is the central train station far from here?",
+          "text_vi": "Xin lỗi, ga tàu trung tâm có xa đây không ạ?"
+        },
+        {
+          "speaker": "Local",
+          "text_en": "Not at all. It takes about eight minutes on foot.",
+          "text_vi": "Không xa chút nào. Đi bộ mất khoảng tám phút thôi."
+        },
+        {
+          "speaker": "Traveler",
+          "text_en": "Great! Could you tell me which street I should take?",
+          "text_vi": "Tuyệt quá! Bạn có thể chỉ giúp mình nên đi đường nào không?"
+        },
+        {
+          "speaker": "Local",
+          "text_en": "Walk straight down Oak Street until you see a large public library.",
+          "text_vi": "Bạn cứ đi thẳng dọc đường Oak cho đến khi thấy một thư viện công cộng lớn."
+        },
+        {
+          "speaker": "Local",
+          "text_en": "Turn left at the traffic lights, and the station entrance is right across the square.",
+          "text_vi": "Rẽ trái ở chỗ đèn giao thông, lối vào ga tàu nằm ngay bên kia quảng trường."
+        },
+        {
+          "speaker": "Traveler",
+          "text_en": "Thank you so much for your help!",
+          "text_vi": "Cảm ơn bạn rất nhiều vì đã giúp đỡ!"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "How long does it take to walk to the station?",
+          "options": [
+            "About five minutes",
+            "About eight minutes",
+            "About fifteen minutes",
+            "About half an hour"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Người dân địa phương nói: 'It takes about eight minutes on foot.'"
+        },
+        {
+          "id": "q2",
+          "prompt_en": "Which landmark will the traveler pass before turning?",
+          "options": [
+            "A city museum",
+            "A shopping mall",
+            "A large public library",
+            "A post office"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Câu chỉ đường nhắc đến mốc 'a large public library' trên đường Oak."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "Where should the traveler turn at the traffic lights?",
+          "options": [
+            "Turn left",
+            "Turn right",
+            "Go back",
+            "Cross the bridge"
+          ],
+          "correct_index": 0,
+          "explanation_vi": "Người chỉ đường nói: 'Turn left at the traffic lights'."
+        }
+      ]
+    },
+    {
+      "id": "list_a2_hotel",
+      "level_group": "A1_A2",
+      "cefr_badge": "A2",
+      "topic_vi": "Du lịch & Khách sạn",
+      "title_en": "Checking In at a Boutique Hotel",
+      "title_vi": "Nhận phòng khách sạn",
+      "duration_label": "1 phút 20 giây",
+      "lines": [
+        {
+          "speaker": "Receptionist",
+          "text_en": "Good afternoon! Do you have a reservation under your name?",
+          "text_vi": "Chào buổi chiều! Quý khách đã đặt phòng trước theo tên của mình chưa ạ?"
+        },
+        {
+          "speaker": "Guest",
+          "text_en": "Yes, my name is Daniel Park. I booked a quiet double room for two nights.",
+          "text_vi": "Rồi ạ, tôi tên là Daniel Park. Tôi đã đặt một phòng đôi yên tĩnh cho hai đêm."
+        },
+        {
+          "speaker": "Receptionist",
+          "text_en": "Let me check. Yes, room four-oh-two on the fourth floor faces the garden.",
+          "text_vi": "Để tôi kiểm tra. Vâng, phòng 402 ở tầng 4 nhìn ra khu vườn rất yên tĩnh ạ."
+        },
+        {
+          "speaker": "Guest",
+          "text_en": "That sounds lovely. Is breakfast included in the room rate?",
+          "text_vi": "Nghe tuyệt đấy. Giá phòng đã bao gồm bữa sáng chưa bạn?"
+        },
+        {
+          "speaker": "Receptionist",
+          "text_en": "Yes, buffet breakfast is served from six-thirty to ten every morning.",
+          "text_vi": "Dạ có, bữa sáng tự chọn được phục vụ từ 6 giờ 30 đến 10 giờ mỗi sáng ạ."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "How long is Daniel staying at the hotel?",
+          "options": [
+            "One night",
+            "Two nights",
+            "Three nights",
+            "Four nights"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Daniel nói rõ: 'I booked a quiet double room for two nights.'"
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What does room 402 overlook?",
+          "options": [
+            "The main road",
+            "The swimming pool",
+            "The garden",
+            "The parking lot"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Lễ tân thông báo: 'room four-oh-two on the fourth floor faces the garden.'"
+        },
+        {
+          "id": "q3",
+          "prompt_en": "When does buffet breakfast end each morning?",
+          "options": [
+            "At 9:00 AM",
+            "At 9:30 AM",
+            "At 10:00 AM",
+            "At 10:30 AM"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Bữa sáng phục vụ 'from six-thirty to ten every morning'."
+        }
+      ]
+    },
+    {
+      "id": "list_b1_remote",
+      "level_group": "B1_B2",
+      "cefr_badge": "B1–B2",
+      "topic_vi": "Công việc & Năng suất",
+      "title_en": "Balancing Remote Work and Focus",
+      "title_vi": "Cân bằng làm việc từ xa và tập trung sâu",
+      "duration_label": "1 phút 35 giây",
+      "lines": [
+        {
+          "speaker": "Maya",
+          "text_en": "Since switching to hybrid work, I find it much easier to avoid long commutes.",
+          "text_vi": "Từ khi chuyển sang làm việc kết hợp, mình thấy dễ tránh được cảnh đi làm xa xôi hẳn."
+        },
+        {
+          "speaker": "Liam",
+          "text_en": "Same here, although staying focused at home takes deliberate planning.",
+          "text_vi": "Mình cũng vậy, dù để giữ tập trung ở nhà vẫn cần lập kế hoạch rõ ràng."
+        },
+        {
+          "speaker": "Maya",
+          "text_en": "What routine helps you separate work hours from personal time?",
+          "text_vi": "Thói quen nào giúp bạn tách bạch giờ làm việc với thời gian cá nhân?"
+        },
+        {
+          "speaker": "Liam",
+          "text_en": "I silence non-urgent notifications before noon and finish deep tasks early.",
+          "text_vi": "Mình tắt các thông báo không khẩn cấp trước trưa và xử lý các việc cần tập trung sâu từ sớm."
+        },
+        {
+          "speaker": "Liam",
+          "text_en": "Then at five-thirty, I close my laptop and take a brisk walk outside.",
+          "text_vi": "Sau đó đúng 5 giờ 30 chiều, mình đóng laptop lại và đi bộ nhanh ra ngoài hít thở."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "What benefit of hybrid work does Maya mention first?",
+          "options": [
+            "Higher monthly salary",
+            "Avoiding long commutes",
+            "More office snacks",
+            "Fewer team meetings"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Maya nói: 'I find it much easier to avoid long commutes' (tránh quãng đường đi làm dài)."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "How does Liam protect his morning concentration?",
+          "options": [
+            "He turns off his phone completely all day",
+            "He works from a coffee shop",
+            "He silences non-urgent notifications before noon",
+            "He checks emails every ten minutes"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Liam chia sẻ: 'I silence non-urgent notifications before noon'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "What signals the end of Liam's workday?",
+          "options": [
+            "Closing his laptop and going for a walk",
+            "Cooking dinner with teammates",
+            "Writing a report at midnight",
+            "Watching television immediately"
+          ],
+          "correct_index": 0,
+          "explanation_vi": "Đúng 5:30 chiều, Liam đóng máy và đi bộ ngoài trời."
+        }
+      ]
+    },
+    {
+      "id": "list_b2_interview",
+      "level_group": "B1_B2",
+      "cefr_badge": "B2",
+      "topic_vi": "Phỏng vấn nghề nghiệp",
+      "title_en": "Discussing a Challenging Team Project",
+      "title_vi": "Trả lời phỏng vấn về dự án thử thách",
+      "duration_label": "1 phút 40 giây",
+      "lines": [
+        {
+          "speaker": "Interviewer",
+          "text_en": "Can you describe a situation where your team missed an initial deadline?",
+          "text_vi": "Bạn có thể kể về một tình huống khi nhóm của bạn bị trễ hạn ban đầu không?"
+        },
+        {
+          "speaker": "Candidate",
+          "text_en": "Last year, our mobile release fell behind because a payment API changed unexpectedly.",
+          "text_vi": "Năm ngoái, bản phát hành ứng dụng của tụi mình bị chậm vì API thanh toán thay đổi bất ngờ."
+        },
+        {
+          "speaker": "Candidate",
+          "text_en": "Instead of rushing untested code, I organized a daily fifteen-minute sync with engineering and QA.",
+          "text_vi": "Thay vì vội vàng đẩy code chưa kiểm thử, mình đã tổ chức họp nhanh 15 phút mỗi ngày giữa kỹ thuật và QA."
+        },
+        {
+          "speaker": "Interviewer",
+          "text_en": "How did stakeholders react when you proposed a revised launch date?",
+          "text_vi": "Các bên liên quan phản ứng thế nào khi bạn đề xuất lùi ngày ra mắt?"
+        },
+        {
+          "speaker": "Candidate",
+          "text_en": "They appreciated our transparency because we shared a clear risk mitigation plan.",
+          "text_vi": "Họ đánh giá cao sự minh bạch vì tụi mình đưa ra kế hoạch giảm thiểu rủi ro rất rõ ràng."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "Why did the candidate's project originally fall behind schedule?",
+          "options": [
+            "Two engineers resigned unexpectedly",
+            "A payment API changed without warning",
+            "The client canceled the contract",
+            "Server hardware failed during testing"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Ứng viên giải thích nguyên nhân: 'a payment API changed unexpectedly'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What action did the candidate take to coordinate the recovery?",
+          "options": [
+            "Skipped quality assurance checks",
+            "Hired external freelancers overnight",
+            "Set up a 15-minute daily sync between engineering and QA",
+            "Removed half of the app features silently"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Ứng viên tổ chức 'a daily fifteen-minute sync with engineering and QA'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "Why did stakeholders accept the revised schedule?",
+          "options": [
+            "The team promised a discount",
+            "The team offered transparent communication and a risk plan",
+            "The deadline wasn't important",
+            "Competitors also delayed their launch"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Họ đánh giá cao 'transparency' cùng với 'a clear risk mitigation plan'."
+        }
+      ]
+    },
+    {
+      "id": "list_b2_support",
+      "level_group": "B1_B2",
+      "cefr_badge": "B1–B2",
+      "topic_vi": "Dịch vụ khách hàng",
+      "title_en": "Resolving a Delayed Online Order",
+      "title_vi": "Xử lý đơn hàng giao chậm qua tổng đài",
+      "duration_label": "1 phút 30 giây",
+      "lines": [
+        {
+          "speaker": "Agent",
+          "text_en": "Thank you for calling SwiftMarket support. May I have your order number?",
+          "text_vi": "Cảm ơn quý khách đã gọi tổng đài SwiftMarket. Cho em xin mã đơn hàng của mình ạ?"
+        },
+        {
+          "speaker": "Customer",
+          "text_en": "It is SM-4892. My wireless headphones were supposed to arrive yesterday afternoon.",
+          "text_vi": "Mã là SM-4892. Tai nghe không dây của tôi lẽ ra phải giao tới từ chiều hôm qua."
+        },
+        {
+          "speaker": "Agent",
+          "text_en": "I apologize for the delay. Severe weather paused regional deliveries overnight.",
+          "text_vi": "Em rất xin lỗi vì sự chậm trễ ạ. Thời tiết xấu đã làm gián đoạn vận chuyển khu vực qua đêm."
+        },
+        {
+          "speaker": "Agent",
+          "text_en": "Good news: the courier scanned your parcel this morning, so it will arrive before six PM.",
+          "text_vi": "Tin vui là shipper đã quét nhận kiện hàng sáng nay, nên hàng sẽ giao trước 6 giờ tối ạ."
+        },
+        {
+          "speaker": "Customer",
+          "text_en": "Alright, thank you for checking and updating the delivery note.",
+          "text_vi": "Được rồi, cảm ơn bạn đã kiểm tra và cập nhật ghi chú giao hàng giúp tôi."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "What item did the customer purchase?",
+          "options": [
+            "A mechanical keyboard",
+            "Wireless headphones",
+            "A portable charger",
+            "A smart watch"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Khách nhắc tới 'My wireless headphones'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What caused the overnight shipping delay?",
+          "options": [
+            "An incorrect street address",
+            "Out-of-stock inventory",
+            "Severe weather conditions",
+            "A billing error"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Nhân viên giải thích: 'Severe weather paused regional deliveries overnight.'"
+        },
+        {
+          "id": "q3",
+          "prompt_en": "When is the package now expected to be delivered?",
+          "options": [
+            "Before 6:00 PM today",
+            "Tomorrow morning",
+            "Next Monday",
+            "Within three business days"
+          ],
+          "correct_index": 0,
+          "explanation_vi": "Shipper đã quét hàng sáng nay và đơn sẽ tới 'before six PM'."
+        }
+      ]
+    },
+    {
+      "id": "list_c1_urban",
+      "level_group": "C1_C2",
+      "cefr_badge": "C1–C2",
+      "topic_vi": "Đô thị & Môi trường",
+      "title_en": "Rethinking Sponge Cities for Flood Resilience",
+      "title_vi": "Mô hình thành phố bọt biển chống ngập đô thị",
+      "duration_label": "1 phút 50 giây",
+      "lines": [
+        {
+          "speaker": "Lecturer",
+          "text_en": "Conventional urban drainage relies heavily on concrete pipes designed to channel rainwater away quickly.",
+          "text_vi": "Hệ thống thoát nước đô thị truyền thống dựa nhiều vào cống bê tông nhằm đẩy nước mưa đi thật nhanh."
+        },
+        {
+          "speaker": "Lecturer",
+          "text_en": "However, rapid urbanization replaces permeable soil with asphalt, overwhelming pipes during extreme storms.",
+          "text_vi": "Tuy nhiên, đô thị hóa nhanh thay thế lớp đất thấm nước bằng nhựa đường, khiến cống quá tải khi mưa bão cực đoan."
+        },
+        {
+          "speaker": "Lecturer",
+          "text_en": "By contrast, a sponge city integrates wetlands, permeable pavements, and green rooftops to absorb runoff locally.",
+          "text_vi": "Ngược lại, thành phố bọt biển kết hợp vùng đất ngập nước, vỉa hè thấm nước và mái nhà xanh để hấp thụ nước tại chỗ."
+        },
+        {
+          "speaker": "Lecturer",
+          "text_en": "This stored moisture not only mitigates flash floods but also cools dense neighborhoods during summer heatwaves.",
+          "text_vi": "Lượng ẩm được giữ lại này vừa giảm lũ quét vừa làm mát các khu dân cư đông đúc trong đợt nắng nóng mùa hè."
+        },
+        {
+          "speaker": "Lecturer",
+          "text_en": "Long-term municipal budgets often benefit as well, since green infrastructure lowers costly emergency repairs.",
+          "text_vi": "Ngân sách thành phố dài hạn cũng hưởng lợi vì hạ tầng xanh giúp giảm chi phí sửa chữa khẩn cấp đắt đỏ."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "Why do conventional concrete drainage systems fail more often today?",
+          "options": [
+            "Pipes rust within five years",
+            "Asphalt prevents soil absorption and extreme storms overload pipes",
+            "Cities ban underground construction",
+            "Wetlands consume too much electricity"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Đô thị hóa thay đất thấm bằng nhựa đường ('asphalt'), gây quá tải cống khi mưa bão lớn."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "Which extra environmental benefit of sponge cities is highlighted?",
+          "options": [
+            "Generating tidal electricity",
+            "Increasing indoor humidity in winter",
+            "Cooling dense neighborhoods during heatwaves",
+            "Eliminating all public transit routes"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Độ ẩm giữ lại giúp 'cools dense neighborhoods during summer heatwaves'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "How do sponge cities affect long-term city finances?",
+          "options": [
+            "They reduce expensive emergency flood repairs",
+            "They double annual property taxes",
+            "They require closing local parks",
+            "They eliminate all maintenance budgets immediately"
+          ],
+          "correct_index": 0,
+          "explanation_vi": "Hạ tầng xanh giúp 'lowers costly emergency repairs'."
+        }
+      ]
+    },
+    {
+      "id": "list_c1_ai_health",
+      "level_group": "C1_C2",
+      "cefr_badge": "C1",
+      "topic_vi": "Công nghệ & Y tế",
+      "title_en": "Clinical Oversight in Medical AI Diagnostics",
+      "title_vi": "Vai trò giám sát của bác sĩ khi ứng dụng AI chẩn đoán",
+      "duration_label": "1 phút 45 giây",
+      "lines": [
+        {
+          "speaker": "Host",
+          "text_en": "Diagnostic algorithms can scan thousands of radiology images in seconds, spotting subtle anomalies early.",
+          "text_vi": "Thuật toán chẩn đoán có thể quét hàng nghìn ảnh X-quang trong vài giây, phát hiện bất thường tinh vi từ sớm."
+        },
+        {
+          "speaker": "Doctor",
+          "text_en": "True, yet high accuracy on benchmark datasets does not automatically guarantee safe bedside decisions.",
+          "text_vi": "Đúng vậy, nhưng độ chính xác cao trên bộ dữ liệu chuẩn chưa chắc đảm bảo quyết định an toàn bên giường bệnh."
+        },
+        {
+          "speaker": "Doctor",
+          "text_en": "Models trained mostly on urban hospitals may misinterpret scans from clinics using older imaging hardware.",
+          "text_vi": "Mô hình huấn luyện chủ yếu từ bệnh viện lớn có thể đọc lệch ảnh từ phòng khám dùng thiết bị cũ hơn."
+        },
+        {
+          "speaker": "Host",
+          "text_en": "So AI works best as a decision-support copilot rather than an autonomous replacement?",
+          "text_vi": "Vậy AI phát huy tốt nhất như trợ lý hỗ trợ quyết định thay vì thay thế hoàn toàn bác sĩ?"
+        },
+        {
+          "speaker": "Doctor",
+          "text_en": "Exactly. Physicians must always interpret model confidence alongside a patient's full clinical history.",
+          "text_vi": "Chính xác. Bác sĩ luôn phải đối chiếu độ tin cậy của mô hình cùng toàn bộ bệnh sử của người bệnh."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "Why might a medical AI model perform worse in smaller rural clinics?",
+          "options": [
+            "Doctors refuse to read digital screens",
+            "Older imaging hardware may differ from urban training data",
+            "Patients rarely have radiology scans",
+            "Algorithms cannot process black-and-white images"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Bác sĩ nêu rõ sự khác biệt phần cứng chụp ảnh cũ hơn so với dữ liệu huấn luyện ở bệnh viện đô thị."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What role does the doctor advocate for AI in healthcare?",
+          "options": [
+            "Complete automation without human review",
+            "Replacing hospital administrators only",
+            "A decision-support copilot overseen by clinicians",
+            "Limiting AI strictly to billing tasks"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "AI nên là 'decision-support copilot', bác sĩ vẫn giữ vai trò đối chiếu cùng bệnh sử."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "What must physicians combine with AI confidence scores?",
+          "options": [
+            "Hospital marketing reports",
+            "Insurance approval timelines",
+            "The patient's complete clinical history",
+            "Global benchmark leaderboards"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Câu cuối khẳng định phải kết hợp cùng 'a patient's full clinical history'."
+        }
+      ]
+    },
+    {
+      "id": "list_c2_behavioral",
+      "level_group": "C1_C2",
+      "cefr_badge": "C2",
+      "topic_vi": "Kinh tế học hành vi",
+      "title_en": "Why Small Defaults Shape Big Decisions",
+      "title_vi": "Sức mạnh của lựa chọn mặc định trong quyết định lớn",
+      "duration_label": "1 phút 50 giây",
+      "lines": [
+        {
+          "speaker": "Professor",
+          "text_en": "Classical economics once assumed people weigh every financial option with flawless, tireless logic.",
+          "text_vi": "Kinh tế học cổ điển từng giả định con người cân nhắc mọi phương án tài chính với logic hoàn hảo không mệt mỏi."
+        },
+        {
+          "speaker": "Professor",
+          "text_en": "In reality, cognitive fatigue pushes us toward whatever option requires the least mental friction.",
+          "text_vi": "Trên thực tế, sự mệt mỏi nhận thức khiến ta nghiêng về lựa chọn đòi hỏi ít nỗ lực suy nghĩ nhất."
+        },
+        {
+          "speaker": "Professor",
+          "text_en": "Consider retirement savings: automatic enrollment dramatically boosts participation compared with opt-in forms.",
+          "text_vi": "Hãy xét quỹ hưu trí: việc ghi danh tự động làm tăng mạnh tỷ lệ tham gia so với mẫu đơn tự đăng ký."
+        },
+        {
+          "speaker": "Professor",
+          "text_en": "Importantly, employees retain full freedom to opt out, preserving choice while gently nudging long-term security.",
+          "text_vi": "Quan trọng là nhân viên vẫn toàn quyền rút lui, giữ nguyên tự do chọn lựa nhưng vẫn khéo thúc đẩy an toàn dài hạn."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "According to the professor, why do people often stick with default options?",
+          "options": [
+            "Legal penalties apply when switching",
+            "Cognitive fatigue leads us toward choices with less mental friction",
+            "Default plans always offer higher salaries",
+            "People enjoy filling out paper forms"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Bài giảng nêu: 'cognitive fatigue pushes us toward whatever option requires the least mental friction.'"
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What effect did automatic enrollment have on retirement savings?",
+          "options": [
+            "It caused widespread employee protests",
+            "It slightly reduced participation",
+            "It dramatically raised participation rates",
+            "It eliminated the option to withdraw"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "'Automatic enrollment dramatically boosts participation compared with opt-in forms.'"
+        },
+        {
+          "id": "q3",
+          "prompt_en": "Why is automatic enrollment considered a gentle 'nudge' rather than coercion?",
+          "options": [
+            "Employees remain completely free to opt out",
+            "Only managers are enrolled",
+            "The government pays all contributions",
+            "Participation lasts only one month"
+          ],
+          "correct_index": 0,
+          "explanation_vi": "Nhân viên vẫn giữ 'full freedom to opt out'."
+        }
+      ]
+    },
+    {
+      "id": "list_exam_ielts_s1",
+      "level_group": "IELTS_TOEIC",
+      "cefr_badge": "IELTS Band 6.5+",
+      "topic_vi": "IELTS Listening Section 1",
+      "title_en": "Community Sports Center Membership Inquiry",
+      "title_vi": "Đăng ký thẻ hội viên Trung tâm Thể thao",
+      "duration_label": "1 phút 35 giây",
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "text_en": "Riverside Sports Center, good morning. How may I assist you today?",
+          "text_vi": "Trung tâm Thể thao Riverside xin nghe, chào buổi sáng. Tôi có thể hỗ trợ gì cho bạn?"
+        },
+        {
+          "speaker": "Caller",
+          "text_en": "Hi, I just moved to the neighborhood and would like to sign up for the swimming pool pass.",
+          "text_vi": "Chào bạn, mình vừa chuyển tới khu này và muốn đăng ký gói thẻ bơi."
+        },
+        {
+          "speaker": "Clerk",
+          "text_en": "Wonderful! Our off-peak pass costs forty-two dollars a month and covers weekdays until four PM.",
+          "text_vi": "Tuyệt quá! Gói ngoài giờ cao điểm giá 42 đô một tháng, dùng các ngày trong tuần đến 4 giờ chiều."
+        },
+        {
+          "speaker": "Caller",
+          "text_en": "That fits my remote schedule well. Is there a one-time registration fee?",
+          "text_vi": "Lịch đó khá hợp với giờ làm việc linh hoạt của mình. Có phí đăng ký một lần ban đầu không?"
+        },
+        {
+          "speaker": "Clerk",
+          "text_en": "Normally it is twenty-five dollars, though we waive it if you bring a local utility bill.",
+          "text_vi": "Thông thường là 25 đô, nhưng tụi mình miễn phí này nếu bạn mang hóa đơn điện nước tại khu vực."
+        },
+        {
+          "speaker": "Caller",
+          "text_en": "Great, I will drop by this Thursday morning with my ID and electricity bill.",
+          "text_vi": "Hay quá, sáng thứ Năm tuần này mình sẽ ghé mang theo giấy tờ tùy thân và hóa đơn tiền điện."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "What is the monthly price of the off-peak swimming pass?",
+          "options": [
+            "$25",
+            "$35",
+            "$42",
+            "$52"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Nhân viên thông báo mức giá 'forty-two dollars a month'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "How can the caller avoid paying the $25 registration fee?",
+          "options": [
+            "Pay for two years upfront",
+            "Bring a local utility bill",
+            "Refer three new members",
+            "Book before 7:00 AM"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Phí đăng ký được miễn ('waive it') nếu mang hóa đơn tiện ích địa phương ('local utility bill')."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "When does the caller plan to visit the center?",
+          "options": [
+            "Wednesday afternoon",
+            "Thursday morning",
+            "Friday evening",
+            "Saturday morning"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Người gọi hẹn 'this Thursday morning'."
+        }
+      ]
+    },
+    {
+      "id": "list_exam_toeic_p3",
+      "level_group": "IELTS_TOEIC",
+      "cefr_badge": "TOEIC 700+",
+      "topic_vi": "TOEIC Part 3 Hội thoại công sở",
+      "title_en": "Relocating the Quarterly Product Briefing",
+      "title_vi": "Thay đổi phòng họp & thiết bị trình chiếu",
+      "duration_label": "1 phút 30 giây",
+      "lines": [
+        {
+          "speaker": "Hannah",
+          "text_en": "Kenji, did you hear that Conference Room B is closed for projector maintenance today?",
+          "text_vi": "Kenji ơi, cậu nghe tin Phòng họp B hôm nay đóng cửa để bảo trì máy chiếu chưa?"
+        },
+        {
+          "speaker": "Kenji",
+          "text_en": "Oh no! Our quarterly product briefing starts in forty minutes, and twenty-five guests are arriving.",
+          "text_vi": "Ôi không! Buổi giới thiệu sản phẩm quý của tụi mình bắt đầu sau 40 phút nữa với 25 khách mời."
+        },
+        {
+          "speaker": "Hannah",
+          "text_en": "Don't worry. Facilities already moved us to the Third-Floor Auditorium, which seats forty people.",
+          "text_vi": "Đừng lo. Bộ phận cơ sở vật chất đã chuyển nhóm mình sang Hội trường tầng 3 với sức chứa 40 người."
+        },
+        {
+          "speaker": "Kenji",
+          "text_en": "What a relief. I will print updated directional signs for the lobby elevators right away.",
+          "text_vi": "May quá. Mình sẽ đi in ngay bảng chỉ dẫn mới để đặt ở thang máy sảnh."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "Why is Conference Room B unavailable today?",
+          "options": [
+            "The air conditioner leaked",
+            "The projector is under maintenance",
+            "Another department booked it",
+            "The carpet is being replaced"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Hannah nói rõ: 'Conference Room B is closed for projector maintenance today'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "Where will the briefing take place now?",
+          "options": [
+            "Conference Room A",
+            "The Cafeteria Lounge",
+            "The Third-Floor Auditorium",
+            "The Lobby Annex"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Cuộc họp được chuyển sang 'the Third-Floor Auditorium'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "What will Kenji do immediately?",
+          "options": [
+            "Email all clients to cancel",
+            "Print new directional signs for the lobby elevators",
+            "Repair the broken projector himself",
+            "Order extra catering trays"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Kenji nói: 'I will print updated directional signs for the lobby elevators right away.'"
+        }
+      ]
+    },
+    {
+      "id": "list_exam_ielts_s4",
+      "level_group": "IELTS_TOEIC",
+      "cefr_badge": "IELTS Band 7.5+",
+      "topic_vi": "IELTS Listening Section 4",
+      "title_en": "Acoustic Restoration of Coral Reefs",
+      "title_vi": "Phục hồi rạn san hô bằng âm thanh đại dương",
+      "duration_label": "1 phút 45 giây",
+      "lines": [
+        {
+          "speaker": "Marine Biologist",
+          "text_en": "Healthy coral reefs are surprisingly noisy environments filled with snapping shrimp and fish calls.",
+          "text_vi": "Các rạn san hô khỏe mạnh thực chất là môi trường rất ồn ào với tiếng tôm búng càng và tiếng cá gọi bầy."
+        },
+        {
+          "speaker": "Marine Biologist",
+          "text_en": "Young fish larvae floating in open ocean use these natural acoustic cues to navigate home.",
+          "text_vi": "Ấu trùng cá non trôi ngoài đại dương dựa vào các tín hiệu âm thanh tự nhiên này để tìm đường về rạn."
+        },
+        {
+          "speaker": "Marine Biologist",
+          "text_en": "When reefs bleach and fall silent, young fish swim past without settling, slowing recovery.",
+          "text_vi": "Khi rạn san hô bị tẩy trắng và trở nên tĩnh lặng, cá con bơi lướt qua mà không cư ngụ, làm chậm quá trình phục hồi."
+        },
+        {
+          "speaker": "Marine Biologist",
+          "text_en": "Recent field trials placed waterproof loudspeakers near damaged reefs to broadcast vibrant reef soundscapes.",
+          "text_vi": "Các thử nghiệm thực địa gần đây đặt loa chống nước gần rạn hư hại để phát lại âm thanh rạn san hô sống động."
+        },
+        {
+          "speaker": "Marine Biologist",
+          "text_en": "Within six weeks, acoustically enriched sites attracted twice as many juvenile damselfish as silent control reefs.",
+          "text_vi": "Trong vòng 6 tuần, các điểm được phát âm thanh thu hút lượng cá thia non gấp đôi so với vùng đối chứng im ắng."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "How do young fish larvae locate healthy coral reefs in open water?",
+          "options": [
+            "By following underwater currents only",
+            "By detecting natural reef sounds",
+            "By tracking coral colors from afar",
+            "By following large sea turtles"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Ấu trùng cá dùng 'natural acoustic cues' (tín hiệu âm thanh tự nhiên của rạn san hô)."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What happens when a bleached reef becomes silent?",
+          "options": [
+            "Coral polyps grow twice as fast",
+            "Young fish fail to settle there",
+            "Snapping shrimp migrate from rivers",
+            "Water temperature drops rapidly"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Khi rạn im ắng, cá non 'swim past without settling', khiến phục hồi chậm lại."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "What result was observed after six weeks of playing reef recordings?",
+          "options": [
+            "Twice as many juvenile damselfish settled",
+            "Speakers stopped working completely",
+            "Fish populations declined by half",
+            "No measurable change occurred"
+          ],
+          "correct_index": 0,
+          "explanation_vi": "Thử nghiệm ghi nhận số lượng cá non thu hút tăng gấp đôi ('twice as many juvenile damselfish')."
+        }
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import com.enziidict.app.data.local.dao.ExamAttemptDao
 import com.enziidict.app.data.local.dao.FocusLockDao
 import com.enziidict.app.data.local.dao.ReadingDao
 import com.enziidict.app.data.local.dao.SavedWordDao
+import com.enziidict.app.data.local.dao.SkillProgressDao
 import com.enziidict.app.data.local.dao.SpeakingDao
 import com.enziidict.app.data.local.dao.StudyProgressDao
 import com.enziidict.app.data.local.dao.WordFolderDao
@@ -45,7 +46,8 @@ object DatabaseModule {
                 EnziiDatabaseMigrations.MIGRATION_3_4,
                 EnziiDatabaseMigrations.MIGRATION_4_5,
                 EnziiDatabaseMigrations.MIGRATION_5_6,
-                EnziiDatabaseMigrations.MIGRATION_6_7
+                EnziiDatabaseMigrations.MIGRATION_6_7,
+                EnziiDatabaseMigrations.MIGRATION_7_8
             )
             .build()
     }
@@ -76,4 +78,7 @@ object DatabaseModule {
 
     @Provides
     fun provideExamAttemptDao(db: EnziiDatabase): ExamAttemptDao = db.examAttemptDao()
+
+    @Provides
+    fun provideSkillProgressDao(db: EnziiDatabase): SkillProgressDao = db.skillProgressDao()
 }

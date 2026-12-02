@@ -281,7 +281,8 @@ class AchievementsMigrationAndLogicTest {
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
             .addMigrations(
                 EnziiDatabaseMigrations.MIGRATION_5_6,
-                EnziiDatabaseMigrations.MIGRATION_6_7
+                EnziiDatabaseMigrations.MIGRATION_6_7,
+                EnziiDatabaseMigrations.MIGRATION_7_8
             )
             .allowMainThreadQueries()
             .build()

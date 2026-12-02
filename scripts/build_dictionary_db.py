@@ -244,6 +244,26 @@ ON exam_attempts (exam_type, skill, test_number, completed_at);
 
 CREATE INDEX idx_exam_attempts_key
 ON exam_attempts (exam_key, completed_at);
+
+CREATE TABLE listening_progress (
+    lesson_id TEXT NOT NULL,
+    comprehension_best_score INTEGER NOT NULL,
+    dictation_best_score INTEGER NOT NULL,
+    completed_comprehension INTEGER NOT NULL,
+    completed_dictation INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY(lesson_id)
+);
+
+CREATE TABLE grammar_progress (
+    topic_id TEXT NOT NULL,
+    correct_count INTEGER NOT NULL,
+    total_exercises INTEGER NOT NULL,
+    best_score_percent INTEGER NOT NULL,
+    is_completed INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY(topic_id)
+);
 """
 
 # ~460+ common English words (paired with 40 curated entries -> ~500 total entries)

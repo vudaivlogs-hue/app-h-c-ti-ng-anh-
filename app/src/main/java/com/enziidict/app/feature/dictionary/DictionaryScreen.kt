@@ -71,6 +71,7 @@ import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.EnziiLoadingCard
 import com.enziidict.app.ui.components.IpaAudioPill
 import com.enziidict.app.ui.components.MascotMood
+import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.components.PosPill
 import com.enziidict.app.ui.components.SaveToFolderBottomSheet
@@ -190,7 +191,10 @@ fun DictionaryScreen(
                         EnziiLoadingCard(message = "Đang tìm trực tuyến cho \"$trimmedQuery\"...")
                     } else {
                         DuiMascotView(
-                            state = MascotState(mood = MascotMood.INQUISITIVE),
+                            state = MascotState(
+                                mood = MascotMood.INQUISITIVE,
+                                motionLevel = MascotMotionLevel.SUBTLE
+                            ),
                             size = 68.dp,
                             messageBubble = "Chú Dúi chưa thấy \"$trimmedQuery\" trong kho offline — bấm tra trực tuyến nhé!",
                             modifier = Modifier.fillMaxWidth()
@@ -663,7 +667,10 @@ fun WordDetailCard(
                         it.exampleVi.ifBlank { it.definitionVi }
                     }.orEmpty()
                 DuiMascotView(
-                    state = MascotState(mood = MascotMood.INQUISITIVE),
+                    state = MascotState(
+                        mood = MascotMood.INQUISITIVE,
+                        motionLevel = MascotMotionLevel.SUBTLE
+                    ),
                     size = 48.dp,
                     messageBubble = "Nghe phát âm UK/US hoặc thử đọc Shadowing câu ví dụ cùng chú Dúi!",
                     actionLabel = if (!firstSentence.isNullOrBlank()) "Luyện Shadowing" else null,

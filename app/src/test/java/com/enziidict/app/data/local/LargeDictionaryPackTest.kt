@@ -48,7 +48,8 @@ class LargeDictionaryPackTest {
                 EnziiDatabaseMigrations.MIGRATION_3_4,
                 EnziiDatabaseMigrations.MIGRATION_4_5,
                 EnziiDatabaseMigrations.MIGRATION_5_6,
-                EnziiDatabaseMigrations.MIGRATION_6_7
+                EnziiDatabaseMigrations.MIGRATION_6_7,
+                EnziiDatabaseMigrations.MIGRATION_7_8
             )
             .allowMainThreadQueries()
             .build()

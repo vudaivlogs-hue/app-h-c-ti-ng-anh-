@@ -71,6 +71,7 @@ import com.enziidict.app.ui.components.BentoCard
 import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.MascotLevel
 import com.enziidict.app.ui.components.MascotMood
+import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.components.PosPill
 import com.enziidict.app.ui.components.rememberEnziiHaptics
@@ -176,7 +177,11 @@ fun LearningSummaryScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             DuiMascotView(
-                state = MascotState(mood = mascotMood, level = mascotLevel),
+                state = MascotState(
+                    mood = mascotMood,
+                    level = mascotLevel,
+                    motionLevel = MascotMotionLevel.EXPRESSIVE
+                ),
                 size = 72.dp,
                 messageBubble = mascotSummaryBubble,
                 modifier = Modifier.fillMaxWidth()

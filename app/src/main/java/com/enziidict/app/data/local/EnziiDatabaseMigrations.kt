@@ -313,4 +313,40 @@ object EnziiDatabaseMigrations {
             )
         }
     }
+
+    /**
+     * Schema v7 -> v8:
+     * - Adds `listening_progress` and `grammar_progress` tables for dedicated
+     *   Listening (Comprehension & Dictation) and Grammar progress tracking.
+     */
+    val MIGRATION_7_8: Migration = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `listening_progress` (
+                    `lesson_id` TEXT NOT NULL,
+                    `comprehension_best_score` INTEGER NOT NULL,
+                    `dictation_best_score` INTEGER NOT NULL,
+                    `completed_comprehension` INTEGER NOT NULL,
+                    `completed_dictation` INTEGER NOT NULL,
+                    `updated_at` INTEGER NOT NULL,
+                    PRIMARY KEY(`lesson_id`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `grammar_progress` (
+                    `topic_id` TEXT NOT NULL,
+                    `correct_count` INTEGER NOT NULL,
+                    `total_exercises` INTEGER NOT NULL,
+                    `best_score_percent` INTEGER NOT NULL,
+                    `is_completed` INTEGER NOT NULL,
+                    `updated_at` INTEGER NOT NULL,
+                    PRIMARY KEY(`topic_id`)
+                )
+                """.trimIndent()
+            )
+        }
+    }
 }

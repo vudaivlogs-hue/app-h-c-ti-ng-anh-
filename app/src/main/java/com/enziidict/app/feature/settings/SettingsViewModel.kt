@@ -21,6 +21,8 @@ import com.enziidict.app.core.network.UpdateDownloadState
 import com.enziidict.app.core.network.UserSettings
 import com.enziidict.app.core.notification.PreviewNotificationKind
 import com.enziidict.app.core.notification.StudyNotificationScheduler
+import com.enziidict.app.data.local.dao.WordFolderDao
+import com.enziidict.app.data.local.dao.WordFolderWithCount
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,6 +46,7 @@ data class SettingsUiState(
     val keyVerificationMessage: String? = null,
     val keyVerificationIsError: Boolean = false,
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val mascotAnimationsEnabled: Boolean = true,
     val isMlKitPackDownloaded: Boolean = false,
     val isMlKitBusy: Boolean = false,
     val statusMessage: String? = null,
@@ -62,7 +65,12 @@ data class SettingsUiState(
     val dailyWordSource: DailyWordSource = DailyWordSource.MIXED,
     val goalTrack: LearningGoalTrack = LearningGoalTrack.COMMUNICATION_B1_B2,
     val dailyStudyMinutes: Int = LearningGoalDefaults.DEFAULT_STUDY_MINUTES,
-    val dailyCardsGoal: Int = LearningGoalDefaults.DEFAULT_DAILY_CARDS
+    val dailyCardsGoal: Int = LearningGoalDefaults.DEFAULT_DAILY_CARDS,
+    val dailyXpGoal: Int = LearningGoalDefaults.dailyXpGoalFor(
+        LearningGoalDefaults.DEFAULT_STUDY_MINUTES,
+        LearningGoalDefaults.DEFAULT_DAILY_CARDS
+    ),
+    val recommendedTopicNames: List<Pair<String?, String>> = emptyList()
 )
 
 @HiltViewModel
@@ -72,7 +80,8 @@ class SettingsViewModel @Inject constructor(
     private val geminiModelCatalogService: GeminiModelCatalogService,
     private val mlKitTranslator: OfflineMlKitTranslator,
     private val appUpdateManager: AppUpdateManager,
-    private val notificationScheduler: StudyNotificationScheduler
+    private val notificationScheduler: StudyNotificationScheduler,
+    wordFolderDao: WordFolderDao
 ) : ViewModel() {
 
     private val mlKitDownloadedFlow = MutableStateFlow(false)
@@ -103,9 +112,18 @@ class SettingsViewModel @Inject constructor(
         KeyVerifySnapshot(verifying, msg, err)
     }
 
+    private val foldersFlow = wordFolderDao.observeFoldersWithCounts(System.currentTimeMillis() + 60_000L)
+
+    private val coreSettingsFlow = combine(
+        settingsDataStore.settingsFlow,
+        foldersFlow
+    ) { settings, folders ->
+        settings to folders
+    }
+
     val uiState: StateFlow<SettingsUiState> = combine(
         secureApiKeyStore.apiKeyFlow,
-        settingsDataStore.settingsFlow,
+        coreSettingsFlow,
         mlKitDownloadedFlow,
         mlKitBusyFlow,
         statusMessageFlow,
@@ -117,7 +135,10 @@ class SettingsViewModel @Inject constructor(
         keyVerifyFlow
     ) { values ->
         val apiKey = values[0] as String
-        val settings = values[1] as UserSettings
+        @Suppress("UNCHECKED_CAST")
+        val settingsAndFolders = values[1] as Pair<UserSettings, List<WordFolderWithCount>>
+        val settings = settingsAndFolders.first
+        val folders = settingsAndFolders.second
         val downloaded = values[2] as Boolean
         val busy = values[3] as Boolean
         val status = values[4] as String?
@@ -127,6 +148,21 @@ class SettingsViewModel @Inject constructor(
         val updateText = values[8] as String?
         val downloadState = values[9] as UpdateDownloadState
         val keyVerify = values[10] as KeyVerifySnapshot
+
+        val preferredLevels = settings.goalTrack.levelCodes
+        val builtInTopics = folders.filter { it.folder.isBuiltIn }
+        val recommended = builtInTopics
+            .filter { item ->
+                val lvl = item.folder.cefrLevel?.trim()?.uppercase()
+                lvl != null && lvl in preferredLevels
+            }
+            .sortedWith(
+                compareBy<WordFolderWithCount> { preferredLevels.indexOf(it.folder.cefrLevel?.trim()?.uppercase()) }
+                    .thenBy { it.folder.id }
+            )
+            .take(4)
+            .ifEmpty { builtInTopics.take(4) }
+            .map { it.folder.cefrLevel to it.folder.name }
 
         SettingsUiState(
             apiKey = apiKey,
@@ -139,6 +175,7 @@ class SettingsViewModel @Inject constructor(
             keyVerificationMessage = keyVerify.message,
             keyVerificationIsError = keyVerify.isError,
             themeMode = settings.themeMode,
+            mascotAnimationsEnabled = settings.mascotAnimationsEnabled,
             isMlKitPackDownloaded = downloaded,
             isMlKitBusy = busy,
             statusMessage = status,
@@ -157,7 +194,12 @@ class SettingsViewModel @Inject constructor(
             dailyWordSource = settings.dailyWordSource,
             goalTrack = settings.goalTrack,
             dailyStudyMinutes = settings.dailyStudyMinutes,
-            dailyCardsGoal = settings.dailyCardsGoal
+            dailyCardsGoal = settings.dailyCardsGoal,
+            dailyXpGoal = LearningGoalDefaults.dailyXpGoalFor(
+                studyMinutes = settings.dailyStudyMinutes,
+                dailyCards = settings.dailyCardsGoal
+            ),
+            recommendedTopicNames = recommended
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -412,6 +454,17 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             settingsDataStore.saveThemeMode(mode)
             statusMessageFlow.value = "Đã chuyển giao diện: ${mode.labelVi}"
+        }
+    }
+
+    fun setMascotAnimationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsDataStore.saveMascotAnimationsEnabled(enabled)
+            statusMessageFlow.value = if (enabled) {
+                "Đã bật chuyển động linh vật chú Dúi."
+            } else {
+                "Đã tắt chuyển động linh vật chú Dúi để giữ tĩnh tối đa."
+            }
         }
     }
 

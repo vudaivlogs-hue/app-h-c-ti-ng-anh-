@@ -84,6 +84,7 @@ import com.enziidict.app.ui.components.BentoCard
 import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.MascotLevel
 import com.enziidict.app.ui.components.MascotMood
+import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.components.rememberEnziiHaptics
 import java.util.Locale
@@ -450,7 +451,8 @@ private fun ExamResultSummaryCard(
                             MascotMood.HAPPY
                         },
                         level = if (config.track.isHighLevel) MascotLevel.ADVANCED else MascotLevel.INTERMEDIATE,
-                        badgeOverride = config.track.shortLabel
+                        badgeOverride = config.track.shortLabel,
+                        motionLevel = MascotMotionLevel.SUBTLE
                     ),
                     size = 64.dp
                 )

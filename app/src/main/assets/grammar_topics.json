@@ -1,0 +1,872 @@
+{
+  "topics": [
+    {
+      "id": "gram_tenses_present",
+      "category": "TENSES",
+      "level_badge": "A1–A2",
+      "title_vi": "Hiện tại đơn & Hiện tại tiếp diễn",
+      "summary_vi": "Phân biệt thói quen hằng ngày/sự thật hiển nhiên với hành động đang diễn ra ngay lúc nói.",
+      "usage_situations": [
+        "Hiện tại đơn (Present Simple): thói quen lặp lại, lịch trình cố định, chân lý khoa học.",
+        "Hiện tại tiếp diễn (Present Continuous): hành động đang diễn ra ngay lúc nói hoặc kế hoạch sắp xếp chắc chắn.",
+        "Lưu ý các động từ chỉ trạng thái (know, like, believe, own) thường KHÔNG chia tiếp diễn."
+      ],
+      "formulas": [
+        "Hiện tại đơn: S + V(s/es) | Phủ định: S + do/does + not + V-nguyên mẫu",
+        "Hiện tại tiếp diễn: S + am/is/are + V-ing | Hỏi: Am/Is/Are + S + V-ing?"
+      ],
+      "examples": [
+        {
+          "en": "The library opens at 8:00 AM every weekday.",
+          "vi": "Thư viện mở cửa lúc 8 giờ sáng mỗi ngày trong tuần."
+        },
+        {
+          "en": "She is preparing slides for tomorrow's presentation right now.",
+          "vi": "Cô ấy đang chuẩn bị slide cho bài thuyết trình ngày mai ngay lúc này."
+        },
+        {
+          "en": "I understand the instructions clearly now.",
+          "vi": "Bây giờ tôi hiểu rõ hướng dẫn rồi."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "She work in a hospital near downtown.",
+          "right_en": "She works in a hospital near downtown.",
+          "note_vi": "Chủ ngữ ngôi 3 số ít (he/she/it) phải thêm -s/-es ở thì Hiện tại đơn."
+        },
+        {
+          "wrong_en": "I am knowing the answer to that question.",
+          "right_en": "I know the answer to that question.",
+          "note_vi": "'Know' là động từ trạng thái (stative verb), không dùng dạng V-ing."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_pres_1",
+          "type": "MCQ",
+          "prompt": "Look outside! It _____ heavily right now, so take an umbrella.",
+          "options": ["rains", "is raining", "rained", "rain"],
+          "correct_index": 1,
+          "explanation_vi": "Cụm 'Look outside!' và 'right now' báo hiệu hành động đang xảy ra tại thời điểm nói → Present Continuous (is raining)."
+        },
+        {
+          "id": "ex_pres_2",
+          "type": "FILL_BLANK",
+          "prompt": "Water _____ (boil) at 100 degrees Celsius under standard pressure.",
+          "accepted_answers": ["boils"],
+          "hint_vi": "Sự thật khoa học với chủ ngữ số ít 'Water'.",
+          "explanation_vi": "Chân lý khoa học dùng Hiện tại đơn; 'Water' không đếm được đi với động từ thêm -s: boils."
+        },
+        {
+          "id": "ex_pres_3",
+          "type": "FILL_BLANK",
+          "prompt": "My brother _____ (not / drink) coffee because it keeps him awake at night.",
+          "accepted_answers": ["doesn't drink", "does not drink"],
+          "hint_vi": "Phủ định Hiện tại đơn với ngôi 3 số ít 'My brother'.",
+          "explanation_vi": "Thói quen phủ định với ngôi 3 số ít dùng trợ động từ 'doesn't' / 'does not' + V-nguyên mẫu (drink)."
+        },
+        {
+          "id": "ex_pres_4",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp thành câu hoàn chỉnh:",
+          "scrambled_words": ["are", "working", "The", "engineers", "on", "a", "patch."],
+          "correct_sentence": "The engineers are working on a patch.",
+          "explanation_vi": "Cấu trúc S + are + V-ing + cụm giới từ: The engineers are working on a patch."
+        }
+      ]
+    },
+    {
+      "id": "gram_tenses_past_perf",
+      "category": "TENSES",
+      "level_badge": "B1",
+      "title_vi": "Quá khứ đơn & Hiện tại hoàn thành",
+      "summary_vi": "Chọn đúng thì khi có mốc thời gian kết thúc trong quá khứ vs. trải nghiệm/kết quả nối tới hiện tại.",
+      "usage_situations": [
+        "Quá khứ đơn (Past Simple): sự việc xảy ra và chấm dứt hoàn toàn tại mốc thời gian xác định (yesterday, in 2022, two days ago).",
+        "Hiện tại hoàn thành (Present Perfect): trải nghiệm (ever/never), hành động chưa rõ thời điểm hoặc kéo dài tới hiện tại (since, for, already, yet, recently)."
+      ],
+      "formulas": [
+        "Quá khứ đơn: S + V2/V-ed | Phủ định: S + did + not + V-nguyên mẫu",
+        "Hiện tại hoàn thành: S + have/has + V3/V-ed"
+      ],
+      "examples": [
+        {
+          "en": "We launched the beta version two months ago.",
+          "vi": "Chúng tôi đã ra mắt phiên bản thử nghiệm cách đây hai tháng."
+        },
+        {
+          "en": "She has worked at this design studio since 2021.",
+          "vi": "Cô ấy đã làm việc tại studio thiết kế này từ năm 2021 đến nay."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "I have visited Da Nang last summer.",
+          "right_en": "I visited Da Nang last summer.",
+          "note_vi": "Có mốc thời gian quá khứ xác định ('last summer') bắt buộc dùng Quá khứ đơn."
+        },
+        {
+          "wrong_en": "Did you finished the quarterly report yet?",
+          "right_en": "Have you finished the quarterly report yet?",
+          "note_vi": "Câu hỏi kinh nghiệm/hoàn tất với 'yet' dùng Hiện tại hoàn thành; sau 'Did' cũng không dùng V-ed."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_pp_1",
+          "type": "MCQ",
+          "prompt": "They _____ three new branches in Southeast Asia since 2023.",
+          "options": ["opened", "have opened", "open", "were opening"],
+          "correct_index": 1,
+          "explanation_vi": "Có 'since 2023' chỉ quá trình kéo dài từ quá khứ đến hiện tại → dùng Present Perfect (have opened)."
+        },
+        {
+          "id": "ex_pp_2",
+          "type": "FILL_BLANK",
+          "prompt": "Our manager _____ (fly) to Tokyo for a summit yesterday morning.",
+          "accepted_answers": ["flew"],
+          "hint_vi": "Quá khứ bất quy tắc của động từ 'fly'.",
+          "explanation_vi": "Trạng từ 'yesterday morning' xác định thời điểm quá khứ → Quá khứ đơn của fly là flew."
+        },
+        {
+          "id": "ex_pp_3",
+          "type": "FILL_BLANK",
+          "prompt": "I _____ (not / see) that documentary yet.",
+          "accepted_answers": ["haven't seen", "have not seen"],
+          "hint_vi": "Hiện tại hoàn thành phủ định với 'yet'.",
+          "explanation_vi": "Dùng 'haven't seen' / 'have not seen' (V3 của see là seen)."
+        },
+        {
+          "id": "ex_pp_4",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp thành câu hoàn chỉnh:",
+          "scrambled_words": ["have", "already", "We", "submitted", "application.", "the"],
+          "correct_sentence": "We have already submitted the application.",
+          "explanation_vi": "'already' đứng giữa trợ động từ 'have' và phân từ hai 'submitted'."
+        }
+      ]
+    },
+    {
+      "id": "gram_passive_basic",
+      "category": "PASSIVE",
+      "level_badge": "B1",
+      "title_vi": "Câu bị động các thì cơ bản",
+      "summary_vi": "Nhấn mạnh đối tượng chịu tác động của hành động thay vì người thực hiện.",
+      "usage_situations": [
+        "Không biết hoặc không cần nêu rõ ai thực hiện hành động.",
+        "Văn phong trang trọng, báo cáo quy trình, thông báo kỹ thuật hoặc tin tức."
+      ],
+      "formulas": [
+        "Hiện tại đơn bị động: S + am/is/are + V3/V-ed (+ by O)",
+        "Quá khứ đơn bị động: S + was/were + V3/V-ed",
+        "Hiện tại hoàn thành bị động: S + have/has + been + V3/V-ed"
+      ],
+      "examples": [
+        {
+          "en": "All orders are packed carefully before shipping.",
+          "vi": "Tất cả đơn hàng đều được đóng gói cẩn thận trước khi giao."
+        },
+        {
+          "en": "The historic bridge was built in 1902.",
+          "vi": "Cây cầu lịch sử đó được xây dựng vào năm 1902."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "The email sent to all clients yesterday.",
+          "right_en": "The email was sent to all clients yesterday.",
+          "note_vi": "'The email' không thể tự gửi chính nó → thiếu động từ 'to be' (was) của thể bị động."
+        },
+        {
+          "wrong_en": "New laptops are deliver every Friday.",
+          "right_en": "New laptops are delivered every Friday.",
+          "note_vi": "Sau 'am/is/are' trong câu bị động phải dùng quá khứ phân từ V3/V-ed (delivered)."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_pas_1",
+          "type": "MCQ",
+          "prompt": "These security updates _____ automatically every Sunday night.",
+          "options": ["install", "are installed", "installed", "installing"],
+          "correct_index": 1,
+          "explanation_vi": "'These security updates' là vật được cài đặt và xảy ra đều đặn ('every Sunday night') → are installed."
+        },
+        {
+          "id": "ex_pas_2",
+          "type": "FILL_BLANK",
+          "prompt": "Two rare paintings _____ (steal) from the gallery last month.",
+          "accepted_answers": ["were stolen"],
+          "hint_vi": "Chủ ngữ số nhiều + mốc quá khứ 'last month'.",
+          "explanation_vi": "Bị động quá khứ đơn số nhiều dùng 'were' + V3 của steal ('stolen')."
+        },
+        {
+          "id": "ex_pas_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp thành câu bị động đúng:",
+          "scrambled_words": ["has", "been", "The", "contract", "signed", "today."],
+          "correct_sentence": "The contract has been signed today.",
+          "explanation_vi": "Bị động Hiện tại hoàn thành: S + has + been + V3."
+        }
+      ]
+    },
+    {
+      "id": "gram_passive_modal",
+      "category": "PASSIVE",
+      "level_badge": "B2",
+      "title_vi": "Bị động với Động từ khuyết thiếu & Tường thuật",
+      "summary_vi": "Dùng can/must/should/might + be + V3 trong quy định công sở, hợp đồng và văn viết học thuật.",
+      "usage_situations": [
+        "Quy định bắt buộc hoặc khả năng: must be verified, should be reviewed.",
+        "Bị động khách quan trong IELTS Writing/Speaking: It is widely believed that..."
+      ],
+      "formulas": [
+        "Modal bị động: S + modal (can/should/must/will) + be + V3/V-ed",
+        "Bị động tường thuật: It is said/believed/reported that + mệnh đề"
+      ],
+      "examples": [
+        {
+          "en": "Safety helmets must be worn inside the laboratory.",
+          "vi": "Mũ bảo hộ phải được đội bên trong phòng thí nghiệm."
+        },
+        {
+          "en": "It is widely believed that early reading builds strong empathy.",
+          "vi": "Người ta tin rộng rãi rằng việc đọc sách sớm giúp nuôi dưỡng sự thấu cảm."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "The form must submitted before Friday noon.",
+          "right_en": "The form must be submitted before Friday noon.",
+          "note_vi": "Sau động từ khuyết thiếu (must/should/can) luôn phải có 'be' trước V3/V-ed."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_pmod_1",
+          "type": "MCQ",
+          "prompt": "Confidential files should _____ in a locked cabinet after work.",
+          "options": ["keep", "be kept", "keeping", "been kept"],
+          "correct_index": 1,
+          "explanation_vi": "Sau 'should' ở thể bị động là nguyên mẫu 'be' + V3 ('kept')."
+        },
+        {
+          "id": "ex_pmod_2",
+          "type": "FILL_BLANK",
+          "prompt": "All reimbursement receipts must _____ (attach) to the expense form.",
+          "accepted_answers": ["be attached"],
+          "hint_vi": "Modal bị động: be + V3 của attach.",
+          "explanation_vi": "Công thức modal bị động: must + be attached."
+        },
+        {
+          "id": "ex_pmod_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp câu bị động với 'will':",
+          "scrambled_words": ["results", "will", "be", "announced", "The", "tomorrow."],
+          "correct_sentence": "The results will be announced tomorrow.",
+          "explanation_vi": "S (The results) + will + be + V3 (announced) + tomorrow."
+        }
+      ]
+    },
+    {
+      "id": "gram_cond_0_1",
+      "category": "CONDITIONALS",
+      "level_badge": "A2–B1",
+      "title_vi": "Câu điều kiện Loại 0 & Loại 1",
+      "summary_vi": "Diễn tả quy luật tự nhiên (Loại 0) hoặc tình huống hoàn toàn có thể xảy ra ở hiện tại/tương lai (Loại 1).",
+      "usage_situations": [
+        "Loại 0: Sự thật hiển nhiên, thói quen luôn đúng mỗi khi điều kiện xảy ra.",
+        "Loại 1: Dự đoán, lời hứa, cảnh báo có thật ở hiện tại hoặc tương lai.",
+        "Lưu ý: Trong mệnh đề 'If', KHÔNG dùng 'will' (dùng Hiện tại đơn)."
+      ],
+      "formulas": [
+        "Loại 0: If + S + V(hiện tại đơn), S + V(hiện tại đơn)",
+        "Loại 1: If + S + V(hiện tại đơn), S + will/can/may + V-nguyên mẫu"
+      ],
+      "examples": [
+        {
+          "en": "If you heat ice, it melts into water.",
+          "vi": "Nếu bạn đun nóng băng, nó sẽ tan thành nước."
+        },
+        {
+          "en": "If the train arrives on time, we will catch the opening keynote.",
+          "vi": "Nếu tàu đến đúng giờ, chúng ta sẽ kịp nghe bài phát biểu khai mạc."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "If it will rain tomorrow, we will cancel the picnic.",
+          "right_en": "If it rains tomorrow, we will cancel the picnic.",
+          "note_vi": "Mệnh đề điều kiện 'If' ở Loại 1 luôn chia Hiện tại đơn, không dùng 'will'."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_c1_1",
+          "type": "MCQ",
+          "prompt": "If she _____ earlier, she won't miss the morning shuttle.",
+          "options": ["leaves", "will leave", "left", "would leave"],
+          "correct_index": 0,
+          "explanation_vi": "Mệnh đề chính dùng 'won't miss' (Loại 1) → mệnh đề If chia Hiện tại đơn: leaves."
+        },
+        {
+          "id": "ex_c1_2",
+          "type": "FILL_BLANK",
+          "prompt": "Unless you _____ (save) your draft now, you may lose your edits.",
+          "accepted_answers": ["save"],
+          "hint_vi": "Unless = If ... not (chia Hiện tại đơn).",
+          "explanation_vi": "'Unless' tương đương 'If you don't', động từ đi sau chia khẳng định Hiện tại đơn: save."
+        },
+        {
+          "id": "ex_c1_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp câu điều kiện Loại 1:",
+          "scrambled_words": ["If", "you", "practice", "daily,", "will", "you", "improve", "fast."],
+          "correct_sentence": "If you practice daily, you will improve fast.",
+          "explanation_vi": "Mệnh đề If + hiện tại đơn, mệnh đề chính S + will + V."
+        }
+      ]
+    },
+    {
+      "id": "gram_cond_2_3",
+      "category": "CONDITIONALS",
+      "level_badge": "B2",
+      "title_vi": "Câu điều kiện Loại 2, Loại 3 & Hỗn hợp",
+      "summary_vi": "Giả định trái ngược hiện tại (Loại 2), giả định trái ngược quá khứ (Loại 3) và kết hợp giữa chúng.",
+      "usage_situations": [
+        "Loại 2: Tình huống không có thật ở hiện tại hoặc khuyên nhủ ('If I were you...').",
+        "Loại 3: Tiếc nuối hoặc giả định khác đi trong quá khứ.",
+        "Hỗn hợp (Mixed): Điều kiện quá khứ (had + V3) dẫn tới kết quả hiện tại (would + V)."
+      ],
+      "formulas": [
+        "Loại 2: If + S + V2/V-ed (were), S + would/could + V-nguyên mẫu",
+        "Loại 3: If + S + had + V3/V-ed, S + would/could + have + V3/V-ed"
+      ],
+      "examples": [
+        {
+          "en": "If I had more free time, I would learn Japanese calligraphy.",
+          "vi": "Nếu hiện tại tôi có nhiều thời gian rảnh hơn, tôi sẽ học thư pháp Nhật Bản."
+        },
+        {
+          "en": "If they had checked the map earlier, they wouldn't have gotten lost.",
+          "vi": "Nếu lúc đó họ kiểm tra bản đồ sớm hơn thì đã không bị lạc rồi."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "If I would know his address, I would visit him.",
+          "right_en": "If I knew his address, I would visit him.",
+          "note_vi": "Không đặt 'would' trong mệnh đề If; Loại 2 dùng quá khứ giả định (knew)."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_c23_1",
+          "type": "MCQ",
+          "prompt": "If I _____ you, I would back up all photos before resetting the phone.",
+          "options": ["am", "was been", "were", "had been"],
+          "correct_index": 2,
+          "explanation_vi": "Cấu trúc lời khuyên giả định hiện tại (Loại 2) chuẩn mực dùng 'If I were you'."
+        },
+        {
+          "id": "ex_c23_2",
+          "type": "FILL_BLANK",
+          "prompt": "If he _____ (study) harder last semester, he would have passed the exam.",
+          "accepted_answers": ["had studied"],
+          "hint_vi": "Mệnh đề chính dùng 'would have passed' → Điều kiện Loại 3.",
+          "explanation_vi": "Giả định trái ngược quá khứ (Loại 3) dùng Quá khứ hoàn thành: had studied."
+        },
+        {
+          "id": "ex_c23_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp câu điều kiện Loại 2:",
+          "scrambled_words": ["If", "we", "lived", "closer,", "we", "could", "walk", "together."],
+          "correct_sentence": "If we lived closer, we could walk together.",
+          "explanation_vi": "If + S + V2 (lived), S + could + V-nguyên mẫu."
+        }
+      ]
+    },
+    {
+      "id": "gram_rel_defining",
+      "category": "RELATIVE_CLAUSES",
+      "level_badge": "B1",
+      "title_vi": "Mệnh đề quan hệ xác định (who, which, that, whose)",
+      "summary_vi": "Bổ sung thông tin thiết yếu để xác định rõ danh từ đứng trước.",
+      "usage_situations": [
+        "who (người - làm chủ ngữ/tân ngữ), which (vật), that (thay who/which trong mệnh đề xác định).",
+        "whose + danh từ (sở hữu của người hoặc vật), where (nơi chốn = in/at which), when (thời gian)."
+      ],
+      "formulas": [
+        "Danh từ (người) + who / that + V ...",
+        "Danh từ (vật) + which / that + (S) + V ...",
+        "Danh từ + whose + Danh từ + V ..."
+      ],
+      "examples": [
+        {
+          "en": "The engineer who designed this bridge won a national award.",
+          "vi": "Người kỹ sư đã thiết kế cây cầu này đã giành giải thưởng quốc gia."
+        },
+        {
+          "en": "That is the startup whose app reached one million downloads.",
+          "vi": "Đó là công ty khởi nghiệp có ứng dụng đạt một triệu lượt tải."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "The laptop which I bought it yesterday is very light.",
+          "right_en": "The laptop which I bought yesterday is very light.",
+          "note_vi": "Không lặp lại đại từ tân ngữ 'it' vì 'which' đã thay thế cho 'the laptop' rồi."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_rel_1",
+          "type": "MCQ",
+          "prompt": "I spoke with the mentor _____ advice helped me prepare my portfolio.",
+          "options": ["who", "which", "whose", "whom"],
+          "correct_index": 2,
+          "explanation_vi": "Sau chỗ trống là danh từ 'advice' (lời khuyên của mentor) → dùng đại từ sở hữu 'whose'."
+        },
+        {
+          "id": "ex_rel_2",
+          "type": "FILL_BLANK",
+          "prompt": "This is the quiet café _____ (where / which) we usually hold study sessions.",
+          "accepted_answers": ["where"],
+          "hint_vi": "Thay cho 'at the café' (trạng từ nơi chốn).",
+          "explanation_vi": "Mệnh đề sau đủ S + V ('we hold study sessions'), không thiếu tân ngữ → dùng 'where'."
+        },
+        {
+          "id": "ex_rel_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp thành câu có mệnh đề quan hệ:",
+          "scrambled_words": ["The", "book", "that", "you", "recommended", "was", "inspiring."],
+          "correct_sentence": "The book that you recommended was inspiring.",
+          "explanation_vi": "Cụm chủ ngữ 'The book that you recommended' + động từ chính 'was inspiring'."
+        }
+      ]
+    },
+    {
+      "id": "gram_rel_nondef_reduced",
+      "category": "RELATIVE_CLAUSES",
+      "level_badge": "B2–C1",
+      "title_vi": "Mệnh đề quan hệ không xác định & Rút gọn",
+      "summary_vi": "Thêm thông tin phụ sau dấu phẩy (không dùng 'that') và rút gọn bằng V-ing / V3-ed / to-V.",
+      "usage_situations": [
+        "Không xác định (có dấu phẩy): Dùng sau tên riêng, sở hữu cách, this/that; TUYỆT ĐỐI không dùng 'that'.",
+        "Rút gọn chủ động: bỏ who/which + V → dùng V-ing.",
+        "Rút gọn bị động: bỏ who/which + be + V3 → giữ lại V3/V-ed."
+      ],
+      "formulas": [
+        "Tên riêng, which/who ..., V chính",
+        "Rút gọn chủ động: N + V-ing | Rút gọn bị động: N + V3/V-ed"
+      ],
+      "examples": [
+        {
+          "en": "Hoi An, which attracts thousands of visitors yearly, preserves ancient wooden houses.",
+          "vi": "Hội An, nơi thu hút hàng nghìn du khách mỗi năm, bảo tồn những ngôi nhà gỗ cổ."
+        },
+        {
+          "en": "The students sitting in the front row asked thoughtful questions.",
+          "vi": "Các sinh viên ngồi ở hàng ghế đầu đã đặt những câu hỏi rất sâu sắc."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "My sister, that lives in Hue, is visiting us next week.",
+          "right_en": "My sister, who lives in Hue, is visiting us next week.",
+          "note_vi": "Mệnh đề quan hệ không xác định (có dấu phẩy) không bao giờ dùng 'that'."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_rred_1",
+          "type": "MCQ",
+          "prompt": "Solar panels _____ on the rooftop generate forty percent of our electricity.",
+          "options": ["installing", "installed", "to install", "which installed"],
+          "correct_index": 1,
+          "explanation_vi": "'Solar panels' mang nghĩa bị động (được lắp đặt trên mái) → rút gọn còn quá khứ phân từ 'installed'."
+        },
+        {
+          "id": "ex_rred_2",
+          "type": "FILL_BLANK",
+          "prompt": "Kyoto, _____ is famous for historic temples, is especially vibrant in autumn.",
+          "accepted_answers": ["which"],
+          "hint_vi": "Mệnh đề không xác định chỉ vật sau dấu phẩy.",
+          "explanation_vi": "Sau dấu phẩy cho danh từ địa danh ('Kyoto') dùng 'which', không dùng 'that'."
+        },
+        {
+          "id": "ex_rred_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp câu rút gọn mệnh đề quan hệ:",
+          "scrambled_words": ["Anyone", "wishing", "to", "join", "must", "register", "early."],
+          "correct_sentence": "Anyone wishing to join must register early.",
+          "explanation_vi": "'Anyone who wishes to join' rút gọn chủ động thành 'Anyone wishing to join'."
+        }
+      ]
+    },
+    {
+      "id": "gram_comp_basic",
+      "category": "COMPARISONS",
+      "level_badge": "A2–B1",
+      "title_vi": "So sánh bằng, So sánh hơn & So sánh nhất",
+      "summary_vi": "So sánh mức độ tương đồng hoặc chênh lệch giữa hai hay nhiều người/vật.",
+      "usage_situations": [
+        "So sánh bằng: as + adj/adv + as (phủ định: not so/as ... as).",
+        "So sánh hơn: tính từ ngắn + -er + than; more + tính từ dài + than.",
+        "So sánh nhất: the + tính từ ngắn + -est; the most + tính từ dài."
+      ],
+      "formulas": [
+        "Bằng: S1 + V + as + adj/adv + as + S2",
+        "Hơn: adj-er / more adj + than | Nhất: the adj-est / the most adj",
+        "Bất quy tắc: good → better → best | bad → worse → worst | far → farther/further"
+      ],
+      "examples": [
+        {
+          "en": "The morning train is faster and quieter than taking a taxi.",
+          "vi": "Chuyến tàu buổi sáng nhanh và êm hơn việc đi taxi."
+        },
+        {
+          "en": "This edition offers the most comprehensive glossary in the series.",
+          "vi": "Phiên bản này cung cấp bảng thuật ngữ đầy đủ nhất trong cả bộ sách."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "Her new explanation is more clearer than the previous one.",
+          "right_en": "Her new explanation is much clearer than the previous one.",
+          "note_vi": "Không ghép 'more' với tính từ đã thêm '-er'; dùng 'much/far' để nhấn mạnh so sánh hơn."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_cmp_1",
+          "type": "MCQ",
+          "prompt": "Among all three proposals, the community garden plan is by far _____.",
+          "options": ["most practical", "more practical", "the most practical", "practicalest"],
+          "correct_index": 2,
+          "explanation_vi": "So sánh trong nhóm từ 3 đối tượng trở lên ('Among all three') dùng so sánh nhất có 'the': the most practical."
+        },
+        {
+          "id": "ex_cmp_2",
+          "type": "FILL_BLANK",
+          "prompt": "Traveling by high-speed rail is almost as _____ (fast) as a short domestic flight.",
+          "accepted_answers": ["fast"],
+          "hint_vi": "So sánh bằng giữa 'as ... as' dùng tính từ nguyên thể.",
+          "explanation_vi": "Trong cấu trúc 'as + adj + as' luôn giữ nguyên dạng gốc của tính từ (fast)."
+        },
+        {
+          "id": "ex_cmp_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp câu so sánh hơn:",
+          "scrambled_words": ["Today's", "weather", "is", "much", "cooler", "than", "yesterday."],
+          "correct_sentence": "Today's weather is much cooler than yesterday.",
+          "explanation_vi": "'much' đứng trước 'cooler' để nhấn mạnh mức độ hơn."
+        }
+      ]
+    },
+    {
+      "id": "gram_comp_double",
+      "category": "COMPARISONS",
+      "level_badge": "B2–C1",
+      "title_vi": "So sánh kép & So sánh tăng tiến",
+      "summary_vi": "Diễn tả hai vế biến đổi tỷ lệ thuận/nghịch ('Càng... càng...') hoặc xu hướng tăng giảm dần.",
+      "usage_situations": [
+        "Càng... càng...: The + so sánh hơn + S1 + V1, the + so sánh hơn + S2 + V2.",
+        "Ngày càng...: adj-er and adj-er hoặc more and more + adj."
+      ],
+      "formulas": [
+        "The + more/less + adj/N + S + V, the + more/less + adj/N + S + V",
+        "The + adj-er + S + V, the + adj-er + S + V"
+      ],
+      "examples": [
+        {
+          "en": "The earlier you start revising, the calmer you will feel on exam day.",
+          "vi": "Bạn ôn tập càng sớm, bạn sẽ càng bình tĩnh vào ngày thi."
+        },
+        {
+          "en": "Urban bike lanes are becoming more and more popular across Europe.",
+          "vi": "Làn đường xe đạp đô thị đang ngày càng phổ biến khắp châu Âu."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "More you read in English, better your vocabulary gets.",
+          "right_en": "The more you read in English, the better your vocabulary gets.",
+          "note_vi": "Cả hai vế của cấu trúc so sánh kép đều BẮT BUỘC có 'The' đứng đầu."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_dcmp_1",
+          "type": "MCQ",
+          "prompt": "The more carefully you listen to native speech, _____ you catch natural contractions.",
+          "options": ["easier", "the easiest", "the more easily", "more easily"],
+          "correct_index": 2,
+          "explanation_vi": "Vế hai bổ nghĩa cho động từ 'catch' nên dùng trạng từ so sánh hơn có 'the': the more easily."
+        },
+        {
+          "id": "ex_dcmp_2",
+          "type": "FILL_BLANK",
+          "prompt": "The higher we climbed up the mountain ridge, _____ (cold) the wind blew.",
+          "accepted_answers": ["the colder"],
+          "hint_vi": "Nhớ thêm 'the' trước tính từ so sánh hơn.",
+          "explanation_vi": "Cấu trúc chuẩn: 'The higher..., the colder...'."
+        },
+        {
+          "id": "ex_dcmp_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp câu so sánh kép:",
+          "scrambled_words": ["The", "more", "you", "practice,", "the", "more", "fluent", "you", "become."],
+          "correct_sentence": "The more you practice, the more fluent you become.",
+          "explanation_vi": "Hai vế song song đều mở đầu bằng 'The + so sánh hơn'."
+        }
+      ]
+    },
+    {
+      "id": "gram_prep_time_place",
+      "category": "PREPOSITIONS_CONJUNCTIONS",
+      "level_badge": "A1–B1",
+      "title_vi": "Giới từ thời gian & nơi chốn (in / on / at)",
+      "summary_vi": "Quy tắc kim tự tháp từ rộng đến hẹp giúp không nhầm lẫn giữa IN, ON và AT.",
+      "usage_situations": [
+        "IN (rộng nhất): tháng, năm, mùa, buổi trong ngày (in May, in 2026, in the morning); không gian khép kín/thành phố/quốc gia.",
+        "ON (vừa): ngày cụ thể, thứ trong tuần, ngày lễ có 'Day' (on Monday, on July 4th); bề mặt/tầng lầu (on the table, on the 2nd floor).",
+        "AT (cụ thể nhất): giờ chính xác, mốc cố định (at 7:30, at noon, at night); điểm giao cắt/địa chỉ cụ thể (at the entrance)."
+      ],
+      "formulas": [
+        "IN → Tháng / Năm / Mùa / Quốc gia / Bên trong",
+        "ON → Thứ / Ngày cụ thể / Bề mặt / Tầng",
+        "AT → Giờ / Dịp ngắn (at night) / Điểm hẹn cụ thể"
+      ],
+      "examples": [
+        {
+          "en": "The workshop begins at 9:00 AM on Wednesday in Room 304.",
+          "vi": "Hội thảo bắt đầu lúc 9 giờ sáng thứ Tư tại Phòng 304."
+        },
+        {
+          "en": "Please leave the signed forms on the reception desk.",
+          "vi": "Vui lòng đặt các biểu mẫu đã ký lên bàn lễ tân."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "Our flight departs in Friday morning.",
+          "right_en": "Our flight departs on Friday morning.",
+          "note_vi": "Khi có tên thứ ('Friday') đi kèm buổi ('morning'), phải dùng giới từ ON."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_prep_1",
+          "type": "MCQ",
+          "prompt": "The autumn semester officially starts _____ September 5th.",
+          "options": ["in", "on", "at", "by"],
+          "correct_index": 1,
+          "explanation_vi": "Chỉ có tháng dùng 'in September', nhưng khi có NGÀY cụ thể ('September 5th') phải dùng 'on'."
+        },
+        {
+          "id": "ex_prep_2",
+          "type": "FILL_BLANK",
+          "prompt": "She prefers reviewing flashcards _____ night before going to sleep.",
+          "accepted_answers": ["at"],
+          "hint_vi": "Cụm cố định đi với 'night' (không có 'the').",
+          "explanation_vi": "Ta dùng 'in the morning/afternoon/evening' nhưng riêng ban đêm là 'at night'."
+        },
+        {
+          "id": "ex_prep_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp câu có giới từ chuẩn:",
+          "scrambled_words": ["Meet", "me", "at", "the", "station", "entrance", "noon.", "at"],
+          "correct_sentence": "Meet me at the station entrance at noon.",
+          "explanation_vi": "Điểm gặp cụ thể (at the station entrance) và thời điểm chính xác (at noon)."
+        }
+      ]
+    },
+    {
+      "id": "gram_conj_contrast",
+      "category": "PREPOSITIONS_CONJUNCTIONS",
+      "level_badge": "B1–B2",
+      "title_vi": "Liên từ nối ý & Tương phản (Although vs. Despite, Because vs. Because of)",
+      "summary_vi": "Phân biệt chuẩn xác từ nối đi với Mệnh đề (S + V) và từ nối đi với Cụm danh từ / V-ing.",
+      "usage_situations": [
+        "Nhượng bộ (+ S + V): Although / Even though / Though + mệnh đề.",
+        "Nhượng bộ (+ N/V-ing): Despite / In spite of + danh từ / cụm danh từ / V-ing.",
+        "Nguyên nhân: Because / Since / As + mệnh đề; Because of / Due to + cụm danh từ."
+      ],
+      "formulas": [
+        "Although / Even though + S + V, S + V",
+        "Despite / In spite of + Noun / V-ing, S + V",
+        "Because + S + V  ↔  Because of / Due to + Noun / V-ing"
+      ],
+      "examples": [
+        {
+          "en": "Although the commute was tiring, he never arrived late.",
+          "vi": "Dù chặng đường đi làm khá mệt mỏi, anh ấy chưa bao giờ đến muộn."
+        },
+        {
+          "en": "Despite the heavy rain, the outdoor concert continued smoothly.",
+          "vi": "Mặc dù trời mưa to, buổi hòa nhạc ngoài trời vẫn diễn ra suôn sẻ."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "Despite of the tight budget, the team delivered high quality.",
+          "right_en": "Despite the tight budget, the team delivered high quality.",
+          "note_vi": "Tuyệt đối KHÔNG dùng 'Despite of' (chỉ có 'Despite' hoặc 'In spite of')."
+        },
+        {
+          "wrong_en": "Although it was raining, but we went jogging.",
+          "right_en": "Although it was raining, we went jogging.",
+          "note_vi": "Tiếng Anh không dùng đồng thời cả 'Although' và 'but' trong cùng một câu."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_conj_1",
+          "type": "MCQ",
+          "prompt": "_____ the technical glitch during rehearsal, the live stream ran flawlessly.",
+          "options": ["Although", "Despite", "Even though", "Because"],
+          "correct_index": 1,
+          "explanation_vi": "Sau chỗ trống là cụm danh từ 'the technical glitch during rehearsal' (không có động từ chia thì) → dùng 'Despite'."
+        },
+        {
+          "id": "ex_conj_2",
+          "type": "FILL_BLANK",
+          "prompt": "The flight was delayed for two hours _____ (because / because of) dense fog.",
+          "accepted_answers": ["because of", "due to"],
+          "hint_vi": "Sau chỗ trống là cụm danh từ 'dense fog'.",
+          "explanation_vi": "Trước cụm danh từ chỉ nguyên nhân 'dense fog', dùng 'because of' (hoặc 'due to')."
+        },
+        {
+          "id": "ex_conj_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp thành câu nhượng bộ đúng:",
+          "scrambled_words": ["Although", "she", "felt", "nervous,", "she", "spoke", "clearly."],
+          "correct_sentence": "Although she felt nervous, she spoke clearly.",
+          "explanation_vi": "Although + mệnh đề (she felt nervous), mệnh đề chính (she spoke clearly) — không thêm 'but'."
+        }
+      ]
+    },
+    {
+      "id": "gram_exam_inversion",
+      "category": "EXAM_GRAMMAR",
+      "level_badge": "IELTS C1",
+      "title_vi": "Đảo ngữ & Cấu trúc nhấn mạnh (IELTS Writing/Reading)",
+      "summary_vi": "Nâng band điểm Grammatical Range trong IELTS nhờ đảo ngữ phủ định và câu chẻ (Cleft Sentence).",
+      "usage_situations": [
+        "Đảo ngữ mở đầu bằng từ phủ định: Not only..., Never..., Rarely..., Seldom..., Little...",
+        "Đảo trợ động từ lên trước chủ ngữ giống thứ tự câu hỏi.",
+        "Cấu trúc 'Not until... did S + V' và câu chẻ 'It is [X] that...'."
+      ],
+      "formulas": [
+        "Not only + Trợ động từ + S + V, but S + also + V",
+        "Never / Rarely + have/has/did + S + V",
+        "It is/was + [đối tượng nhấn mạnh] + that + V..."
+      ],
+      "examples": [
+        {
+          "en": "Not only does public transit cut emissions, but it also eases traffic congestion.",
+          "vi": "Giao thông công cộng không chỉ giảm khí thải mà còn giảm ùn tắc giao thông."
+        },
+        {
+          "en": "Rarely have researchers observed such rapid coral recovery.",
+          "vi": "Hiếm khi các nhà nghiên cứu quan sát thấy sự phục hồi san hô nhanh đến vậy."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "Not only public transit cuts emissions, but it also saves money.",
+          "right_en": "Not only does public transit cut emissions, but it also saves money.",
+          "note_vi": "Khi 'Not only' đứng đầu câu, bắt buộc đảo trợ động từ 'does/did/can' lên trước chủ ngữ."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_inv_1",
+          "type": "MCQ",
+          "prompt": "Seldom _____ a more compelling argument for renewable energy investment.",
+          "options": ["I have heard", "have I heard", "heard I", "did I heard"],
+          "correct_index": 1,
+          "explanation_vi": "'Seldom' đứng đầu câu kích hoạt đảo ngữ: Seldom + have + S + V3 ('have I heard')."
+        },
+        {
+          "id": "ex_inv_2",
+          "type": "FILL_BLANK",
+          "prompt": "Not until the audit ended _____ (do) the team discover the missing invoice.",
+          "accepted_answers": ["did"],
+          "hint_vi": "Đảo ngữ quá khứ cho vế chính sau 'Not until...'.",
+          "explanation_vi": "Trong 'Not until + mệnh đề, trợ động từ + S + V', việc chia đảo ngữ nằm ở vế chính: 'did'."
+        },
+        {
+          "id": "ex_inv_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp thành câu đảo ngữ hoàn chỉnh:",
+          "scrambled_words": ["Never", "before", "have", "we", "seen", "such", "steady", "growth."],
+          "correct_sentence": "Never before have we seen such steady growth.",
+          "explanation_vi": "Never before + have + we + seen + tân ngữ."
+        }
+      ]
+    },
+    {
+      "id": "gram_exam_toeic_part5",
+      "category": "EXAM_GRAMMAR",
+      "level_badge": "TOEIC 750+",
+      "title_vi": "Từ loại & Hòa hợp chủ vị (Trọng tâm TOEIC Part 5)",
+      "summary_vi": "Xác định nhanh chỗ trống cần Danh từ, Tính từ, Trạng từ hay Động từ số ít/số nhiều chỉ trong 10 giây.",
+      "usage_situations": [
+        "Trạng từ (-ly) đứng bổ nghĩa cho Động từ, Tính từ hoặc cả câu (ví dụ: significantly improve).",
+        "Cụm chủ ngữ 'The number of + N số nhiều' chia ĐỘNG TỪ SỐ ÍT; 'A number of + N số nhiều' chia ĐỘNG TỪ SỐ NHIỀU.",
+        "Giới từ (of, with, in, along with) không làm thay đổi số ít/nhiều của chủ ngữ chính đứng đầu."
+      ],
+      "formulas": [
+        "a/an/the + (Adv) + Adj + Noun",
+        "The number of + N(s) + V(số ít)  |  A number of + N(s) + V(số nhiều)",
+        "Each / Every + N(đếm được số ít) + V(số ít)"
+      ],
+      "examples": [
+        {
+          "en": "The director's proposal was unanimously approved by the board.",
+          "vi": "Đề xuất của giám đốc đã được hội đồng phê duyệt nhất trí."
+        },
+        {
+          "en": "The number of remote applicants has doubled this quarter.",
+          "vi": "Số lượng ứng viên làm việc từ xa đã tăng gấp đôi trong quý này."
+        }
+      ],
+      "common_mistakes": [
+        {
+          "wrong_en": "A wide range of software tools are included in this subscription.",
+          "right_en": "A wide range of software tools is included in this subscription.",
+          "note_vi": "Chủ ngữ chính là danh từ số ít 'range' (không phải 'tools' sau 'of'), nên dùng 'is'."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex_toeic_1",
+          "type": "MCQ",
+          "prompt": "Ms. Sato _____ reviewed every quarterly invoice before submitting the report.",
+          "options": ["thorough", "thoroughness", "thoroughly", "more thorough"],
+          "correct_index": 2,
+          "explanation_vi": "Đứng trước động từ thường 'reviewed' để bổ nghĩa cho cách thức hành động → cần Trạng từ 'thoroughly'."
+        },
+        {
+          "id": "ex_toeic_2",
+          "type": "FILL_BLANK",
+          "prompt": "Each employee in the marketing department _____ (receive) a quarterly training stipend.",
+          "accepted_answers": ["receives"],
+          "hint_vi": "Chủ ngữ bắt đầu bằng 'Each + N số ít'.",
+          "explanation_vi": "'Each + danh từ số ít' luôn đi với động từ chia số ít: receives."
+        },
+        {
+          "id": "ex_toeic_3",
+          "type": "WORD_ORDER",
+          "prompt": "Sắp xếp câu chuẩn TOEIC:",
+          "scrambled_words": ["The", "updated", "schedule", "clearly", "lists", "every", "session."],
+          "correct_sentence": "The updated schedule clearly lists every session.",
+          "explanation_vi": "Trạng từ 'clearly' đứng ngay trước động từ 'lists'."
+        }
+      ]
+    }
+  ]
+}

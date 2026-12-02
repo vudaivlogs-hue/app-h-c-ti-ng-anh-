@@ -124,6 +124,7 @@ import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.FOLDER_COLOR_PALETTE
 import com.enziidict.app.ui.components.FlashcardIllustrationCard
 import com.enziidict.app.ui.components.IpaAudioPill
+import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.PosPill
 import com.enziidict.app.ui.components.mascotStateForVocabFilter
 import com.enziidict.app.ui.components.parseFolderColor
@@ -353,7 +354,7 @@ private fun FlashcardHubScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     DuiMascotView(
-                        state = mascotState,
+                        state = mascotState.copy(motionLevel = MascotMotionLevel.SUBTLE),
                         size = 50.dp
                     )
                     Column(

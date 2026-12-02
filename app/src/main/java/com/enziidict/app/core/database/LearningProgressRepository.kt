@@ -342,6 +342,39 @@ class LearningProgressRepository private constructor(
         )
     }
 
+    suspend fun recordListeningCompleted(
+        scorePercent: Int,
+        isDictation: Boolean,
+        today: LocalDate = LocalDate.now()
+    ): ProgressAwardResult {
+        val xp = if (scorePercent >= 80) 20 else 15
+        return applyLogDelta(
+            date = today,
+            wordsReviewedDelta = if (isDictation) 4 else 3,
+            wordsLearnedDelta = 0,
+            speakingMinutesDelta = 1,
+            shadowingCountDelta = 0,
+            xpDelta = xp
+        )
+    }
+
+    suspend fun recordGrammarCompleted(
+        correctCount: Int,
+        totalCount: Int,
+        today: LocalDate = LocalDate.now()
+    ): ProgressAwardResult {
+        val pct = if (totalCount > 0) (correctCount * 100) / totalCount else 0
+        val xp = if (pct >= 75) 20 else 15
+        return applyLogDelta(
+            date = today,
+            wordsReviewedDelta = correctCount.coerceIn(1, 10),
+            wordsLearnedDelta = 0,
+            speakingMinutesDelta = 0,
+            shadowingCountDelta = 0,
+            xpDelta = xp
+        )
+    }
+
     private suspend fun applyLogDelta(
         date: LocalDate,
         wordsReviewedDelta: Int,

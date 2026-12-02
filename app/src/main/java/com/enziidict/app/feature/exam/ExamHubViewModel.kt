@@ -90,8 +90,13 @@ class ExamHubViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExamHubUiState())
 
-    fun applyInitialTrack(track: ExamTrack) {
-        trackFlow.value = track
+    fun applyInitialSelection(track: ExamTrack?, skill: ExamSkill?) {
+        if (track != null) {
+            trackFlow.value = track
+        }
+        if (skill != null) {
+            skillFlow.value = skill
+        }
         expandedTestNumberFlow.value = null
         selectedTestNumberFlow.value = 1
     }

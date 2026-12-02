@@ -8,6 +8,7 @@ import com.enziidict.app.data.local.dao.ExamAttemptDao
 import com.enziidict.app.data.local.dao.FocusLockDao
 import com.enziidict.app.data.local.dao.ReadingDao
 import com.enziidict.app.data.local.dao.SavedWordDao
+import com.enziidict.app.data.local.dao.SkillProgressDao
 import com.enziidict.app.data.local.dao.SpeakingDao
 import com.enziidict.app.data.local.dao.StudyProgressDao
 import com.enziidict.app.data.local.dao.WordFolderDao
@@ -19,6 +20,8 @@ import com.enziidict.app.data.local.entity.DictionaryFts
 import com.enziidict.app.data.local.entity.ExamAttemptEntity
 import com.enziidict.app.data.local.entity.FocusDisciplineDayEntity
 import com.enziidict.app.data.local.entity.FocusLockConfig
+import com.enziidict.app.data.local.entity.GrammarProgressEntity
+import com.enziidict.app.data.local.entity.ListeningProgressEntity
 import com.enziidict.app.data.local.entity.LockedAppEntity
 import com.enziidict.app.data.local.entity.SavedWord
 import com.enziidict.app.data.local.entity.SpeakingMessage
@@ -41,9 +44,11 @@ import com.enziidict.app.data.local.entity.WordFolder
         LockedAppEntity::class,
         AchievementEntity::class,
         FocusDisciplineDayEntity::class,
-        ExamAttemptEntity::class
+        ExamAttemptEntity::class,
+        ListeningProgressEntity::class,
+        GrammarProgressEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = true
 )
 abstract class EnziiDatabase : RoomDatabase() {
@@ -56,4 +61,5 @@ abstract class EnziiDatabase : RoomDatabase() {
     abstract fun focusLockDao(): FocusLockDao
     abstract fun achievementDao(): AchievementDao
     abstract fun examAttemptDao(): ExamAttemptDao
+    abstract fun skillProgressDao(): SkillProgressDao
 }

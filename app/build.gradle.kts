@@ -170,6 +170,7 @@ dependencies {
 
     implementation(libs.mlkit.translate)
     implementation(libs.coil.compose)
+    implementation(libs.lottie.compose)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

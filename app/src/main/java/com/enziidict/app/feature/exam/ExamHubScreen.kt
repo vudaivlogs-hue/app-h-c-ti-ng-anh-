@@ -87,6 +87,7 @@ import com.enziidict.app.ui.components.rememberEnziiHaptics
 @Composable
 fun ExamHubScreen(
     initialTrack: ExamTrack? = null,
+    initialSkill: ExamSkill? = null,
     onInitialTrackConsumed: () -> Unit = {},
     onStartExam: (ExamLaunchConfig) -> Unit,
     onBack: () -> Unit,
@@ -97,9 +98,9 @@ fun ExamHubScreen(
     var pendingInfoConfig by remember { mutableStateOf<ExamLaunchConfig?>(null) }
     var showFullTestDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(initialTrack) {
-        if (initialTrack != null) {
-            viewModel.applyInitialTrack(initialTrack)
+    LaunchedEffect(initialTrack, initialSkill) {
+        if (initialTrack != null || initialSkill != null) {
+            viewModel.applyInitialSelection(initialTrack, initialSkill)
             onInitialTrackConsumed()
         }
     }

@@ -38,12 +38,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -56,6 +56,7 @@ import com.enziidict.app.core.database.FocusLockStatus
 import com.enziidict.app.core.database.LearningProgressRepository
 import com.enziidict.app.core.database.VocabPackSeeder
 import com.enziidict.app.core.model.ExamLaunchConfig
+import com.enziidict.app.core.model.ExamSkill
 import com.enziidict.app.core.model.ExamTrack
 import com.enziidict.app.core.model.SpeakingTopic
 import com.enziidict.app.core.network.AppThemeMode
@@ -70,7 +71,9 @@ import com.enziidict.app.feature.exam.ExamHubScreen
 import com.enziidict.app.feature.exam.ExamRunnerScreen
 import com.enziidict.app.feature.focuslock.AppBlockerService
 import com.enziidict.app.feature.focuslock.FocusLockScreen
+import com.enziidict.app.feature.grammar.GrammarScreen
 import com.enziidict.app.feature.home.HomeScreen
+import com.enziidict.app.feature.listening.ListeningScreen
 import com.enziidict.app.feature.onboarding.OnboardingScreen
 import com.enziidict.app.feature.progress.AchievementCelebrationDialog
 import com.enziidict.app.feature.progress.LearningSummaryScreen
@@ -83,6 +86,7 @@ import com.enziidict.app.feature.speaking.SpeakingScreen
 import com.enziidict.app.feature.srs.FlashcardScreen
 import com.enziidict.app.feature.translate.TranslateScreen
 import com.enziidict.app.ui.components.EnziiSplashOverlay
+import com.enziidict.app.ui.components.LocalMascotAnimationEnabled
 import com.enziidict.app.ui.theme.EnziiDictTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -201,18 +205,23 @@ class MainActivity : ComponentActivity() {
                 }.getOrDefault(false)
             }
 
-            EnziiDictTheme(darkTheme = isDark) {
+            CompositionLocalProvider(
+                LocalMascotAnimationEnabled provides settings.mascotAnimationsEnabled
+            ) {
+                EnziiDictTheme(darkTheme = isDark) {
                 var showSplash by remember { mutableStateOf(true) }
                 var currentTab by remember { mutableStateOf(MainTab.HOME) }
                 var showSettingsScreen by remember { mutableStateOf(false) }
                 var showFocusLockScreen by remember { mutableStateOf(false) }
                 var showReadingScreen by remember { mutableStateOf(false) }
+                var showListeningScreen by remember { mutableStateOf(false) }
+                var showGrammarScreen by remember { mutableStateOf(false) }
                 var showShadowingScreen by remember { mutableStateOf(false) }
                 var showLearningSummaryScreen by remember { mutableStateOf(false) }
                 var showExamHubScreen by remember { mutableStateOf(false) }
                 var initialExamTrack by remember { mutableStateOf<ExamTrack?>(null) }
+                var initialExamSkill by remember { mutableStateOf<ExamSkill?>(null) }
                 var activeExamLaunchConfig by remember { mutableStateOf<ExamLaunchConfig?>(null) }
-                var dismissedExamPromoPopup by rememberSaveable { mutableStateOf(false) }
                 var pendingShadowingItem by remember { mutableStateOf<ShadowingItem?>(null) }
                 var pendingSpeakingTopic by remember { mutableStateOf<SpeakingTopic?>(null) }
                 var pendingDictionaryQuery by remember { mutableStateOf<String?>(null) }
@@ -242,6 +251,8 @@ class MainActivity : ComponentActivity() {
                         showSettingsScreen = false
                         showFocusLockScreen = false
                         showReadingScreen = false
+                        showListeningScreen = false
+                        showGrammarScreen = false
                         showLearningSummaryScreen = false
                         showExamHubScreen = false
                         activeExamLaunchConfig = null
@@ -316,7 +327,11 @@ class MainActivity : ComponentActivity() {
                     showExamHubScreen -> {
                         ExamHubScreen(
                             initialTrack = initialExamTrack,
-                            onInitialTrackConsumed = { initialExamTrack = null },
+                            initialSkill = initialExamSkill,
+                            onInitialTrackConsumed = {
+                                initialExamTrack = null
+                                initialExamSkill = null
+                            },
                             onStartExam = { launchCfg -> activeExamLaunchConfig = launchCfg },
                             onBack = { showExamHubScreen = false }
                         )
@@ -326,6 +341,20 @@ class MainActivity : ComponentActivity() {
                             initialItem = pendingShadowingItem,
                             onInitialItemConsumed = { pendingShadowingItem = null },
                             onBack = { showShadowingScreen = false }
+                        )
+                    }
+                    showListeningScreen -> {
+                        ListeningScreen(
+                            onBack = { showListeningScreen = false }
+                        )
+                    }
+                    showGrammarScreen -> {
+                        GrammarScreen(
+                            onBack = { showGrammarScreen = false },
+                            onOpenSettings = {
+                                showGrammarScreen = false
+                                showSettingsScreen = true
+                            }
                         )
                     }
                     showReadingScreen -> {
@@ -372,37 +401,27 @@ class MainActivity : ComponentActivity() {
                             ) { tab ->
                                 when (tab) {
                                     MainTab.HOME -> HomeScreen(
-                                        onOpenDictionary = { currentTab = MainTab.DICTIONARY },
                                         onOpenSrs = {
                                             autoStartSrsDueReview = false
                                             currentTab = MainTab.SRS
                                         },
-                                        onOpenSrsDueReview = {
-                                            autoStartSrsDueReview = true
-                                            currentTab = MainTab.SRS
-                                        },
-                                        onOpenSpeakingWithTopic = { topic ->
-                                            pendingSpeakingTopic = topic
-                                            currentTab = MainTab.SPEAKING
-                                        },
-                                        onOpenTranslate = { currentTab = MainTab.TRANSLATE },
                                         onOpenReading = { showReadingScreen = true },
+                                        onOpenTranslate = { currentTab = MainTab.TRANSLATE },
+                                        onOpenListening = { showListeningScreen = true },
+                                        onOpenGrammar = { showGrammarScreen = true },
                                         onOpenShadowing = {
                                             pendingShadowingItem = null
                                             showShadowingScreen = true
                                         },
-                                        onOpenLearningSummary = { showLearningSummaryScreen = true },
-                                        onOpenFocusLock = { showFocusLockScreen = true },
-                                        onOpenGoalSetup = {
-                                            isReconfiguringOnboarding = true
-                                            showOnboardingScreen = true
-                                        },
-                                        onOpenExamHub = { preferredTrack ->
+                                        onOpenExamHub = { preferredTrack, preferredSkill ->
                                             initialExamTrack = preferredTrack
+                                            initialExamSkill = preferredSkill
                                             showExamHubScreen = true
                                         },
-                                        showExamPromoPopup = !dismissedExamPromoPopup && pendingCelebration == null,
-                                        onDismissExamPromo = { dismissedExamPromoPopup = true }
+                                        onOpenFocusLock = { showFocusLockScreen = true },
+                                        onOpenLearningSummary = { showLearningSummaryScreen = true },
+                                        onOpenSettings = { showSettingsScreen = true },
+                                        hasAppUpdate = hasAppUpdate
                                     )
                                     MainTab.DICTIONARY -> DictionaryScreen(
                                         initialQuery = pendingDictionaryQuery,
@@ -431,6 +450,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+            }
         }
     }
 
@@ -457,42 +477,44 @@ private fun EnziiMainScaffold(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Enzii Dict",
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                ),
-                actions = {
-                    IconButton(onClick = onOpenSummary) {
-                        Icon(Icons.Default.Insights, contentDescription = "Tổng kết học tập")
-                    }
-                    IconButton(onClick = onOpenReading) {
-                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = "Đọc song ngữ")
-                    }
-                    IconButton(onClick = onToggleTheme) {
-                        Icon(
-                            if (isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
-                            contentDescription = "Đổi giao diện Sáng/Tối"
+            if (currentTab != MainTab.HOME) {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = "Enzii Dict",
+                            fontWeight = FontWeight.ExtraBold
                         )
-                    }
-                    IconButton(onClick = onOpenSettings) {
-                        BadgedBox(
-                            badge = {
-                                if (hasAppUpdate) {
-                                    Badge()
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
+                    actions = {
+                        IconButton(onClick = onOpenSummary) {
+                            Icon(Icons.Default.Insights, contentDescription = "Tổng kết học tập")
+                        }
+                        IconButton(onClick = onOpenReading) {
+                            Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = "Đọc song ngữ")
+                        }
+                        IconButton(onClick = onToggleTheme) {
+                            Icon(
+                                if (isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                contentDescription = "Đổi giao diện Sáng/Tối"
+                            )
+                        }
+                        IconButton(onClick = onOpenSettings) {
+                            BadgedBox(
+                                badge = {
+                                    if (hasAppUpdate) {
+                                        Badge()
+                                    }
                                 }
+                            ) {
+                                Icon(Icons.Default.Settings, contentDescription = "Cài đặt")
                             }
-                        ) {
-                            Icon(Icons.Default.Settings, contentDescription = "Cài đặt")
                         }
                     }
-                }
-            )
+                )
+            }
         },
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {

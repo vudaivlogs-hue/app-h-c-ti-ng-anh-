@@ -77,6 +77,7 @@ import com.enziidict.app.feature.progress.SpeakingRecapDialog
 import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.MascotLevel
 import com.enziidict.app.ui.components.MascotMood
+import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.components.StructuredSpeakingFeedbackCard
 import com.enziidict.app.ui.components.rememberEnziiHaptics
@@ -308,7 +309,11 @@ fun SpeakingScreen(
             SpeakingLevel.ADVANCED -> "Trình độ Nâng cao (${state.selectedLevel.cefrHint}): cùng tranh luận sâu và trau chuốt từ vựng học thuật!"
         }
         DuiMascotView(
-            state = MascotState(mood = setupMascotMood, level = setupMascotLevel),
+            state = MascotState(
+                mood = setupMascotMood,
+                level = setupMascotLevel,
+                motionLevel = MascotMotionLevel.EXPRESSIVE
+            ),
             size = 64.dp,
             messageBubble = setupMascotBubble,
             modifier = Modifier.fillMaxWidth()
@@ -443,7 +448,8 @@ private fun LiveCallView(
                 DuiMascotView(
                     state = MascotState(
                         mood = callMascotMood,
-                        level = MascotLevel.fromSpeakingLevel(state.selectedLevel)
+                        level = MascotLevel.fromSpeakingLevel(state.selectedLevel),
+                        motionLevel = MascotMotionLevel.EXPRESSIVE
                     ),
                     size = 68.dp,
                     messageBubble = callMascotBubble
