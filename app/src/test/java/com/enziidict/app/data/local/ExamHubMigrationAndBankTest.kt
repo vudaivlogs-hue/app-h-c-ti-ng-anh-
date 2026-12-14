@@ -364,7 +364,9 @@ class ExamHubMigrationAndBankTest {
                 .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
                 .addMigrations(
                     EnziiDatabaseMigrations.MIGRATION_6_7,
-                    EnziiDatabaseMigrations.MIGRATION_7_8
+                    EnziiDatabaseMigrations.MIGRATION_7_8,
+                    EnziiDatabaseMigrations.MIGRATION_8_9,
+                    EnziiDatabaseMigrations.MIGRATION_9_10
                 )
                 .allowMainThreadQueries()
                 .build()

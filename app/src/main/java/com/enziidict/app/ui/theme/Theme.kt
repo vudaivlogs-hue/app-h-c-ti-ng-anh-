@@ -7,7 +7,46 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+
+@Immutable
+data class EnziiSemanticColors(
+    val successContainer: Color,
+    val onSuccessContainer: Color,
+    val warningContainer: Color,
+    val onWarningContainer: Color,
+    val errorSoftContainer: Color,
+    val onErrorSoftContainer: Color
+)
+
+val LightSemanticColors = EnziiSemanticColors(
+    successContainer = SuccessContainerLight,
+    onSuccessContainer = OnSuccessContainerLight,
+    warningContainer = WarningContainerLight,
+    onWarningContainer = OnWarningContainerLight,
+    errorSoftContainer = ErrorSoftContainerLight,
+    onErrorSoftContainer = OnErrorSoftContainerLight
+)
+
+val DarkSemanticColors = EnziiSemanticColors(
+    successContainer = SuccessContainerDark,
+    onSuccessContainer = OnSuccessContainerDark,
+    warningContainer = WarningContainerDark,
+    onWarningContainer = OnWarningContainerDark,
+    errorSoftContainer = ErrorSoftContainerDark,
+    onErrorSoftContainer = OnErrorSoftContainerDark
+)
+
+val LocalEnziiSemanticColors = staticCompositionLocalOf { LightSemanticColors }
+
+object EnziiTheme {
+    val semanticColors: EnziiSemanticColors
+        @Composable get() = LocalEnziiSemanticColors.current
+}
 
 private val LightColors = lightColorScheme(
     primary = TealPrimaryLight,
@@ -65,10 +104,13 @@ fun EnziiDictTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = EnziiTypography,
-        shapes = EnziiShapes,
-        content = content
-    )
+    val semantic = if (darkTheme) DarkSemanticColors else LightSemanticColors
+    CompositionLocalProvider(LocalEnziiSemanticColors provides semantic) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColors else LightColors,
+            typography = EnziiTypography,
+            shapes = EnziiShapes,
+            content = content
+        )
+    }
 }

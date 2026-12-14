@@ -183,7 +183,7 @@ class GeminiModelDiscoveryAndLiveProtocolTest {
 
     @Test
     fun `GeminiLiveClient normalizes setup model, builds realtimeInput audio payload, and parses server messages`() = runTest {
-        val client = GeminiLiveClient(json)
+        val client = GeminiLiveClient(json, okhttp3.OkHttpClient())
 
         val setupJson = client.buildSetupPayload(
             model = "gemini-2.5-flash-native-audio-preview-12-2025",

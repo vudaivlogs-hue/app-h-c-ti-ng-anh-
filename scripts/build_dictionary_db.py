@@ -264,6 +264,47 @@ CREATE TABLE grammar_progress (
     updated_at INTEGER NOT NULL,
     PRIMARY KEY(topic_id)
 );
+
+CREATE TABLE lookup_history (
+    word_normalized TEXT NOT NULL,
+    word TEXT NOT NULL,
+    entry_id INTEGER,
+    ipa TEXT NOT NULL,
+    meaning_preview TEXT NOT NULL,
+    looked_up_at INTEGER NOT NULL,
+    PRIMARY KEY(word_normalized)
+);
+
+CREATE INDEX idx_lookup_history_time
+ON lookup_history (looked_up_at);
+
+CREATE TABLE translation_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    source_text TEXT NOT NULL,
+    translated_text TEXT NOT NULL,
+    en_to_vi INTEGER NOT NULL,
+    is_ai_analysis INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_translation_history_time
+ON translation_history (created_at);
+
+CREATE TABLE writing_submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    prompt_id TEXT NOT NULL,
+    level_code TEXT NOT NULL,
+    prompt_title_vi TEXT NOT NULL,
+    user_text TEXT NOT NULL,
+    word_count INTEGER NOT NULL,
+    score_percent INTEGER NOT NULL,
+    band_label TEXT NOT NULL,
+    ai_feedback_json TEXT,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_writing_submissions_prompt
+ON writing_submissions (prompt_id, updated_at);
 """
 
 # ~460+ common English words (paired with 40 curated entries -> ~500 total entries)

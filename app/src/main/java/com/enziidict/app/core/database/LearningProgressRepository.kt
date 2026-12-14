@@ -375,6 +375,21 @@ class LearningProgressRepository private constructor(
         )
     }
 
+    suspend fun recordWritingCompleted(
+        scorePercent: Int,
+        today: LocalDate = LocalDate.now()
+    ): ProgressAwardResult {
+        val xp = if (scorePercent >= 75) 25 else 15
+        return applyLogDelta(
+            date = today,
+            wordsReviewedDelta = 3,
+            wordsLearnedDelta = 0,
+            speakingMinutesDelta = 2,
+            shadowingCountDelta = 0,
+            xpDelta = xp
+        )
+    }
+
     private suspend fun applyLogDelta(
         date: LocalDate,
         wordsReviewedDelta: Int,

@@ -349,4 +349,82 @@ object EnziiDatabaseMigrations {
             )
         }
     }
+
+    /**
+     * Schema v8 -> v9:
+     * - Adds `lookup_history` and `translation_history` tables for recent dictionary lookups
+     *   and translation/AI analysis history.
+     */
+    val MIGRATION_8_9: Migration = object : Migration(8, 9) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `lookup_history` (
+                    `word_normalized` TEXT NOT NULL,
+                    `word` TEXT NOT NULL,
+                    `entry_id` INTEGER,
+                    `ipa` TEXT NOT NULL,
+                    `meaning_preview` TEXT NOT NULL,
+                    `looked_up_at` INTEGER NOT NULL,
+                    PRIMARY KEY(`word_normalized`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS `idx_lookup_history_time`
+                ON `lookup_history` (`looked_up_at`)
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `translation_history` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `source_text` TEXT NOT NULL,
+                    `translated_text` TEXT NOT NULL,
+                    `en_to_vi` INTEGER NOT NULL,
+                    `is_ai_analysis` INTEGER NOT NULL,
+                    `created_at` INTEGER NOT NULL
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS `idx_translation_history_time`
+                ON `translation_history` (`created_at`)
+                """.trimIndent()
+            )
+        }
+    }
+
+    /**
+     * Schema v9 -> v10:
+     * - Adds `writing_submissions` table for standalone Writing practice drafts & feedback.
+     */
+    val MIGRATION_9_10: Migration = object : Migration(9, 10) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `writing_submissions` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `prompt_id` TEXT NOT NULL,
+                    `level_code` TEXT NOT NULL,
+                    `prompt_title_vi` TEXT NOT NULL,
+                    `user_text` TEXT NOT NULL,
+                    `word_count` INTEGER NOT NULL,
+                    `score_percent` INTEGER NOT NULL,
+                    `band_label` TEXT NOT NULL,
+                    `ai_feedback_json` TEXT,
+                    `updated_at` INTEGER NOT NULL
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS `idx_writing_submissions_prompt`
+                ON `writing_submissions` (`prompt_id`, `updated_at`)
+                """.trimIndent()
+            )
+        }
+    }
 }

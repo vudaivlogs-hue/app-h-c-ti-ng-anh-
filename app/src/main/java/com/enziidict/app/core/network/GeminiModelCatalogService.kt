@@ -43,7 +43,17 @@ class GeminiModelCatalogService internal constructor(
     private val getExecutor: OnlineHttpGetExecutor
 ) {
     @Inject
-    constructor(json: Json) : this(json, defaultGetExecutor())
+    constructor(
+        json: Json,
+        baseHttpClient: OkHttpClient
+    ) : this(
+        json = json,
+        getExecutor = baseHttpClient.newBuilder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .build()
+            .asOnlineGetExecutor()
+    )
 
     private val cacheLock = Any()
     private var cachedKeyHash: Int? = null
@@ -295,25 +305,6 @@ class GeminiModelCatalogService internal constructor(
         fun truncateDetail(detail: String, maxChars: Int = 180): String {
             val singleLine = detail.replace(Regex("""\s+"""), " ").trim()
             return if (singleLine.length <= maxChars) singleLine else singleLine.take(maxChars) + "..."
-        }
-
-        private fun defaultGetExecutor(): OnlineHttpGetExecutor {
-            val client = OkHttpClient.Builder()
-                .connectTimeout(10, TimeUnit.SECONDS)
-                .readTimeout(15, TimeUnit.SECONDS)
-                .build()
-            return OnlineHttpGetExecutor { url ->
-                val req = Request.Builder()
-                    .url(url)
-                    .get()
-                    .build()
-                client.newCall(req).execute().use { resp ->
-                    HttpPostResponse(
-                        statusCode = resp.code,
-                        body = resp.body?.string().orEmpty()
-                    )
-                }
-            }
         }
     }
 }

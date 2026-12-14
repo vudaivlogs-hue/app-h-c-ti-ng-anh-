@@ -28,16 +28,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -48,6 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,14 +58,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -81,6 +81,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -138,7 +141,9 @@ data class MascotState(
     val badgeOverride: String? = null,
     val motionLevel: MascotMotionLevel = MascotMotionLevel.STANDARD,
     val lottieAssetPath: String? = null,
-    val speakingAmplitude: Float = 0f
+    val speakingAmplitude: Float = 0f,
+    val action: MascotAction = MascotAction.IDLE,
+    val actionTriggerKey: Int = 0
 )
 
 fun mascotStateForVocabFilter(levelCode: String?): MascotState {
@@ -263,7 +268,22 @@ fun DuiMascotView(
 ) {
     val globalAnimationEnabled = LocalMascotAnimationEnabled.current
     val visualStyle = LocalMascotVisualStyle.current
-    val effectiveMotion = if (!globalAnimationEnabled) MascotMotionLevel.OFF else motionLevel
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isLifecycleResumed by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START, Lifecycle.Event.ON_RESUME -> isLifecycleResumed = true
+                Lifecycle.Event.ON_STOP -> isLifecycleResumed = false
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val effectiveMotion = if (!globalAnimationEnabled || !isLifecycleResumed) MascotMotionLevel.OFF else motionLevel
     val context = LocalContext.current
     val density = LocalDensity.current
     val haptics = rememberEnziiHaptics()
@@ -274,10 +294,13 @@ fun DuiMascotView(
     var tapNonce by remember { mutableIntStateOf(0) }
     var activeQuip by remember { mutableStateOf<String?>(null) }
     var temporaryMood by remember { mutableStateOf<MascotMood?>(null) }
+    var requestedTapAction by remember { mutableStateOf<MascotAction?>(null) }
+    var activeAction by remember { mutableStateOf(state.action) }
 
     val tapHopAnim = remember { Animatable(0f) }
     val tapWiggleAnim = remember { Animatable(0f) }
     val tapBurstAnim = remember { Animatable(0f) }
+    val actionProgressAnim = remember { Animatable(if (state.action.isOneShot) 0f else 1f) }
 
     val pressScale by animateFloatAsState(
         targetValue = if (isPressed) 0.91f else 1f,
@@ -288,16 +311,77 @@ fun DuiMascotView(
         label = "mascot_press_scale"
     )
 
+    // Execute explicit one-shot / continuous actions or tap-triggered playful actions
+    LaunchedEffect(state.action, state.actionTriggerKey, tapNonce, effectiveMotion) {
+        if (effectiveMotion == MascotMotionLevel.OFF) {
+            activeAction = MascotAction.IDLE
+            requestedTapAction = null
+            actionProgressAnim.snapTo(0f)
+            return@LaunchedEffect
+        }
+        val targetAction = requestedTapAction ?: state.action
+        activeAction = targetAction
+        if (targetAction.isOneShot) {
+            actionProgressAnim.snapTo(0f)
+            actionProgressAnim.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(
+                    durationMillis = targetAction.durationMs,
+                    easing = LinearEasing
+                )
+            )
+            requestedTapAction = null
+            val fallbackAction = if (state.action.isOneShot) MascotAction.IDLE else state.action
+            activeAction = fallbackAction
+            actionProgressAnim.snapTo(if (fallbackAction.isOneShot || fallbackAction == MascotAction.IDLE) 0f else 1f)
+        } else {
+            actionProgressAnim.snapTo(if (targetAction == MascotAction.IDLE) 0f else 1f)
+        }
+    }
+
+    // Gentle spontaneous idle micro-reactions on expressive screens so Dúi feels alive
+    LaunchedEffect(effectiveMotion, state.action, enableTapReaction) {
+        if (effectiveMotion != MascotMotionLevel.EXPRESSIVE ||
+            state.action != MascotAction.IDLE ||
+            !enableTapReaction
+        ) {
+            return@LaunchedEffect
+        }
+        var cycle = 0
+        while (true) {
+            delay(6_500L)
+            if (requestedTapAction == null && activeAction == MascotAction.IDLE) {
+                val microAction = if (cycle % 2 == 0) MascotAction.WELCOME_WAVE else MascotAction.CELEBRATE_JUMP
+                activeAction = microAction
+                actionProgressAnim.snapTo(0f)
+                actionProgressAnim.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = microAction.durationMs, easing = LinearEasing)
+                )
+                activeAction = MascotAction.IDLE
+                actionProgressAnim.snapTo(0f)
+                cycle++
+            }
+        }
+    }
+
     LaunchedEffect(tapNonce) {
         if (tapNonce > 0) {
-            delay(1_200L)
+            delay(1_250L)
             temporaryMood = null
-            delay(1_500L)
+            delay(1_550L)
             activeQuip = null
         }
     }
 
-    val effectiveMood = temporaryMood ?: state.mood
+    val effectiveMood = temporaryMood ?: when (activeAction) {
+        MascotAction.CELEBRATE_JUMP, MascotAction.WELCOME_WAVE -> MascotMood.HAPPY
+        MascotAction.EXAM_CHEER -> MascotMood.SMART
+        MascotAction.LISTEN_GROOVE -> MascotMood.FOCUSED
+        MascotAction.THINKING_PEEK -> MascotMood.INQUISITIVE
+        MascotAction.SLEEPY_YAWN -> MascotMood.SLEEPY
+        else -> state.mood
+    }
     val frameMotion = rememberMascotFrameMotion(
         mood = effectiveMood,
         effectiveLevel = effectiveMotion
@@ -305,6 +389,12 @@ fun DuiMascotView(
     val profile = remember(effectiveMood, effectiveMotion) {
         MascotMotionSpecs.profileFor(effectiveMood, effectiveMotion)
     }
+    val actionTransform = MascotActionChoreography.evaluate(
+        action = activeAction,
+        progress = actionProgressAnim.value,
+        wavePhase = frameMotion.accentPhase,
+        level = effectiveMotion
+    )
 
     val badgeAccentColor = when {
         state.badgeOverride.equals("IELTS", ignoreCase = true) -> CefrIeltsFg
@@ -335,25 +425,14 @@ fun DuiMascotView(
             modifier = Modifier
                 .size(size)
                 .graphicsLayer {
-                    if (useVectorCharacter) {
-                        // Internal vector rig drives hop, squash/stretch, ears, head tilt, and paws cleanly
-                        scaleX = pressScale
-                        scaleY = pressScale
-                    } else {
-                        val totalScale = pressScale * frameMotion.scale
-                        scaleX = totalScale
-                        scaleY = totalScale
-                        translationY = with(density) {
-                            (frameMotion.translationYDp + tapHopAnim.value).dp.toPx()
-                        }
-                        rotationZ = frameMotion.rotationDeg + tapWiggleAnim.value
-                    }
+                    scaleX = pressScale
+                    scaleY = pressScale
                 }
                 .let { base ->
                     if (!canInteract) {
                         base
                     } else {
-                        base.pointerInput(onClick, enableTapReaction, state.mood, effectiveMotion) {
+                        base.pointerInput(onClick, enableTapReaction, state.mood, state.action, effectiveMotion) {
                             detectTapGestures(
                                 onPress = {
                                     isPressed = true
@@ -411,6 +490,21 @@ fun DuiMascotView(
                                     } else if (enableTapReaction) {
                                         val nextCount = tapCount + 1
                                         tapCount = nextCount
+                                        val tapActionCycle = listOf(
+                                            MascotAction.CELEBRATE_JUMP,
+                                            MascotAction.WELCOME_WAVE,
+                                            MascotAction.THINKING_PEEK
+                                        )
+                                        val chosenTapAction = if (effectiveMotion != MascotMotionLevel.OFF &&
+                                            effectiveMotion != MascotMotionLevel.SUBTLE
+                                        ) {
+                                            tapActionCycle[(nextCount - 1) % tapActionCycle.size]
+                                        } else {
+                                            null
+                                        }
+                                        if (chosenTapAction != null) {
+                                            requestedTapAction = chosenTapAction
+                                        }
                                         val reacted = MascotQuipCatalog.reactionMoodFor(state.mood)
                                         if (effectiveMotion != MascotMotionLevel.OFF &&
                                             effectiveMotion != MascotMotionLevel.SUBTLE
@@ -418,7 +512,11 @@ fun DuiMascotView(
                                             temporaryMood = reacted
                                         }
                                         if (messageBubble.isNullOrBlank()) {
-                                            activeQuip = MascotQuipCatalog.quipFor(state.mood, nextCount)
+                                            activeQuip = MascotQuipCatalog.quipForAction(
+                                                action = chosenTapAction ?: state.action,
+                                                mood = state.mood,
+                                                tapCount = nextCount
+                                            )
                                         }
                                         tapNonce++
                                     }
@@ -429,41 +527,16 @@ fun DuiMascotView(
                 },
             contentAlignment = Alignment.Center
         ) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .shadow(elevation = 6.dp, shape = CircleShape, clip = false),
-                shape = CircleShape,
-                color = Color(0xFFFDF8EE),
-                border = BorderStroke(2.dp, borderColor.copy(alpha = 0.85f))
-            ) {
-                if (lottieAssetPath != null) {
-                    val composition by rememberLottieComposition(
-                        LottieCompositionSpec.Asset(lottieAssetPath)
+            if (lottieAssetPath != null) {
+                val composition by rememberLottieComposition(
+                    LottieCompositionSpec.Asset(lottieAssetPath)
+                )
+                if (composition != null) {
+                    LottieAnimation(
+                        composition = composition,
+                        iterations = LottieConstants.IterateForever,
+                        modifier = Modifier.fillMaxSize()
                     )
-                    if (composition != null) {
-                        LottieAnimation(
-                            composition = composition,
-                            iterations = LottieConstants.IterateForever,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(CircleShape)
-                        )
-                    } else if (useVectorCharacter) {
-                        DuiVectorCharacter(
-                            mood = effectiveMood,
-                            motionLevel = effectiveMotion,
-                            wavePhase = frameMotion.accentPhase,
-                            tapBurst = tapBurstAnim.value,
-                            speakingAmplitude = state.speakingAmplitude,
-                            accentColor = borderColor,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(CircleShape)
-                        )
-                    } else {
-                        MascotPortraitImage(mood = effectiveMood)
-                    }
                 } else if (useVectorCharacter) {
                     DuiVectorCharacter(
                         mood = effectiveMood,
@@ -472,18 +545,46 @@ fun DuiMascotView(
                         tapBurst = tapBurstAnim.value,
                         speakingAmplitude = state.speakingAmplitude,
                         accentColor = borderColor,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape)
+                        action = activeAction,
+                        actionProgress = actionProgressAnim.value,
+                        modifier = Modifier.fillMaxSize()
                     )
                 } else {
-                    MascotPortraitImage(mood = effectiveMood)
+                    IllustratedCutoutCharacter(
+                        mood = effectiveMood,
+                        frameMotion = frameMotion,
+                        actionTransform = actionTransform,
+                        tapHopDp = tapHopAnim.value,
+                        tapWiggleDeg = tapWiggleAnim.value
+                    )
                 }
+            } else if (useVectorCharacter) {
+                DuiVectorCharacter(
+                    mood = effectiveMood,
+                    motionLevel = effectiveMotion,
+                    wavePhase = frameMotion.accentPhase,
+                    tapBurst = tapBurstAnim.value,
+                    speakingAmplitude = state.speakingAmplitude,
+                    accentColor = borderColor,
+                    action = activeAction,
+                    actionProgress = actionProgressAnim.value,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                IllustratedCutoutCharacter(
+                    mood = effectiveMood,
+                    frameMotion = frameMotion,
+                    actionTransform = actionTransform,
+                    tapHopDp = tapHopAnim.value,
+                    tapWiggleDeg = tapWiggleAnim.value
+                )
             }
 
-            if (profile.showVectorAccent && !useVectorCharacter) {
+            if ((profile.showVectorAccent || actionTransform.particleBurst > 0.08f) && !useVectorCharacter) {
                 MascotVectorAccentOverlay(
                     mood = effectiveMood,
+                    action = activeAction,
+                    particleBurst = actionTransform.particleBurst,
                     accentPhase = frameMotion.accentPhase,
                     accentColor = borderColor,
                     size = size,
@@ -497,7 +598,7 @@ fun DuiMascotView(
                 Surface(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(bottom = 1.dp),
+                        .padding(bottom = 0.dp),
                     shape = RoundedCornerShape(50),
                     color = bottomBadgeBg,
                     shadowElevation = 2.dp
@@ -616,27 +717,76 @@ fun DuiMascotView(
 }
 
 @Composable
+private fun IllustratedCutoutCharacter(
+    mood: MascotMood,
+    frameMotion: MascotFrameMotion,
+    actionTransform: MascotActionTransform,
+    tapHopDp: Float,
+    tapWiggleDeg: Float
+) {
+    val density = LocalDensity.current
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        // Grounded floor oval shadow that shrinks smoothly when Dúi hops into the air
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val idleLift = (-frameMotion.translationYDp / 16f).coerceIn(0f, 0.25f)
+            val shadowScale = (actionTransform.shadowScale * (1f - idleLift)).coerceIn(0.48f, 1.08f)
+            val shadowAlpha = (0.24f * actionTransform.shadowAlpha * (1f - idleLift)).coerceIn(0.05f, 0.24f)
+            val sw = w * 0.50f * shadowScale
+            val sh = h * 0.085f * shadowScale
+            val sx = w * 0.5f + actionTransform.translationXFraction * w * 0.45f
+            drawOval(
+                color = Color.Black.copy(alpha = shadowAlpha),
+                topLeft = Offset(sx - sw / 2f, h * 0.895f),
+                size = Size(sw, sh)
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    transformOrigin = TransformOrigin(0.5f, 0.92f)
+                    val totalScaleX = frameMotion.scale * actionTransform.scaleX
+                    val totalScaleY = frameMotion.scale * actionTransform.scaleY
+                    scaleX = totalScaleX
+                    scaleY = totalScaleY
+                    translationX = actionTransform.translationXFraction * size.width
+                    translationY = (actionTransform.translationYFraction * size.height) +
+                        with(density) { (frameMotion.translationYDp + tapHopDp).dp.toPx() }
+                    rotationZ = frameMotion.rotationDeg + actionTransform.rotationDeg + tapWiggleDeg
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            MascotPortraitImage(mood = mood)
+        }
+    }
+}
+
+@Composable
 private fun MascotPortraitImage(mood: MascotMood) {
     AnimatedContent(
         targetState = mood,
         transitionSpec = {
-            (fadeIn(tween(220)) + scaleIn(
-                initialScale = 0.88f,
+            (fadeIn(tween(200)) + scaleIn(
+                initialScale = 0.9f,
                 animationSpec = spring(
                     dampingRatio = Spring.DampingRatioMediumBouncy,
                     stiffness = Spring.StiffnessLow
                 )
-            )).togetherWith(fadeOut(tween(140)))
+            )).togetherWith(fadeOut(tween(130)))
         },
         label = "mascot_mood_transition"
     ) { targetMood ->
         Image(
             painter = painterResource(id = targetMood.drawableRes),
             contentDescription = targetMood.contentDescriptionVi,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(CircleShape)
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize()
         )
     }
 }
@@ -644,6 +794,8 @@ private fun MascotPortraitImage(mood: MascotMood) {
 @Composable
 private fun MascotVectorAccentOverlay(
     mood: MascotMood,
+    action: MascotAction,
+    particleBurst: Float,
     accentPhase: Float,
     accentColor: Color,
     size: Dp,
@@ -651,61 +803,95 @@ private fun MascotVectorAccentOverlay(
 ) {
     val angleRad = (accentPhase * 2f * PI).toFloat()
     val pulse = 0.5f + 0.5f * sin(angleRad)
+    val burstBoost = (0.45f + 0.55f * particleBurst).coerceIn(0f, 1f)
+    val sparklePath = remember { Path() }
+    val sweatPath = remember { Path() }
 
     Box(modifier = modifier) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = this.size.width
             val h = this.size.height
-            when (mood) {
-                MascotMood.HAPPY -> {
-                    val r1 = w * 0.11f * (0.65f + 0.45f * pulse)
-                    val r2 = w * 0.08f * (0.65f + 0.45f * (1f - pulse))
+            when {
+                action == MascotAction.CELEBRATE_JUMP || action == MascotAction.WELCOME_WAVE || mood == MascotMood.HAPPY -> {
+                    val r1 = w * 0.115f * (0.65f + 0.45f * pulse) * burstBoost
+                    val r2 = w * 0.085f * (0.65f + 0.45f * (1f - pulse)) * burstBoost
                     drawSparkle(
-                        center = Offset(w * 0.88f, h * 0.14f - h * 0.04f * pulse),
+                        center = Offset(w * 0.89f, h * 0.13f - h * 0.045f * pulse),
                         radius = r1,
-                        color = Color(0xFFF59E0B).copy(alpha = 0.55f + 0.4f * pulse)
+                        color = Color(0xFFF59E0B).copy(alpha = 0.65f + 0.35f * pulse),
+                        path = sparklePath
                     )
                     drawSparkle(
-                        center = Offset(w * 0.12f, h * 0.2f + h * 0.03f * pulse),
+                        center = Offset(w * 0.11f, h * 0.19f + h * 0.03f * pulse),
                         radius = r2,
-                        color = Color(0xFFFBBF24).copy(alpha = 0.45f + 0.45f * (1f - pulse))
+                        color = Color(0xFFFBBF24).copy(alpha = 0.55f + 0.4f * (1f - pulse)),
+                        path = sparklePath
+                    )
+                    if (particleBurst > 0.25f) {
+                        drawCircle(
+                            color = Color(0xFF0D9488).copy(alpha = particleBurst * 0.85f),
+                            radius = w * 0.03f,
+                            center = Offset(w * 0.20f, h * 0.09f)
+                        )
+                        drawCircle(
+                            color = Color(0xFFF472B6).copy(alpha = particleBurst * 0.85f),
+                            radius = w * 0.028f,
+                            center = Offset(w * 0.78f, h * 0.08f)
+                        )
+                    }
+                }
+                action == MascotAction.LISTEN_GROOVE -> {
+                    drawCircle(
+                        color = Color(0xFF0D9488).copy(alpha = 0.75f * burstBoost),
+                        radius = w * 0.036f,
+                        center = Offset(w * 0.87f, h * (0.19f - 0.04f * pulse))
                     )
                 }
-                MascotMood.SMART -> {
-                    drawArc(
-                        color = accentColor.copy(alpha = 0.3f + 0.35f * pulse),
-                        startAngle = accentPhase * 360f - 45f,
-                        sweepAngle = 70f,
-                        useCenter = false,
-                        topLeft = Offset(-w * 0.04f, -h * 0.04f),
-                        size = Size(w * 1.08f, h * 1.08f),
-                        style = Stroke(width = w * 0.045f, cap = StrokeCap.Round)
+                action == MascotAction.WRONG_OOPS -> {
+                    // Sweat drop cue
+                    val dropOrigin = Offset(w * 0.14f, h * 0.16f)
+                    val dropW = w * 0.075f
+                    val path = sweatPath.apply {
+                        reset()
+                        moveTo(dropOrigin.x, dropOrigin.y)
+                        quadraticTo(dropOrigin.x - dropW * 0.55f, dropOrigin.y + dropW * 0.85f, dropOrigin.x, dropOrigin.y + dropW * 1.15f)
+                        quadraticTo(dropOrigin.x + dropW * 0.55f, dropOrigin.y + dropW * 0.85f, dropOrigin.x, dropOrigin.y)
+                        close()
+                    }
+                    drawPath(path = path, color = Color(0xFF38BDF8).copy(alpha = 0.9f))
+                }
+                mood == MascotMood.SMART || action == MascotAction.EXAM_CHEER -> {
+                    drawSparkle(
+                        center = Offset(w * 0.88f, h * 0.14f),
+                        radius = w * 0.095f * (0.7f + 0.3f * pulse),
+                        color = Color(0xFFF59E0B).copy(alpha = 0.7f + 0.3f * pulse),
+                        path = sparklePath
                     )
                     drawSparkle(
-                        center = Offset(w * 0.86f, h * 0.16f),
-                        radius = w * 0.085f * (0.7f + 0.3f * pulse),
-                        color = Color(0xFF7C3AED).copy(alpha = 0.6f + 0.3f * pulse)
+                        center = Offset(w * 0.13f, h * 0.20f),
+                        radius = w * 0.065f * (0.7f + 0.3f * (1f - pulse)),
+                        color = Color(0xFF7C3AED).copy(alpha = 0.65f + 0.3f * pulse),
+                        path = sparklePath
                     )
                 }
-                MascotMood.FOCUSED -> {
+                mood == MascotMood.FOCUSED -> {
                     drawCircle(
-                        color = accentColor.copy(alpha = 0.18f + 0.24f * pulse),
-                        radius = (w * 0.52f) + (w * 0.025f * pulse),
-                        center = Offset(w / 2f, h / 2f),
-                        style = Stroke(width = w * 0.035f)
+                        color = accentColor.copy(alpha = 0.28f + 0.25f * pulse),
+                        radius = w * 0.045f,
+                        center = Offset(w * 0.87f, h * 0.17f)
                     )
                 }
-                MascotMood.INQUISITIVE -> {
+                mood == MascotMood.INQUISITIVE || action == MascotAction.THINKING_PEEK -> {
                     val dotY = h * 0.13f - (h * 0.04f * cos(angleRad))
                     drawCircle(
-                        color = Color(0xFF0D9488).copy(alpha = 0.7f),
-                        radius = w * 0.055f,
+                        color = Color(0xFF0D9488).copy(alpha = 0.8f),
+                        radius = w * 0.052f,
                         center = Offset(w * 0.88f, dotY)
                     )
                 }
-                MascotMood.SLEEPY -> {
+                mood == MascotMood.SLEEPY || action == MascotAction.SLEEPY_YAWN -> {
                     drawCircle(
-                        color = Color(0xFF94A3B8).copy(alpha = 0.25f + 0.25f * pulse),
+                        color = Color(0xFF94A3B8).copy(alpha = 0.35f + 0.25f * pulse),
                         radius = w * 0.045f,
                         center = Offset(w * 0.84f, h * 0.18f - h * 0.06f * accentPhase)
                     )
@@ -713,22 +899,32 @@ private fun MascotVectorAccentOverlay(
             }
         }
 
-        if (mood == MascotMood.SLEEPY && size >= 44.dp) {
+        if (action == MascotAction.LISTEN_GROOVE && size >= 44.dp) {
+            Text(
+                text = "♪",
+                fontSize = if (size >= 68.dp) 15.sp else 12.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color(0xFF0D9488).copy(alpha = 0.65f + 0.35f * pulse),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset(x = 2.dp, y = (-3 * pulse).dp)
+            )
+        } else if ((mood == MascotMood.SLEEPY || action == MascotAction.SLEEPY_YAWN) && size >= 44.dp) {
             Text(
                 text = "z",
-                fontSize = if (size >= 68.dp) 12.sp else 9.sp,
+                fontSize = if (size >= 68.dp) 13.sp else 10.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF64748B).copy(alpha = 0.55f + 0.45f * (1f - accentPhase)),
+                color = Color(0xFF64748B).copy(alpha = 0.6f + 0.4f * (1f - accentPhase)),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = (-2).dp, y = ((-4) * accentPhase).dp)
             )
-        } else if (mood == MascotMood.INQUISITIVE && size >= 52.dp) {
+        } else if ((mood == MascotMood.INQUISITIVE || action == MascotAction.THINKING_PEEK) && size >= 50.dp) {
             Text(
                 text = "?",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF0D9488).copy(alpha = 0.55f + 0.45f * pulse),
+                color = Color(0xFF0D9488).copy(alpha = 0.6f + 0.4f * pulse),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = 2.dp, y = (-3 * pulse).dp)
@@ -740,10 +936,12 @@ private fun MascotVectorAccentOverlay(
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSparkle(
     center: Offset,
     radius: Float,
-    color: Color
+    color: Color,
+    path: Path
 ) {
     val inner = radius * 0.32f
-    val path = Path().apply {
+    path.apply {
+        reset()
         moveTo(center.x, center.y - radius)
         lineTo(center.x + inner, center.y - inner)
         lineTo(center.x + radius, center.y)
@@ -764,7 +962,7 @@ fun EnziiSplashOverlay(
     val animationsEnabled = LocalMascotAnimationEnabled.current
     var visible by remember { mutableStateOf(!animationsEnabled) }
     val scale by animateFloatAsState(
-        targetValue = if (visible) 1f else 0.9f,
+        targetValue = if (visible) 1f else 0.84f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioLowBouncy,
             stiffness = Spring.StiffnessLow
@@ -791,6 +989,7 @@ fun EnziiSplashOverlay(
                 )
             )
             .clickable(onClick = onFinished)
+            .systemBarsPadding()
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -802,23 +1001,18 @@ fun EnziiSplashOverlay(
                     scaleY = if (animationsEnabled) scale else 1f
                 },
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth(0.88f)
-                    .aspectRatio(16f / 9f),
-                shape = RoundedCornerShape(28.dp),
-                shadowElevation = 14.dp,
-                border = BorderStroke(2.dp, Color(0xFFF59E0B).copy(alpha = 0.8f))
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.logo_enzii_banner),
-                    contentDescription = "Logo Enzii Dict",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
+            DuiMascotView(
+                state = MascotState(
+                    mood = MascotMood.HAPPY,
+                    action = MascotAction.WELCOME_WAVE,
+                    actionTriggerKey = 1,
+                    motionLevel = MascotMotionLevel.EXPRESSIVE
+                ),
+                size = 156.dp,
+                enableTapReaction = false
+            )
             Text(
                 text = "Enzii Dict",
                 style = MaterialTheme.typography.headlineLarge,
@@ -827,18 +1021,18 @@ fun EnziiSplashOverlay(
             )
             Surface(
                 shape = RoundedCornerShape(50),
-                color = Color.White.copy(alpha = 0.16f)
+                color = Color.White.copy(alpha = 0.16f),
+                border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.45f))
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Spacer(modifier = Modifier.width(2.dp))
                     Text(
-                        text = "Chú Dúi đã sẵn sàng — cùng học tiếng Anh nhé!",
+                        text = "Cùng chú Dúi học tiếng Anh mỗi ngày!",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFFFEF3C7),
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
                     )
                 }

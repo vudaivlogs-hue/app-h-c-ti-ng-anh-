@@ -74,6 +74,7 @@ data class UserSettings(
     val flashcardImageOnFront: Boolean = true,
     val mascotAnimationsEnabled: Boolean = true,
     val mascotVisualStyle: MascotVisualStyle = MascotVisualStyle.VECTOR_ANIMATED,
+    val soundEffectsEnabled: Boolean = true,
     val onboardingCompleted: Boolean = true,
     val isFirstLaunchCandidate: Boolean = false,
     val goalTrack: LearningGoalTrack = LearningGoalTrack.COMMUNICATION_B1_B2,
@@ -107,6 +108,7 @@ class SettingsDataStore @Inject constructor(
         val FLASHCARD_IMAGE_ON_FRONT = booleanPreferencesKey("flashcard_image_on_front")
         val MASCOT_ANIMATIONS_ENABLED = booleanPreferencesKey("mascot_animations_enabled")
         val MASCOT_VISUAL_STYLE = stringPreferencesKey("mascot_visual_style")
+        val SOUND_EFFECTS_ENABLED = booleanPreferencesKey("sound_effects_enabled")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val GOAL_TRACK = stringPreferencesKey("goal_track")
         val DAILY_STUDY_MINUTES = intPreferencesKey("daily_study_minutes")
@@ -174,6 +176,7 @@ class SettingsDataStore @Inject constructor(
             flashcardImageOnFront = prefs[Keys.FLASHCARD_IMAGE_ON_FRONT] ?: true,
             mascotAnimationsEnabled = prefs[Keys.MASCOT_ANIMATIONS_ENABLED] ?: true,
             mascotVisualStyle = MascotVisualStyle.fromRaw(prefs[Keys.MASCOT_VISUAL_STYLE]),
+            soundEffectsEnabled = prefs[Keys.SOUND_EFFECTS_ENABLED] ?: true,
             onboardingCompleted = onboardingCompleted,
             isFirstLaunchCandidate = isFirstLaunchCandidate,
             goalTrack = goalTrack,
@@ -209,6 +212,12 @@ class SettingsDataStore @Inject constructor(
     suspend fun saveMascotVisualStyle(style: MascotVisualStyle) {
         context.settingsDataStore.edit { prefs ->
             prefs[Keys.MASCOT_VISUAL_STYLE] = style.name
+        }
+    }
+
+    suspend fun saveSoundEffectsEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.SOUND_EFFECTS_ENABLED] = enabled
         }
     }
 

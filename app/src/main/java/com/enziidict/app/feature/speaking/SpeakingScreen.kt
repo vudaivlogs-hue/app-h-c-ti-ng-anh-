@@ -75,6 +75,7 @@ import com.enziidict.app.core.model.SpeakingMode
 import com.enziidict.app.core.model.SpeakingTopic
 import com.enziidict.app.feature.progress.SpeakingRecapDialog
 import com.enziidict.app.ui.components.DuiMascotView
+import com.enziidict.app.ui.components.MascotAction
 import com.enziidict.app.ui.components.MascotLevel
 import com.enziidict.app.ui.components.MascotMood
 import com.enziidict.app.ui.components.MascotMotionLevel
@@ -234,7 +235,7 @@ fun SpeakingScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Nhập Gemini API Key (BYOK) để bật gọi thoại Live Audio & chấm điểm tự động.",
+                        text = "Cần Gemini API Key để bật gọi thoại Nói AI.",
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f)
                     )
@@ -304,17 +305,19 @@ fun SpeakingScreen(
             SpeakingLevel.ADVANCED -> MascotMood.SMART
         }
         val setupMascotBubble = when (state.selectedLevel) {
-            SpeakingLevel.BEGINNER -> "Trình độ Cơ bản (${state.selectedLevel.cefrHint}): nói chậm rãi, câu ngắn dễ hiểu nhé!"
-            SpeakingLevel.INTERMEDIATE -> "Trình độ Trung cấp (${state.selectedLevel.cefrHint}): chú Dúi sẽ gợi ý nối ý tự nhiên cùng bạn!"
-            SpeakingLevel.ADVANCED -> "Trình độ Nâng cao (${state.selectedLevel.cefrHint}): cùng tranh luận sâu và trau chuốt từ vựng học thuật!"
+            SpeakingLevel.BEGINNER -> "Cơ bản (${state.selectedLevel.cefrHint}): Nói chậm, câu ngắn rõ nghĩa"
+            SpeakingLevel.INTERMEDIATE -> "Trung cấp (${state.selectedLevel.cefrHint}): Nối ý tự nhiên cùng chú Dúi"
+            SpeakingLevel.ADVANCED -> "Nâng cao (${state.selectedLevel.cefrHint}): Tranh luận & từ vựng học thuật"
         }
         DuiMascotView(
             state = MascotState(
                 mood = setupMascotMood,
                 level = setupMascotLevel,
-                motionLevel = MascotMotionLevel.EXPRESSIVE
+                motionLevel = MascotMotionLevel.EXPRESSIVE,
+                action = MascotAction.WELCOME_WAVE,
+                actionTriggerKey = 1
             ),
-            size = 64.dp,
+            size = 66.dp,
             messageBubble = setupMascotBubble,
             modifier = Modifier.fillMaxWidth()
         )
@@ -450,14 +453,23 @@ private fun LiveCallView(
                     state.isAiReplyingFallback -> 0.55f
                     else -> 0f
                 }
+                val callMascotAction = when {
+                    state.isListeningSpeechFallback -> MascotAction.LISTEN_GROOVE
+                    aiSpeechAmp > 0.08f -> MascotAction.TALKING_SPEAK
+                    latestFeedback?.isGoodTurn == true -> MascotAction.CELEBRATE_JUMP
+                    latestFeedback != null -> MascotAction.WRONG_OOPS
+                    else -> MascotAction.IDLE
+                }
                 DuiMascotView(
                     state = MascotState(
                         mood = callMascotMood,
                         level = MascotLevel.fromSpeakingLevel(state.selectedLevel),
                         motionLevel = MascotMotionLevel.EXPRESSIVE,
-                        speakingAmplitude = aiSpeechAmp
+                        speakingAmplitude = aiSpeechAmp,
+                        action = callMascotAction,
+                        actionTriggerKey = latestFeedback?.score ?: 0
                     ),
-                    size = 68.dp,
+                    size = 70.dp,
                     messageBubble = callMascotBubble
                 )
 

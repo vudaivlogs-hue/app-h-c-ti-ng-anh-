@@ -13,7 +13,9 @@ import com.enziidict.app.core.network.OnlineDictionaryRepository
 import com.enziidict.app.core.network.OnlineLookupOutcome
 import com.enziidict.app.core.network.OnlineWordExpansion
 import com.enziidict.app.core.network.SettingsDataStore
+import com.enziidict.app.data.local.dao.HistoryDao
 import com.enziidict.app.data.local.dao.WordFolderWithCount
+import com.enziidict.app.data.local.entity.LookupHistoryEntity
 import com.enziidict.app.data.local.entity.WordFolder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,6 +49,7 @@ data class DictionaryUiState(
     val onlineCachedEntryIds: Set<Long> = emptySet(),
     val isUpgradingDictionaryPack: Boolean = false,
     val dictionaryEntryCount: Int = 0,
+    val recentLookups: List<LookupHistoryEntity> = emptyList(),
     val onlineErrorMessage: String? = null,
     val statusMessage: String? = null
 )
@@ -58,6 +61,7 @@ class DictionaryViewModel @Inject constructor(
     private val dictionaryPackUpgrader: DictionaryPackUpgrader,
     private val onlineDictionaryRepository: OnlineDictionaryRepository,
     private val settingsDataStore: SettingsDataStore,
+    private val historyDao: HistoryDao,
     private val ttsManager: TtsManager,
     private val onlineAudioPlayer: OnlineAudioPlayer
 ) : ViewModel() {
@@ -73,8 +77,15 @@ class DictionaryViewModel @Inject constructor(
             if (entryId == null) flowOf(emptyList()) else repository.observeSavedFoldersForEntry(entryId)
         }
 
-    val uiState: StateFlow<DictionaryUiState> = combine(
+    private val baseAndHistoryFlow = combine(
         baseState,
+        historyDao.observeRecentLookups(20)
+    ) { state, recentLookups ->
+        state.copy(recentLookups = recentLookups)
+    }
+
+    val uiState: StateFlow<DictionaryUiState> = combine(
+        baseAndHistoryFlow,
         repository.observeFoldersWithCounts(),
         savedFoldersFlow,
         showSaveSheetFlow,
@@ -145,7 +156,39 @@ class DictionaryViewModel @Inject constructor(
         }
         viewModelScope.launch {
             repository.recordSearch(entry.word, entry.id)
+            recordLookupEntry(entry)
         }
+    }
+
+    fun selectRecentLookup(word: String) {
+        onQueryChange(word)
+    }
+
+    fun removeRecentLookup(wordNormalized: String) {
+        viewModelScope.launch {
+            historyDao.deleteLookup(wordNormalized)
+        }
+    }
+
+    fun clearRecentLookups() {
+        viewModelScope.launch {
+            historyDao.clearLookups()
+        }
+    }
+
+    private suspend fun recordLookupEntry(entry: DictionaryEntry) {
+        val normalized = entry.word.trim().lowercase()
+        if (normalized.isEmpty()) return
+        historyDao.upsertLookup(
+            LookupHistoryEntity(
+                wordNormalized = normalized,
+                word = entry.word.trim(),
+                entryId = entry.id,
+                ipa = entry.ipaUs.ifBlank { entry.ipaUk },
+                meaningPreview = entry.meaningVi.lineSequence().firstOrNull().orEmpty().trim().take(80),
+                lookedUpAt = System.currentTimeMillis()
+            )
+        )
     }
 
     fun searchOnlineForCurrentQuery() {
@@ -170,6 +213,7 @@ class DictionaryViewModel @Inject constructor(
                         listOf(outcome.entry) + refreshed
                     }
                     val key = outcome.entry.word.lowercase()
+                    recordLookupEntry(outcome.entry)
                     baseState.update { state ->
                         state.copy(
                             isOnlineSearching = false,

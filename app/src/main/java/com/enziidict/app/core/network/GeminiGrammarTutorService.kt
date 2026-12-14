@@ -61,8 +61,19 @@ class GeminiGrammarTutorService(
     constructor(
         json: Json,
         modelCatalogService: GeminiModelCatalogService,
-        settingsDataStore: SettingsDataStore
-    ) : this(json, defaultExecutor(), modelCatalogService, settingsDataStore)
+        settingsDataStore: SettingsDataStore,
+        baseHttpClient: OkHttpClient
+    ) : this(
+        json = json,
+        httpExecutor = baseHttpClient.newBuilder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(35, TimeUnit.SECONDS)
+            .writeTimeout(25, TimeUnit.SECONDS)
+            .build()
+            .asGeminiPostExecutor(JSON_MEDIA_TYPE),
+        modelCatalogService = modelCatalogService,
+        settingsDataStore = settingsDataStore
+    )
 
     suspend fun explainAnswerWithAi(
         topicTitle: String,
@@ -329,22 +340,5 @@ class GeminiGrammarTutorService(
 
     companion object {
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
-
-        private fun defaultExecutor(): GeminiHttpExecutor {
-            val client = OkHttpClient.Builder()
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(35, TimeUnit.SECONDS)
-                .writeTimeout(25, TimeUnit.SECONDS)
-                .build()
-            return GeminiHttpExecutor { url, jsonBody ->
-                val req = Request.Builder()
-                    .url(url)
-                    .post(jsonBody.toRequestBody(JSON_MEDIA_TYPE))
-                    .build()
-                client.newCall(req).execute().use { resp ->
-                    HttpPostResponse(resp.code, resp.body?.string().orEmpty())
-                }
-            }
-        }
     }
 }

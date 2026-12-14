@@ -40,6 +40,7 @@ import com.enziidict.app.core.model.VocabPackLevel
 import com.enziidict.app.feature.speaking.SpeakingSessionRecapUi
 import com.enziidict.app.feature.srs.SrsSessionRecapUi
 import com.enziidict.app.ui.components.DuiMascotView
+import com.enziidict.app.ui.components.MascotAction
 import com.enziidict.app.ui.components.MascotLevel
 import com.enziidict.app.ui.components.MascotMood
 import com.enziidict.app.ui.components.MascotMotionLevel
@@ -83,15 +84,19 @@ fun FlashcardRecapCard(
                         mood = MascotMood.SMART,
                         level = MascotLevel.ADVANCED,
                         badgeOverride = normalizedLevel,
-                        motionLevel = MascotMotionLevel.EXPRESSIVE
+                        motionLevel = MascotMotionLevel.EXPRESSIVE,
+                        action = MascotAction.CELEBRATE_JUMP,
+                        actionTriggerKey = 1
                     )
                 } else {
                     MascotState(
                         mood = MascotMood.HAPPY,
-                        motionLevel = MascotMotionLevel.EXPRESSIVE
+                        motionLevel = MascotMotionLevel.EXPRESSIVE,
+                        action = MascotAction.CELEBRATE_JUMP,
+                        actionTriggerKey = 1
                     )
                 },
-                size = 86.dp
+                size = 90.dp
             )
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -184,9 +189,11 @@ fun SpeakingRecapDialog(
             DuiMascotView(
                 state = MascotState(
                     mood = MascotMood.HAPPY,
-                    motionLevel = MascotMotionLevel.EXPRESSIVE
+                    motionLevel = MascotMotionLevel.EXPRESSIVE,
+                    action = MascotAction.CELEBRATE_JUMP,
+                    actionTriggerKey = 1
                 ),
-                size = 76.dp
+                size = 80.dp
             )
         },
         title = {

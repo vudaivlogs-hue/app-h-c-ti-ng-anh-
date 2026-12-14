@@ -107,7 +107,18 @@ data class SrsUiState(
     val reviewedCount: Int = 0,
     val sessionCompleted: Boolean = false,
     val sessionRecap: SrsSessionRecapUi? = null,
+    val recallMode: FlashcardRecallMode = FlashcardRecallMode.TYPE_ENGLISH,
+    val recallInput: String = "",
+    val recallSubmitted: Boolean = false,
+    val recallWasCorrect: Boolean? = null,
     val statusMessage: String? = null
+)
+
+private data class RecallDraftState(
+    val mode: FlashcardRecallMode = FlashcardRecallMode.TYPE_ENGLISH,
+    val input: String = "",
+    val submitted: Boolean = false,
+    val wasCorrect: Boolean? = null
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -138,6 +149,7 @@ class SrsViewModel @Inject constructor(
     private val reviewedCountFlow = MutableStateFlow(0)
     private val sessionCompletedFlow = MutableStateFlow(false)
     private val sessionRecapFlow = MutableStateFlow<SrsSessionRecapUi?>(null)
+    private val recallStateFlow = MutableStateFlow(RecallDraftState())
     private val statusMessageFlow = MutableStateFlow<String?>(null)
     private val resolvedImageUrlsFlow = MutableStateFlow<Map<Long, String?>>(emptyMap())
     private val resolvingEntryIdsFlow = MutableStateFlow<Set<Long>>(emptySet())
@@ -214,7 +226,8 @@ class SrsViewModel @Inject constructor(
         activeReviewTopicKeyFlow,
         resolvedImageUrlsFlow,
         resolvingEntryIdsFlow,
-        imageSettingsFlow
+        imageSettingsFlow,
+        recallStateFlow
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val folders = values[0] as List<WordFolderUi>
@@ -240,6 +253,7 @@ class SrsViewModel @Inject constructor(
         val resolvingIds = values[17] as Set<Long>
         @Suppress("UNCHECKED_CAST")
         val imagePrefs = values[18] as Pair<Boolean, Boolean>
+        val recallState = values[19] as RecallDraftState
 
         val personalFolders = folders.filter { !it.isBuiltIn }
         val builtInFolders = folders.filter { it.isBuiltIn }
@@ -292,6 +306,10 @@ class SrsViewModel @Inject constructor(
             reviewedCount = reviewedCount,
             sessionCompleted = sessionCompleted,
             sessionRecap = sessionRecap,
+            recallMode = recallState.mode,
+            recallInput = recallState.input,
+            recallSubmitted = recallState.submitted,
+            recallWasCorrect = recallState.wasCorrect,
             statusMessage = statusMsg
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SrsUiState())
@@ -369,6 +387,11 @@ class SrsViewModel @Inject constructor(
                 statusMessageFlow.value = "Đã xóa thư mục \"$folderName\""
             }
         }
+    }
+
+    fun closeLevelGroup() {
+        expandedLevelCodeFlow.value = null
+        statusMessageFlow.value = null
     }
 
     fun toggleExpandLevelGroup(levelCode: String) {
@@ -506,6 +529,7 @@ class SrsViewModel @Inject constructor(
         sessionCompletedFlow.value = false
         sessionRecapFlow.value = null
         isFlippedFlow.value = false
+        recallStateFlow.value = RecallDraftState(mode = randomRecallMode())
         statusMessageFlow.value = null
 
         if (showImagesEnabledSnapshot) {
@@ -521,11 +545,55 @@ class SrsViewModel @Inject constructor(
         isFlippedFlow.value = false
         sessionCompletedFlow.value = false
         sessionRecapFlow.value = null
+        recallStateFlow.value = RecallDraftState(mode = randomRecallMode())
         refreshTick.value = System.currentTimeMillis()
     }
 
+    private fun randomRecallMode(): FlashcardRecallMode {
+        return if (kotlin.random.Random.nextBoolean()) {
+            FlashcardRecallMode.TYPE_ENGLISH
+        } else {
+            FlashcardRecallMode.TRANSLATE_VI
+        }
+    }
+
+    fun onRecallInputChange(text: String) {
+        recallStateFlow.update {
+            it.copy(input = text)
+        }
+    }
+
+    fun submitRecallAnswer(): Boolean {
+        val current = reviewQueueFlow.value.firstOrNull() ?: return false
+        val snapshot = recallStateFlow.value
+        if (snapshot.input.trim().isEmpty()) return false
+        val evaluation = FlashcardRecallValidator.evaluate(
+            mode = snapshot.mode,
+            userInput = snapshot.input,
+            targetWordEn = current.entry.word,
+            targetMeaningVi = current.entry.meaningVi
+        )
+        recallStateFlow.update {
+            it.copy(
+                submitted = true,
+                wasCorrect = evaluation.isMatch
+            )
+        }
+        isFlippedFlow.value = true
+        return evaluation.isMatch
+    }
+
     fun toggleFlip() {
-        isFlippedFlow.value = !isFlippedFlow.value
+        if (!isFlippedFlow.value) {
+            val snapshot = recallStateFlow.value
+            if (snapshot.submitted) {
+                isFlippedFlow.value = true
+            } else if (snapshot.input.trim().isNotEmpty()) {
+                submitRecallAnswer()
+            }
+            return
+        }
+        isFlippedFlow.value = false
     }
 
     fun speakWord(word: String, accent: TtsAccent = TtsAccent.US) {
@@ -576,6 +644,7 @@ class SrsViewModel @Inject constructor(
             reviewedCountFlow.value = newReviewedCount
             reviewQueueFlow.value = remaining
             isFlippedFlow.value = false
+            recallStateFlow.value = RecallDraftState(mode = randomRecallMode())
             refreshTick.value = System.currentTimeMillis()
 
             if (remaining.isEmpty()) {

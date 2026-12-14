@@ -10,6 +10,7 @@ import com.enziidict.app.core.audio.TtsManager
 import com.enziidict.app.core.database.DictionaryRepository
 import com.enziidict.app.core.database.LearningProgressRepository
 import com.enziidict.app.core.model.DictionaryEntry
+import com.enziidict.app.core.model.VocabPackLevel
 import com.enziidict.app.core.model.WordFolders
 import com.enziidict.app.data.local.dao.SkillProgressDao
 import com.enziidict.app.data.local.dao.WordFolderWithCount
@@ -35,6 +36,7 @@ data class ListeningUiState(
     val isLoading: Boolean = true,
     val lessons: List<ListeningLesson> = emptyList(),
     val selectedLevel: ListeningLevelGroup = ListeningLevelGroup.ALL,
+    val selectedPackLevel: VocabPackLevel? = null,
     val progressByLessonId: Map<String, ListeningProgressEntity> = emptyMap(),
     val activeLesson: ListeningLesson? = null,
     val activeMode: ListeningMode = ListeningMode.COMPREHENSION,
@@ -57,10 +59,15 @@ data class ListeningUiState(
     val statusBanner: String? = null
 ) {
     val filteredLessons: List<ListeningLesson>
-        get() = if (selectedLevel == ListeningLevelGroup.ALL) {
-            lessons
-        } else {
-            lessons.filter { it.levelGroup == selectedLevel.code }
+        get() = when {
+            selectedPackLevel != null -> lessons.filter { it.resolvedLevel == selectedPackLevel }
+            selectedLevel == ListeningLevelGroup.ALL -> lessons
+            else -> lessons.filter { it.levelGroup == selectedLevel.code }
+        }
+
+    val lessonsByLevel: Map<VocabPackLevel, List<ListeningLesson>>
+        get() = VocabPackLevel.entries.associateWith { lvl ->
+            lessons.filter { it.resolvedLevel == lvl }
         }
 
     val completedCount: Int
@@ -110,6 +117,14 @@ class ListeningViewModel @Inject constructor(
 
     fun selectLevelFilter(level: ListeningLevelGroup) {
         _uiState.update { it.copy(selectedLevel = level) }
+    }
+
+    fun openLevel(level: VocabPackLevel) {
+        _uiState.update { it.copy(selectedPackLevel = level, statusBanner = null) }
+    }
+
+    fun closeLevel() {
+        _uiState.update { it.copy(selectedPackLevel = null, statusBanner = null) }
     }
 
     fun openLesson(lesson: ListeningLesson) {

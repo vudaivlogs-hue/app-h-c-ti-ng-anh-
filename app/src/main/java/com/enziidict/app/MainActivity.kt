@@ -1,9 +1,13 @@
 package com.enziidict.app
 
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -39,17 +43,20 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.enziidict.app.core.database.AchievementRepository
+import com.enziidict.app.core.audio.LocalSoundEffectsEnabled
 import com.enziidict.app.core.database.DictionaryPackUpgrader
 import com.enziidict.app.core.database.FocusLockRepository
 import com.enziidict.app.core.database.FocusLockStatus
@@ -85,6 +92,7 @@ import com.enziidict.app.feature.shadowing.ShadowingScreen
 import com.enziidict.app.feature.speaking.SpeakingScreen
 import com.enziidict.app.feature.srs.FlashcardScreen
 import com.enziidict.app.feature.translate.TranslateScreen
+import com.enziidict.app.feature.writing.WritingScreen
 import com.enziidict.app.ui.components.EnziiSplashOverlay
 import com.enziidict.app.ui.components.LocalMascotAnimationEnabled
 import com.enziidict.app.ui.components.LocalMascotVisualStyle
@@ -135,6 +143,7 @@ class MainActivity : ComponentActivity() {
     private val pendingNotificationIntent = MutableStateFlow<Intent?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         pendingNotificationIntent.value = intent
 
@@ -148,10 +157,25 @@ class MainActivity : ComponentActivity() {
                 AppThemeMode.LIGHT -> false
                 AppThemeMode.DARK -> true
             }
+            DisposableEffect(isDark) {
+                enableEdgeToEdge(
+                    statusBarStyle = if (isDark) {
+                        SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                    },
+                    navigationBarStyle = if (isDark) {
+                        SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                    }
+                )
+                onDispose {}
+            }
             val scope = rememberCoroutineScope()
-            var hasAppUpdate by remember { mutableStateOf(false) }
-            var showOnboardingScreen by remember { mutableStateOf(false) }
-            var isReconfiguringOnboarding by remember { mutableStateOf(false) }
+            var hasAppUpdate by rememberSaveable { mutableStateOf(false) }
+            var showOnboardingScreen by rememberSaveable { mutableStateOf(false) }
+            var isReconfiguringOnboarding by rememberSaveable { mutableStateOf(false) }
 
             LaunchedEffect(Unit) {
                 launch {
@@ -202,32 +226,34 @@ class MainActivity : ComponentActivity() {
                         }
                 }
                 hasAppUpdate = runCatching {
-                    appUpdateManager.checkLatestRelease() is UpdateCheckOutcome.UpdateAvailable
+                    appUpdateManager.checkLatestReleaseIfDue() is UpdateCheckOutcome.UpdateAvailable
                 }.getOrDefault(false)
             }
 
             CompositionLocalProvider(
                 LocalMascotAnimationEnabled provides settings.mascotAnimationsEnabled,
-                LocalMascotVisualStyle provides settings.mascotVisualStyle
+                LocalMascotVisualStyle provides settings.mascotVisualStyle,
+                LocalSoundEffectsEnabled provides settings.soundEffectsEnabled
             ) {
                 EnziiDictTheme(darkTheme = isDark) {
-                var showSplash by remember { mutableStateOf(true) }
-                var currentTab by remember { mutableStateOf(MainTab.HOME) }
-                var showSettingsScreen by remember { mutableStateOf(false) }
-                var showFocusLockScreen by remember { mutableStateOf(false) }
-                var showReadingScreen by remember { mutableStateOf(false) }
-                var showListeningScreen by remember { mutableStateOf(false) }
-                var showGrammarScreen by remember { mutableStateOf(false) }
-                var showShadowingScreen by remember { mutableStateOf(false) }
-                var showLearningSummaryScreen by remember { mutableStateOf(false) }
-                var showExamHubScreen by remember { mutableStateOf(false) }
+                var showSplash by rememberSaveable { mutableStateOf(true) }
+                var currentTab by rememberSaveable { mutableStateOf(MainTab.HOME) }
+                var showSettingsScreen by rememberSaveable { mutableStateOf(false) }
+                var showFocusLockScreen by rememberSaveable { mutableStateOf(false) }
+                var showReadingScreen by rememberSaveable { mutableStateOf(false) }
+                var showListeningScreen by rememberSaveable { mutableStateOf(false) }
+                var showWritingScreen by rememberSaveable { mutableStateOf(false) }
+                var showGrammarScreen by rememberSaveable { mutableStateOf(false) }
+                var showShadowingScreen by rememberSaveable { mutableStateOf(false) }
+                var showLearningSummaryScreen by rememberSaveable { mutableStateOf(false) }
+                var showExamHubScreen by rememberSaveable { mutableStateOf(false) }
                 var initialExamTrack by remember { mutableStateOf<ExamTrack?>(null) }
                 var initialExamSkill by remember { mutableStateOf<ExamSkill?>(null) }
                 var activeExamLaunchConfig by remember { mutableStateOf<ExamLaunchConfig?>(null) }
                 var pendingShadowingItem by remember { mutableStateOf<ShadowingItem?>(null) }
                 var pendingSpeakingTopic by remember { mutableStateOf<SpeakingTopic?>(null) }
                 var pendingDictionaryQuery by remember { mutableStateOf<String?>(null) }
-                var autoStartSrsDueReview by remember { mutableStateOf(false) }
+                var autoStartSrsDueReview by rememberSaveable { mutableStateOf(false) }
 
                 val pendingCelebration by achievementRepository.observePendingCelebration()
                     .collectAsStateWithLifecycle(initialValue = null)
@@ -254,6 +280,7 @@ class MainActivity : ComponentActivity() {
                         showFocusLockScreen = false
                         showReadingScreen = false
                         showListeningScreen = false
+                        showWritingScreen = false
                         showGrammarScreen = false
                         showLearningSummaryScreen = false
                         showExamHubScreen = false
@@ -280,11 +307,69 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                when {
-                    showSplash -> {
+                val hasOverlayRoute = showOnboardingScreen ||
+                    showFocusLockScreen ||
+                    showSettingsScreen ||
+                    showLearningSummaryScreen ||
+                    activeExamLaunchConfig != null ||
+                    showExamHubScreen ||
+                    showShadowingScreen ||
+                    showListeningScreen ||
+                    showWritingScreen ||
+                    showGrammarScreen ||
+                    showReadingScreen
+
+                BackHandler(enabled = !showSplash && (hasOverlayRoute || currentTab != MainTab.HOME)) {
+                    when {
+                        showOnboardingScreen && isReconfiguringOnboarding -> {
+                            showOnboardingScreen = false
+                            isReconfiguringOnboarding = false
+                        }
+                        showFocusLockScreen -> showFocusLockScreen = false
+                        showSettingsScreen -> showSettingsScreen = false
+                        showLearningSummaryScreen -> showLearningSummaryScreen = false
+                        activeExamLaunchConfig != null -> activeExamLaunchConfig = null
+                        showExamHubScreen -> showExamHubScreen = false
+                        showShadowingScreen -> showShadowingScreen = false
+                        showListeningScreen -> showListeningScreen = false
+                        showWritingScreen -> showWritingScreen = false
+                        showGrammarScreen -> showGrammarScreen = false
+                        showReadingScreen -> showReadingScreen = false
+                        currentTab != MainTab.HOME -> currentTab = MainTab.HOME
+                    }
+                }
+
+                val topRouteKey = when {
+                    showSplash -> "splash"
+                    showOnboardingScreen -> "onboarding"
+                    showFocusLockScreen -> "focus_lock"
+                    showSettingsScreen -> "settings"
+                    showLearningSummaryScreen -> "summary"
+                    activeExamLaunchConfig != null -> "exam_runner"
+                    showExamHubScreen -> "exam_hub"
+                    showShadowingScreen -> "shadowing"
+                    showListeningScreen -> "listening"
+                    showWritingScreen -> "writing"
+                    showGrammarScreen -> "grammar"
+                    showReadingScreen -> "reading"
+                    else -> "main"
+                }
+
+                AnimatedContent(
+                    targetState = topRouteKey,
+                    transitionSpec = {
+                        (fadeIn(tween(180)) + scaleIn(
+                            initialScale = 0.985f,
+                            animationSpec = tween(180)
+                        )).togetherWith(fadeOut(tween(120)))
+                    },
+                    label = "top_route_transition"
+                ) { route ->
+                when (route) {
+                    "splash" -> {
                         EnziiSplashOverlay(onFinished = { showSplash = false })
                     }
-                    showOnboardingScreen -> {
+                    "onboarding" -> {
                         OnboardingScreen(
                             isReconfiguring = isReconfiguringOnboarding,
                             onCompleted = { openFocusLock ->
@@ -300,10 +385,10 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
-                    showFocusLockScreen -> {
+                    "focus_lock" -> {
                         FocusLockScreen(onBack = { showFocusLockScreen = false })
                     }
-                    showSettingsScreen -> {
+                    "settings" -> {
                         SettingsScreen(
                             onBack = { showSettingsScreen = false },
                             onOpenFocusLock = {
@@ -317,16 +402,18 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
-                    showLearningSummaryScreen -> {
+                    "summary" -> {
                         LearningSummaryScreen(onBack = { showLearningSummaryScreen = false })
                     }
-                    activeExamLaunchConfig != null -> {
-                        ExamRunnerScreen(
-                            config = activeExamLaunchConfig!!,
-                            onExit = { activeExamLaunchConfig = null }
-                        )
+                    "exam_runner" -> {
+                        activeExamLaunchConfig?.let { launchCfg ->
+                            ExamRunnerScreen(
+                                config = launchCfg,
+                                onExit = { activeExamLaunchConfig = null }
+                            )
+                        }
                     }
-                    showExamHubScreen -> {
+                    "exam_hub" -> {
                         ExamHubScreen(
                             initialTrack = initialExamTrack,
                             initialSkill = initialExamSkill,
@@ -338,19 +425,28 @@ class MainActivity : ComponentActivity() {
                             onBack = { showExamHubScreen = false }
                         )
                     }
-                    showShadowingScreen -> {
+                    "shadowing" -> {
                         ShadowingScreen(
                             initialItem = pendingShadowingItem,
                             onInitialItemConsumed = { pendingShadowingItem = null },
                             onBack = { showShadowingScreen = false }
                         )
                     }
-                    showListeningScreen -> {
+                    "listening" -> {
                         ListeningScreen(
                             onBack = { showListeningScreen = false }
                         )
                     }
-                    showGrammarScreen -> {
+                    "writing" -> {
+                        WritingScreen(
+                            onBack = { showWritingScreen = false },
+                            onOpenSettings = {
+                                showWritingScreen = false
+                                showSettingsScreen = true
+                            }
+                        )
+                    }
+                    "grammar" -> {
                         GrammarScreen(
                             onBack = { showGrammarScreen = false },
                             onOpenSettings = {
@@ -359,7 +455,7 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
-                    showReadingScreen -> {
+                    "reading" -> {
                         Scaffold(containerColor = MaterialTheme.colorScheme.background) { pad ->
                             Box(
                                 modifier = Modifier
@@ -410,6 +506,7 @@ class MainActivity : ComponentActivity() {
                                         onOpenReading = { showReadingScreen = true },
                                         onOpenTranslate = { currentTab = MainTab.TRANSLATE },
                                         onOpenListening = { showListeningScreen = true },
+                                        onOpenWriting = { showWritingScreen = true },
                                         onOpenGrammar = { showGrammarScreen = true },
                                         onOpenShadowing = {
                                             pendingShadowingItem = null
@@ -450,6 +547,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                }
                 }
             }
             }

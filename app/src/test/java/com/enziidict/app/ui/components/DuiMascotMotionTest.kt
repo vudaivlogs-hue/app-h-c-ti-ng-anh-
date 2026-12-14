@@ -3,6 +3,8 @@ package com.enziidict.app.ui.components
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.enziidict.app.core.network.SettingsDataStore
+import com.enziidict.app.ui.theme.DarkSemanticColors
+import com.enziidict.app.ui.theme.LightSemanticColors
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -143,5 +145,134 @@ class DuiMascotMotionTest {
         assertEquals(0f, offPose.bodyBobFraction, 0.0001f)
         assertEquals(0f, offPose.headTiltDeg, 0.0001f)
         assertFalse(offPose.showSparkles)
+    }
+
+    @Test
+    fun actionChoreography_producesJumpArcShakeAndNeutralOffTransform() {
+        val preSquash = MascotActionChoreography.evaluate(
+            action = MascotAction.CELEBRATE_JUMP,
+            progress = 0.14f,
+            wavePhase = 0f,
+            level = MascotMotionLevel.EXPRESSIVE
+        )
+        assertTrue("Anticipation should squash vertically", preSquash.scaleY < 1f)
+        assertTrue("Anticipation should widen horizontally", preSquash.scaleX > 1f)
+
+        val peakJump = MascotActionChoreography.evaluate(
+            action = MascotAction.CELEBRATE_JUMP,
+            progress = 0.38f,
+            wavePhase = 0.3f,
+            level = MascotMotionLevel.EXPRESSIVE
+        )
+        assertTrue("Peak jump should lift body well above ground shadow", peakJump.translationYFraction < -0.08f)
+        assertTrue("Ground shadow should shrink while airborne", peakJump.shadowScale < 0.85f)
+        assertTrue("Particle burst should activate mid-air", peakJump.particleBurst > 0.5f)
+
+        val landSquash = MascotActionChoreography.evaluate(
+            action = MascotAction.CELEBRATE_JUMP,
+            progress = 0.70f,
+            wavePhase = 0.6f,
+            level = MascotMotionLevel.EXPRESSIVE
+        )
+        assertTrue("Landing should briefly squash", landSquash.scaleY < 1f)
+
+        val wrongShake = MascotActionChoreography.evaluate(
+            action = MascotAction.WRONG_OOPS,
+            progress = 0.30f,
+            wavePhase = 0.2f,
+            level = MascotMotionLevel.STANDARD
+        )
+        assertTrue("Wrong answer shake should displace horizontally", kotlin.math.abs(wrongShake.translationXFraction) > 0.01f)
+
+        val offTransform = MascotActionChoreography.evaluate(
+            action = MascotAction.CELEBRATE_JUMP,
+            progress = 0.38f,
+            wavePhase = 0.5f,
+            level = MascotMotionLevel.OFF
+        )
+        assertEquals(0f, offTransform.translationXFraction, 0.0001f)
+        assertEquals(0f, offTransform.translationYFraction, 0.0001f)
+        assertEquals(1f, offTransform.scaleX, 0.0001f)
+        assertEquals(1f, offTransform.scaleY, 0.0001f)
+    }
+
+    @Test
+    fun rigPoseCalculator_drivesActionPropsAndActionQuips() {
+        val jumpPose = DuiRigPoseCalculator.computePose(
+            mood = MascotMood.INQUISITIVE,
+            level = MascotMotionLevel.EXPRESSIVE,
+            wavePhase = 0.2f,
+            blinkProgress = 0f,
+            tapBurst = 0f,
+            speakingAmplitude = 0f,
+            action = MascotAction.CELEBRATE_JUMP,
+            actionProgress = 0.4f
+        )
+        assertTrue(jumpPose.sparkleEyes)
+        assertTrue(jumpPose.showTrophyStarProp)
+        assertTrue(jumpPose.confettiProgress > 0.2f)
+
+        val studyPose = DuiRigPoseCalculator.computePose(
+            mood = MascotMood.INQUISITIVE,
+            level = MascotMotionLevel.STANDARD,
+            wavePhase = 0.2f,
+            blinkProgress = 0f,
+            tapBurst = 0f,
+            speakingAmplitude = 0f,
+            action = MascotAction.STUDY_START,
+            actionProgress = 0.5f
+        )
+        assertTrue(studyPose.showBookProp)
+
+        val listenPose = DuiRigPoseCalculator.computePose(
+            mood = MascotMood.INQUISITIVE,
+            level = MascotMotionLevel.STANDARD,
+            wavePhase = 0.25f,
+            blinkProgress = 0f,
+            tapBurst = 0f,
+            speakingAmplitude = 0f,
+            action = MascotAction.LISTEN_GROOVE,
+            actionProgress = 1f
+        )
+        assertTrue(listenPose.showHeadphones)
+        assertTrue(listenPose.showMusicNotes)
+
+        val examPose = DuiRigPoseCalculator.computePose(
+            mood = MascotMood.INQUISITIVE,
+            level = MascotMotionLevel.EXPRESSIVE,
+            wavePhase = 0.3f,
+            blinkProgress = 0f,
+            tapBurst = 0f,
+            speakingAmplitude = 0f,
+            action = MascotAction.EXAM_CHEER,
+            actionProgress = 0.6f
+        )
+        assertTrue(examPose.showGlasses)
+        assertTrue(examPose.showTrophyStarProp)
+
+        val wrongPose = DuiRigPoseCalculator.computePose(
+            mood = MascotMood.INQUISITIVE,
+            level = MascotMotionLevel.STANDARD,
+            wavePhase = 0.1f,
+            blinkProgress = 0f,
+            tapBurst = 0f,
+            speakingAmplitude = 0f,
+            action = MascotAction.WRONG_OOPS,
+            actionProgress = 0.35f
+        )
+        assertTrue(wrongPose.showSweatDrop)
+
+        for (action in MascotAction.entries) {
+            val quip = MascotQuipCatalog.quipForAction(action, MascotMood.HAPPY, 0)
+            assertTrue("Quip should be non-blank for $action", quip.isNotBlank())
+        }
+    }
+
+    @Test
+    fun semanticColors_differCleanlyBetweenLightAndDarkModes() {
+        assertTrue(LightSemanticColors.successContainer != DarkSemanticColors.successContainer)
+        assertTrue(LightSemanticColors.onSuccessContainer != DarkSemanticColors.onSuccessContainer)
+        assertTrue(LightSemanticColors.warningContainer != DarkSemanticColors.warningContainer)
+        assertTrue(LightSemanticColors.errorSoftContainer != DarkSemanticColors.errorSoftContainer)
     }
 }

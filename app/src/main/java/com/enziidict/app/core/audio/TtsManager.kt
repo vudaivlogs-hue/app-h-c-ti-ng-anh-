@@ -1,6 +1,9 @@
 package com.enziidict.app.core.audio
 
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
@@ -28,41 +31,123 @@ class TtsManager @Inject constructor(
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val completionCallbacks = ConcurrentHashMap<String, Pair<() -> Unit, (String) -> Unit>>()
+    private val initLock = Any()
+    private val pendingInitCallbacks = mutableListOf<Pair<() -> Unit, (String) -> Unit>>()
+    private val audioManager = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private var activeFocusRequest: AudioFocusRequest? = null
 
+    @Volatile
     private var tts: TextToSpeech? = null
+
+    @Volatile
     private var isReady: Boolean = false
 
-    private fun ensureInitialized(onReady: () -> Unit, onInitError: (String) -> Unit = {}) {
-        if (tts != null && isReady) {
-            onReady()
-            return
+    @Volatile
+    private var isInitializing: Boolean = false
+
+    private val audioFocusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            stop()
         }
-        if (tts == null) {
+    }
+
+    private fun requestSpeechFocus() {
+        val manager = audioManager ?: return
+        if (activeFocusRequest == null) {
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build()
+            activeFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(attrs)
+                .setOnAudioFocusChangeListener(audioFocusListener)
+                .build()
+        }
+        activeFocusRequest?.let { req ->
+            runCatching { manager.requestAudioFocus(req) }
+        }
+    }
+
+    private fun abandonSpeechFocus() {
+        val manager = audioManager ?: return
+        activeFocusRequest?.let { req ->
+            runCatching { manager.abandonAudioFocusRequest(req) }
+        }
+    }
+
+    private fun ensureInitialized(onReady: () -> Unit, onInitError: (String) -> Unit = {}) {
+        val shouldCreate: Boolean
+        synchronized(initLock) {
+            if (tts != null && isReady) {
+                shouldCreate = false
+                mainHandler.post { onReady() }
+                return
+            }
+            pendingInitCallbacks += onReady to onInitError
+            if (isInitializing) {
+                return
+            }
+            isInitializing = true
+            shouldCreate = (tts == null)
+        }
+
+        if (shouldCreate) {
             tts = TextToSpeech(context) { status ->
-                isReady = status == TextToSpeech.SUCCESS
-                if (isReady) {
+                val succeeded = status == TextToSpeech.SUCCESS
+                if (succeeded) {
                     tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                         override fun onStart(utteranceId: String?) = Unit
 
                         override fun onDone(utteranceId: String?) {
-                            val cb = utteranceId?.let { completionCallbacks.remove(it) } ?: return
-                            mainHandler.post { cb.first() }
+                            val cb = utteranceId?.let { completionCallbacks.remove(it) }
+                            if (completionCallbacks.isEmpty()) {
+                                abandonSpeechFocus()
+                            }
+                            if (cb != null) {
+                                mainHandler.post { cb.first() }
+                            }
                         }
 
                         @Deprecated("Deprecated in Java")
                         override fun onError(utteranceId: String?) {
-                            val cb = utteranceId?.let { completionCallbacks.remove(it) } ?: return
-                            mainHandler.post { cb.second("Lỗi phát giọng mẫu TTS.") }
+                            val cb = utteranceId?.let { completionCallbacks.remove(it) }
+                            if (completionCallbacks.isEmpty()) {
+                                abandonSpeechFocus()
+                            }
+                            if (cb != null) {
+                                mainHandler.post { cb.second("Lỗi phát giọng mẫu TTS.") }
+                            }
                         }
 
                         override fun onError(utteranceId: String?, errorCode: Int) {
-                            val cb = utteranceId?.let { completionCallbacks.remove(it) } ?: return
-                            mainHandler.post { cb.second("Lỗi phát giọng mẫu TTS (mã $errorCode).") }
+                            val cb = utteranceId?.let { completionCallbacks.remove(it) }
+                            if (completionCallbacks.isEmpty()) {
+                                abandonSpeechFocus()
+                            }
+                            if (cb != null) {
+                                mainHandler.post { cb.second("Lỗi phát giọng mẫu TTS (mã $errorCode).") }
+                            }
                         }
                     })
-                    mainHandler.post { onReady() }
-                } else {
-                    mainHandler.post { onInitError("Thiết bị chưa sẵn sàng bộ đọc Text-to-Speech.") }
+                }
+                val queued: List<Pair<() -> Unit, (String) -> Unit>>
+                synchronized(initLock) {
+                    isReady = succeeded
+                    isInitializing = false
+                    if (!succeeded) {
+                        tts = null
+                    }
+                    queued = pendingInitCallbacks.toList()
+                    pendingInitCallbacks.clear()
+                }
+                mainHandler.post {
+                    queued.forEach { (readyCb, errCb) ->
+                        if (succeeded) {
+                            readyCb()
+                        } else {
+                            errCb("Thiết bị chưa sẵn sàng bộ đọc Text-to-Speech.")
+                        }
+                    }
                 }
             }
         }
@@ -153,9 +238,11 @@ class TtsManager @Inject constructor(
                     engine.language = accent.locale
                 }
                 engine.setSpeechRate(speechRate)
+                requestSpeechFocus()
                 val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
                 if (result == TextToSpeech.ERROR) {
                     completionCallbacks.remove(utteranceId)
+                    abandonSpeechFocus()
                     onError?.invoke("Không thể phát giọng mẫu TTS.")
                 }
             },
@@ -166,13 +253,19 @@ class TtsManager @Inject constructor(
     fun stop() {
         completionCallbacks.clear()
         runCatching { tts?.stop() }
+        abandonSpeechFocus()
     }
 
     fun shutdown() {
         completionCallbacks.clear()
+        synchronized(initLock) {
+            pendingInitCallbacks.clear()
+            isInitializing = false
+            isReady = false
+        }
         runCatching { tts?.stop() }
         runCatching { tts?.shutdown() }
         tts = null
-        isReady = false
+        abandonSpeechFocus()
     }
 }

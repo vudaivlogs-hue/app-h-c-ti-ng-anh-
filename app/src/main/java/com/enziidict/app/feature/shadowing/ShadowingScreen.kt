@@ -5,13 +5,10 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,7 +35,6 @@ import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Hearing
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
@@ -46,7 +42,6 @@ import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -75,13 +70,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -89,18 +79,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.enziidict.app.core.audio.DetailedPronunciationResult
 import com.enziidict.app.core.audio.TtsAccent
-import com.enziidict.app.core.audio.WordMatchStatus
-import com.enziidict.app.core.network.ShadowingAiFeedback
 import com.enziidict.app.ui.components.BentoCard
 import com.enziidict.app.ui.components.DuiMascotView
+import com.enziidict.app.ui.components.MascotAction
 import com.enziidict.app.ui.components.MascotMood
+import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
-import com.enziidict.app.ui.components.StructuredSpeakingFeedbackCard
 import com.enziidict.app.ui.components.rememberEnziiHaptics
-import java.util.Locale
-import kotlin.math.abs
 
 private enum class PendingMicAction {
     NONE,
@@ -131,7 +117,6 @@ fun ShadowingScreen(
         }
     }
 
-    // Strict lifecycle cleanup: release MediaRecorder, MediaPlayer, SpeechRecognizer & TTS
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
@@ -209,7 +194,6 @@ fun ShadowingScreen(
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 1. Quick Topic Selector
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "Chủ đề luyện nhanh",
@@ -254,7 +238,6 @@ fun ShadowingScreen(
                 }
             }
 
-            // Progress Log Strip for this sentence
             state.practiceLog?.let { log ->
                 PracticeProgressCard(
                     log = log,
@@ -265,7 +248,6 @@ fun ShadowingScreen(
                 )
             }
 
-            // Mascot Companion Strip reacting to listening / recording / scoring
             val shadowingScore = state.aiFeedback?.fluencyScore ?: state.wordDiffResult?.scorePercent ?: 0
             val shadowingFocused = state.isPlayingModel ||
                 state.isRecording ||
@@ -277,6 +259,13 @@ fun ShadowingScreen(
                 shadowingScore >= 75 -> MascotMood.HAPPY
                 else -> MascotMood.INQUISITIVE
             }
+            val shadowingAction = when {
+                state.isPlayingModel || state.isComparingSequence -> MascotAction.LISTEN_GROOVE
+                state.isRecording || state.isSpeechListening -> MascotAction.TALKING_SPEAK
+                shadowingScore >= 75 -> MascotAction.CELEBRATE_JUMP
+                shadowingScore in 1..74 -> MascotAction.WRONG_OOPS
+                else -> MascotAction.STUDY_START
+            }
             val shadowingBubble = when {
                 state.isRecording || state.isSpeechListening -> "Chú Dúi đang tập trung lắng nghe bạn đọc..."
                 state.isPlayingModel -> "Lắng nghe ngữ điệu mẫu thật kỹ nhé!"
@@ -286,13 +275,17 @@ fun ShadowingScreen(
                 else -> "Nghe mẫu từng cụm rồi đọc nhại theo chú Dúi nào!"
             }
             DuiMascotView(
-                state = MascotState(mood = shadowingMood),
+                state = MascotState(
+                    mood = shadowingMood,
+                    motionLevel = if (shadowingScore >= 75) MascotMotionLevel.EXPRESSIVE else MascotMotionLevel.STANDARD,
+                    action = shadowingAction,
+                    actionTriggerKey = if (shadowingScore > 0) shadowingScore else 1
+                ),
                 size = 64.dp,
                 messageBubble = shadowingBubble,
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // 2. Hero Sentence & Rhythm Chunks Card
             BentoCard(
                 modifier = Modifier.fillMaxWidth(),
                 cornerRadius = 24.dp
@@ -396,7 +389,6 @@ fun ShadowingScreen(
                 }
             }
 
-            // 3. Model Audio Controls Card
             BentoCard(
                 modifier = Modifier.fillMaxWidth(),
                 cornerRadius = 22.dp
@@ -504,7 +496,6 @@ fun ShadowingScreen(
                 }
             }
 
-            // 4. Record & Playback Comparison Card
             BentoCard(
                 modifier = Modifier.fillMaxWidth(),
                 cornerRadius = 22.dp,
@@ -687,7 +678,6 @@ fun ShadowingScreen(
                 }
             }
 
-            // 5. AI Pronunciation Coach & Word-by-Word Comparison Card
             BentoCard(
                 modifier = Modifier.fillMaxWidth(),
                 cornerRadius = 22.dp
@@ -853,7 +843,6 @@ fun ShadowingScreen(
                 }
             }
 
-            // Status / Error feedback
             val activeError = micDeniedError ?: state.errorMessage
             if (activeError != null) {
                 Card(
@@ -885,233 +874,4 @@ fun ShadowingScreen(
             Spacer(modifier = Modifier.height(10.dp))
         }
     }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PracticeProgressCard(
-    log: ShadowingPracticeLog,
-    onTapTrickyWord: (String) -> Unit
-) {
-    BentoCard(
-        modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 18.dp,
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Default.History,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Tiến bộ câu này (${log.attemptsCount} lần thử)",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Text(
-                    text = "Gần nhất: ${log.lastScore} • Cao nhất: ${log.bestScore}/100",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            if (log.trickyWords.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = "Từ hay vấp:",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
-                    log.trickyWords.forEach { w ->
-                        AssistChip(
-                            onClick = { onTapTrickyWord(w) },
-                            label = { Text(w) }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun WordDiffHighlightSection(
-    result: DetailedPronunciationResult,
-    recognizedTranscript: String,
-    onTapWord: (String) -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Đối chiếu từng từ (chạm từ để nghe lại)",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.primaryContainer
-            ) {
-                Text(
-                    text = "Khớp ${result.scorePercent}%",
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-        }
-
-        // Color legend
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("● Đúng", style = MaterialTheme.typography.labelSmall, color = Color(0xFF15803D))
-            Text("● Đọc lệch", style = MaterialTheme.typography.labelSmall, color = Color(0xFFB45309))
-            Text("● Bỏ sót", style = MaterialTheme.typography.labelSmall, color = Color(0xFFB91C1C))
-        }
-
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            result.wordMatches.forEach { match ->
-                val (bg, fg, deco) = when (match.status) {
-                    WordMatchStatus.CORRECT -> Triple(
-                        Color(0xFFD8F5E3),
-                        Color(0xFF0D6832),
-                        TextDecoration.None
-                    )
-                    WordMatchStatus.MISPRONOUNCED -> Triple(
-                        Color(0xFFFEF3C7),
-                        Color(0xFF92400E),
-                        TextDecoration.Underline
-                    )
-                    WordMatchStatus.MISSED -> Triple(
-                        Color(0xFFFEE2E2),
-                        Color(0xFF991B1B),
-                        TextDecoration.LineThrough
-                    )
-                }
-
-                Surface(
-                    onClick = { onTapWord(match.normalizedWord) },
-                    shape = RoundedCornerShape(10.dp),
-                    color = bg
-                ) {
-                    Text(
-                        text = match.displayWord,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = fg,
-                        textDecoration = deco
-                    )
-                }
-            }
-        }
-
-        if (recognizedTranscript.isNotBlank()) {
-            Text(
-                text = "Nhận diện được: \"$recognizedTranscript\"",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun AiPronunciationFeedbackSection(
-    feedback: ShadowingAiFeedback,
-    targetSentence: String,
-    onPlaySample: (String) -> Unit,
-    onRetrySentence: () -> Unit,
-    onNextSentence: () -> Unit
-) {
-    val goodItems = feedback.whatWentWell.ifEmpty {
-        listOfNotNull(feedback.summaryVi.takeIf { it.isNotBlank() })
-    }
-    val improveItems = feedback.needsImprovement.ifEmpty {
-        (feedback.stressNotes + feedback.linkingAndRhythmTips).distinct()
-    }
-    val retryTip = feedback.naturalRetryTipVi.ifBlank {
-        feedback.linkingAndRhythmTips.firstOrNull().orEmpty().ifBlank { feedback.summaryVi }
-    }
-    val samplePhrase = feedback.sampleRepeatPhrase.ifBlank { targetSentence }
-
-    StructuredSpeakingFeedbackCard(
-        title = "Phản hồi sửa lỗi Shadowing AI",
-        score = feedback.fluencyScore,
-        whatWentWell = goodItems,
-        needsImprovement = improveItems,
-        naturalRetryTipVi = retryTip,
-        sampleRepeatPhrase = samplePhrase,
-        onPlaySample = onPlaySample,
-        onRetrySentence = onRetrySentence,
-        onNextSentence = onNextSentence
-    )
-}
-
-@Composable
-private fun RecordingWaveBar(
-    amplitude: Float,
-    barColor: Color,
-    modifier: Modifier = Modifier
-) {
-    val smooth by animateFloatAsState(
-        targetValue = amplitude.coerceIn(0.08f, 1f),
-        animationSpec = tween(durationMillis = 75),
-        label = "shadowing_rec_wave"
-    )
-
-    Canvas(modifier = modifier) {
-        val bars = 17
-        val center = bars / 2
-        val gap = 6.dp.toPx()
-        val width = ((size.width - gap * (bars - 1)) / bars).coerceAtLeast(3f)
-        val maxH = size.height
-
-        for (i in 0 until bars) {
-            val falloff = 1f - (abs(i - center).toFloat() / (center + 1).toFloat())
-            val h = (maxH * (0.2f + 0.8f * falloff) * smooth).coerceIn(5.dp.toPx(), maxH)
-            val left = i * (width + gap)
-            val top = (maxH - h) / 2f
-            drawRoundRect(
-                color = barColor,
-                topLeft = Offset(left, top),
-                size = Size(width, h),
-                cornerRadius = CornerRadius(width / 2f, width / 2f)
-            )
-        }
-    }
-}
-
-private fun formatRecordMillis(ms: Long): String {
-    val totalSec = (ms / 1000L).toInt()
-    val mins = totalSec / 60
-    val secs = totalSec % 60
-    return String.format(Locale.US, "%02d:%02d", mins, secs)
 }

@@ -62,6 +62,7 @@ import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.MascotMood
 import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.components.rememberEnziiHaptics
+import com.enziidict.app.ui.theme.EnziiTheme
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -137,11 +138,12 @@ fun FocusLockScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // 1. Live Status + Master Switch Card
+            val semantic = EnziiTheme.semanticColors
             BentoCard(
                 modifier = Modifier.fillMaxWidth(),
                 cornerRadius = 22.dp,
                 containerColor = when (state.evaluation.status) {
-                    FocusLockStatus.UNLOCKED_BY_GOAL -> Color(0xFFD5F2DC)
+                    FocusLockStatus.UNLOCKED_BY_GOAL -> semantic.successContainer
                     FocusLockStatus.LOCKING -> MaterialTheme.colorScheme.primaryContainer
                     FocusLockStatus.EMERGENCY_UNLOCKED -> MaterialTheme.colorScheme.tertiaryContainer
                     FocusLockStatus.DISABLED -> MaterialTheme.colorScheme.surface
@@ -234,12 +236,13 @@ fun FocusLockScreen(
                                 fontWeight = FontWeight.Bold
                             )
                         }
+                        val semanticPerms = EnziiTheme.semanticColors
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = if (essentialGrantedCount == 3) {
-                                Color(0xFFDCFCE7)
+                                semanticPerms.successContainer
                             } else {
-                                Color(0xFFFEE2E2)
+                                semanticPerms.errorSoftContainer
                             }
                         ) {
                             Text(
@@ -248,9 +251,9 @@ fun FocusLockScreen(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = if (essentialGrantedCount == 3) {
-                                    Color(0xFF16A34A)
+                                    semanticPerms.onSuccessContainer
                                 } else {
-                                    Color(0xFFDC2626)
+                                    semanticPerms.onErrorSoftContainer
                                 }
                             )
                         }
@@ -258,7 +261,7 @@ fun FocusLockScreen(
 
                     PermissionStatusRow(
                         title = "1. Quyền Trợ năng (Accessibility)",
-                        subtitle = "Bắt buộc để khóa ngay lập tức TikTok/Facebook kể cả khi vuốt tắt Enzii Dict khỏi đa nhiệm.",
+                        subtitle = "Chặn app tức thì kể cả khi đóng nền",
                         granted = state.hasAccessibilityPermission,
                         buttonLabel = "Bật Trợ năng",
                         onOpenSettings = { FocusLockPermissions.openAccessibilitySettings(context) }
@@ -268,7 +271,7 @@ fun FocusLockScreen(
 
                     PermissionStatusRow(
                         title = "2. Hiển thị trên ứng dụng khác",
-                        subtitle = "Cho phép bật màn hình khóa chú Dúi đè lên ứng dụng giải trí từ chạy nền.",
+                        subtitle = "Hiện màn hình khóa chú Dúi",
                         granted = state.hasOverlayPermission,
                         buttonLabel = "Cấp Overlay",
                         onOpenSettings = { FocusLockPermissions.openOverlaySettings(context) }
@@ -278,7 +281,7 @@ fun FocusLockScreen(
 
                     PermissionStatusRow(
                         title = "3. Không hạn chế pin (Battery)",
-                        subtitle = "Giữ dịch vụ khóa bền bỉ 24/7, tránh bị hệ điều hành đưa vào chế độ ngủ.",
+                        subtitle = "Giữ dịch vụ khóa chạy ổn định",
                         granted = state.hasBatteryOptimizationIgnored,
                         buttonLabel = "Tắt tối ưu pin",
                         onOpenSettings = { FocusLockPermissions.openBatteryOptimizationSettings(context) }
@@ -288,7 +291,7 @@ fun FocusLockScreen(
 
                     PermissionStatusRow(
                         title = "Dự phòng: Thống kê sử dụng (Usage)",
-                        subtitle = "Lớp giám sát bổ sung + watchdog nếu Trợ năng bị hệ thống tạm dừng.",
+                        subtitle = "Lớp giám sát bổ sung khi cần",
                         granted = state.hasUsagePermission,
                         buttonLabel = "Cấp Usage",
                         onOpenSettings = { FocusLockPermissions.openUsageStatsSettings(context) }
@@ -428,7 +431,7 @@ fun FocusLockScreen(
                         )
                     }
                     Text(
-                        text = "Hôm nay đã dùng ${state.evaluation.emergencyUsedToday}/${state.evaluation.maxEmergencyPerDay} lượt (tự đặt lại lúc 00:00).",
+                        text = "Hôm nay: ${state.evaluation.emergencyUsedToday}/${state.evaluation.maxEmergencyPerDay} lượt (reset lúc 00:00)",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -612,33 +615,35 @@ private fun PermissionStatusRow(
         }
         Spacer(modifier = Modifier.width(8.dp))
         if (granted) {
+            val semantic = EnziiTheme.semanticColors
             Surface(
                 shape = RoundedCornerShape(50),
-                color = Color(0xFFDCFCE7)
+                color = semantic.successContainer
             ) {
                 Text(
                     text = "Đã cấp",
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF16A34A)
+                    color = semantic.onSuccessContainer
                 )
             }
         } else {
+            val semantic = EnziiTheme.semanticColors
             Column(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = Color(0xFFFEE2E2)
+                    color = semantic.errorSoftContainer
                 ) {
                     Text(
                         text = "Chưa cấp",
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFDC2626)
+                        color = semantic.onErrorSoftContainer
                     )
                 }
                 OutlinedButton(

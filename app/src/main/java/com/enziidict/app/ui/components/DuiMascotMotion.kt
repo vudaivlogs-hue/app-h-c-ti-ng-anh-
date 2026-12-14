@@ -10,7 +10,7 @@ import kotlin.math.sin
 
 enum class MascotVisualStyle(val labelVi: String) {
     VECTOR_ANIMATED("Hoạt hình 2D"),
-    ILLUSTRATED("Ảnh vẽ");
+    ILLUSTRATED("Dúi 3D tách nền");
 
     companion object {
         fun fromRaw(raw: String?): MascotVisualStyle =
@@ -28,6 +28,253 @@ enum class MascotMotionLevel {
     STANDARD,
     EXPRESSIVE
 }
+
+enum class MascotAction(
+    val labelVi: String,
+    val isOneShot: Boolean,
+    val durationMs: Int
+) {
+    IDLE("Thư giãn", false, 0),
+    WELCOME_WAVE("Chào mừng", true, 1350),
+    CELEBRATE_JUMP("Nhảy ăn mừng", true, 1200),
+    STUDY_START("Vào học", true, 1100),
+    LISTEN_GROOVE("Nghe nhịp", false, 0),
+    EXAM_CHEER("Cổ vũ thi", true, 1200),
+    THINKING_PEEK("Suy nghĩ", false, 0),
+    WRONG_OOPS("Ối, thử lại", true, 950),
+    TALKING_SPEAK("Đang nói", false, 0),
+    SLEEPY_YAWN("Buồn ngủ", false, 0)
+}
+
+@Immutable
+data class MascotActionTransform(
+    val translationXFraction: Float = 0f,
+    val translationYFraction: Float = 0f,
+    val rotationDeg: Float = 0f,
+    val scaleX: Float = 1f,
+    val scaleY: Float = 1f,
+    val shadowScale: Float = 1f,
+    val shadowAlpha: Float = 1f,
+    val particleBurst: Float = 0f
+)
+
+object MascotActionChoreography {
+
+    fun evaluate(
+        action: MascotAction,
+        progress: Float,
+        wavePhase: Float,
+        level: MascotMotionLevel
+    ): MascotActionTransform {
+        if (level == MascotMotionLevel.OFF || action == MascotAction.IDLE) {
+            return MascotActionTransform()
+        }
+        val scale = when (level) {
+            MascotMotionLevel.OFF -> 0f
+            MascotMotionLevel.SUBTLE -> 0.42f
+            MascotMotionLevel.STANDARD -> 0.84f
+            MascotMotionLevel.EXPRESSIVE -> 1.0f
+        }
+        val p = progress.coerceIn(0f, 1f)
+        val w = wavePhase.coerceIn(0f, 1f) * 2f * PI.toFloat()
+
+        return when (action) {
+            MascotAction.IDLE -> MascotActionTransform()
+
+            MascotAction.WELCOME_WAVE -> {
+                val hop = when {
+                    p < 0.14f -> 0.022f * (p / 0.14f)
+                    p < 0.48f -> {
+                        val t = (p - 0.14f) / 0.34f
+                        -0.115f * sin(t * PI.toFloat())
+                    }
+                    p < 0.64f -> {
+                        val t = (p - 0.48f) / 0.16f
+                        0.018f * sin(t * PI.toFloat())
+                    }
+                    else -> 0f
+                }
+                val sx = when {
+                    p < 0.14f -> 1f + 0.09f * (p / 0.14f)
+                    p < 0.48f -> 1f - 0.055f * sin(((p - 0.14f) / 0.34f) * PI.toFloat())
+                    p < 0.64f -> 1f + 0.06f * sin(((p - 0.48f) / 0.16f) * PI.toFloat())
+                    else -> 1f
+                }
+                val sy = when {
+                    p < 0.14f -> 1f - 0.085f * (p / 0.14f)
+                    p < 0.48f -> 1f + 0.075f * sin(((p - 0.14f) / 0.34f) * PI.toFloat())
+                    p < 0.64f -> 1f - 0.055f * sin(((p - 0.48f) / 0.16f) * PI.toFloat())
+                    else -> 1f
+                }
+                val waveTilt = sin(p * 6f * PI.toFloat()) * (1f - p * 0.3f) * 6.5f
+                val lift = (-hop).coerceAtLeast(0f)
+                MascotActionTransform(
+                    translationYFraction = hop * scale,
+                    rotationDeg = waveTilt * scale,
+                    scaleX = 1f + (sx - 1f) * scale,
+                    scaleY = 1f + (sy - 1f) * scale,
+                    shadowScale = (1f - lift * 2.4f * scale).coerceIn(0.62f, 1.06f),
+                    shadowAlpha = (1f - lift * 2.8f * scale).coerceIn(0.45f, 1f),
+                    particleBurst = sin(p * PI.toFloat()).coerceIn(0f, 1f) * scale
+                )
+            }
+
+            MascotAction.CELEBRATE_JUMP -> {
+                // 4-phase Duolingo jump: anticipation squash -> high air leap -> landing squash -> settle
+                val (ty, sx, sy, rot, burst) = when {
+                    p < 0.18f -> {
+                        val t = p / 0.18f
+                        val ease = sin(t * (PI.toFloat() / 2f))
+                        Quintuple(0.03f * ease, 1f + 0.11f * ease, 1f - 0.11f * ease, -3f * ease, 0.15f * ease)
+                    }
+                    p < 0.58f -> {
+                        val t = (p - 0.18f) / 0.40f
+                        val arc = sin(t * PI.toFloat())
+                        Quintuple(
+                            -0.165f * arc,
+                            1f - 0.065f * arc,
+                            1f + 0.095f * arc,
+                            7f * sin(t * 2f * PI.toFloat()),
+                            0.35f + 0.65f * arc
+                        )
+                    }
+                    p < 0.82f -> {
+                        val t = (p - 0.58f) / 0.24f
+                        val land = sin(t * PI.toFloat())
+                        Quintuple(0.026f * land, 1f + 0.10f * land, 1f - 0.095f * land, -3.5f * land, (1f - t) * 0.65f)
+                    }
+                    else -> {
+                        val t = (p - 0.82f) / 0.18f
+                        val settle = sin(t * PI.toFloat())
+                        Quintuple(-0.022f * settle, 1f - 0.02f * settle, 1f + 0.02f * settle, 2f * settle, (1f - t) * 0.2f)
+                    }
+                }
+                val lift = (-ty).coerceAtLeast(0f)
+                MascotActionTransform(
+                    translationYFraction = ty * scale,
+                    rotationDeg = rot * scale,
+                    scaleX = 1f + (sx - 1f) * scale,
+                    scaleY = 1f + (sy - 1f) * scale,
+                    shadowScale = (1f - lift * 2.1f * scale).coerceIn(0.55f, 1.08f),
+                    shadowAlpha = (1f - lift * 2.6f * scale).coerceIn(0.38f, 1f),
+                    particleBurst = (burst * scale).coerceIn(0f, 1f)
+                )
+            }
+
+            MascotAction.STUDY_START -> {
+                val pulse = sin(p * 2f * PI.toFloat())
+                val envelope = sin(p * PI.toFloat())
+                val ty = -0.075f * abs(pulse) * envelope
+                MascotActionTransform(
+                    translationYFraction = ty * scale,
+                    rotationDeg = 4.5f * sin(p * 3f * PI.toFloat()) * scale,
+                    scaleX = 1f - 0.03f * envelope * scale,
+                    scaleY = 1f + 0.045f * envelope * scale,
+                    shadowScale = (1f - (-ty) * 1.9f * scale).coerceIn(0.75f, 1.03f),
+                    shadowAlpha = (1f - (-ty) * 2.2f * scale).coerceIn(0.62f, 1f),
+                    particleBurst = 0.65f * envelope * scale
+                )
+            }
+
+            MascotAction.LISTEN_GROOVE -> {
+                val groove = sin(w)
+                val beat = abs(sin(w * 2f))
+                MascotActionTransform(
+                    translationXFraction = 0.024f * groove * scale,
+                    translationYFraction = -0.035f * beat * scale,
+                    rotationDeg = 6.2f * groove * scale,
+                    scaleX = 1f + 0.028f * (1f - beat) * scale,
+                    scaleY = 1f - 0.022f * (1f - beat) * scale,
+                    shadowScale = (1f - 0.08f * beat * scale).coerceIn(0.84f, 1.02f),
+                    shadowAlpha = (1f - 0.14f * beat * scale).coerceIn(0.78f, 1f),
+                    particleBurst = (0.55f + 0.45f * beat) * scale
+                )
+            }
+
+            MascotAction.EXAM_CHEER -> {
+                // Double confident pump hop
+                val hop1 = if (p < 0.45f) sin((p / 0.45f) * PI.toFloat()) else 0f
+                val hop2 = if (p in 0.42f..0.90f) sin(((p - 0.42f) / 0.48f) * PI.toFloat()) else 0f
+                val arc = maxOf(hop1 * 0.82f, hop2)
+                val squash = if (p in 0.36f..0.50f) sin(((p - 0.36f) / 0.14f) * PI.toFloat()) else 0f
+                MascotActionTransform(
+                    translationYFraction = (-0.11f * arc + 0.02f * squash) * scale,
+                    rotationDeg = (if (p < 0.45f) -5f * hop1 else 5f * hop2) * scale,
+                    scaleX = 1f + (0.075f * squash - 0.04f * arc) * scale,
+                    scaleY = 1f + (-0.075f * squash + 0.06f * arc) * scale,
+                    shadowScale = (1f - 0.25f * arc * scale).coerceIn(0.65f, 1.05f),
+                    shadowAlpha = (1f - 0.32f * arc * scale).coerceIn(0.50f, 1f),
+                    particleBurst = arc * scale
+                )
+            }
+
+            MascotAction.THINKING_PEEK -> {
+                val sway = sin(w)
+                MascotActionTransform(
+                    translationXFraction = 0.02f * sway * scale,
+                    translationYFraction = -0.022f * (0.5f + 0.5f * sway) * scale,
+                    rotationDeg = (-6.5f + 5.5f * (0.5f + 0.5f * sway)) * scale,
+                    scaleX = 1f,
+                    scaleY = 1f + 0.02f * (0.5f + 0.5f * sway) * scale,
+                    shadowScale = 0.96f,
+                    shadowAlpha = 0.94f,
+                    particleBurst = 0.7f * scale
+                )
+            }
+
+            MascotAction.WRONG_OOPS -> {
+                // Cute horizontal shake followed by a supportive nod
+                val shakeEnv = if (p < 0.72f) sin((p / 0.72f) * PI.toFloat()) else 0f
+                val shakeWave = sin(p * 5f * PI.toFloat()) * shakeEnv
+                val recoverNod = if (p >= 0.72f) sin(((p - 0.72f) / 0.28f) * PI.toFloat()) else 0f
+                MascotActionTransform(
+                    translationXFraction = 0.085f * shakeWave * scale,
+                    translationYFraction = 0.025f * shakeEnv * scale - 0.025f * recoverNod * scale,
+                    rotationDeg = (8f * shakeWave) * scale,
+                    scaleX = 1f + 0.04f * shakeEnv * scale,
+                    scaleY = 1f - 0.045f * shakeEnv * scale,
+                    shadowScale = 1.03f,
+                    shadowAlpha = 0.95f,
+                    particleBurst = shakeEnv * scale
+                )
+            }
+
+            MascotAction.TALKING_SPEAK -> {
+                val beat = abs(sin(w * 2f))
+                MascotActionTransform(
+                    translationYFraction = -0.026f * beat * scale,
+                    rotationDeg = 3.2f * sin(w) * scale,
+                    scaleX = 1f - 0.018f * beat * scale,
+                    scaleY = 1f + 0.028f * beat * scale,
+                    shadowScale = 0.95f,
+                    shadowAlpha = 0.92f,
+                    particleBurst = 0.45f * scale
+                )
+            }
+
+            MascotAction.SLEEPY_YAWN -> {
+                val breath = 0.5f + 0.5f * sin(w)
+                MascotActionTransform(
+                    translationYFraction = 0.012f * breath * scale,
+                    rotationDeg = (-4.5f + 2.5f * breath) * scale,
+                    scaleX = 1f + 0.032f * breath * scale,
+                    scaleY = 1f - 0.024f * breath * scale,
+                    shadowScale = 1.04f,
+                    shadowAlpha = 0.96f,
+                    particleBurst = 0.75f * scale
+                )
+            }
+        }
+    }
+}
+
+private data class Quintuple(
+    val first: Float,
+    val second: Float,
+    val third: Float,
+    val fourth: Float,
+    val fifth: Float
+)
 
 @Immutable
 data class DuiRigPose(
@@ -50,7 +297,15 @@ data class DuiRigPose(
     val showHeadphones: Boolean = false,
     val showCuriousMark: Boolean = false,
     val showSleepZzz: Boolean = false,
-    val showSparkles: Boolean = false
+    val showSparkles: Boolean = false,
+    val bodyOffsetXFraction: Float = 0f,
+    val sparkleEyes: Boolean = false,
+    val showBookProp: Boolean = false,
+    val showMagnifierProp: Boolean = false,
+    val showTrophyStarProp: Boolean = false,
+    val showMusicNotes: Boolean = false,
+    val showSweatDrop: Boolean = false,
+    val confettiProgress: Float = 0f
 )
 
 object DuiRigPoseCalculator {
@@ -61,7 +316,9 @@ object DuiRigPoseCalculator {
         wavePhase: Float,
         blinkProgress: Float,
         tapBurst: Float,
-        speakingAmplitude: Float
+        speakingAmplitude: Float,
+        action: MascotAction = MascotAction.IDLE,
+        actionProgress: Float = 0f
     ): DuiRigPose {
         val phaseRad = wavePhase.coerceIn(0f, 1f) * 2f * PI.toFloat()
         val s1 = sin(phaseRad)
@@ -75,12 +332,15 @@ object DuiRigPoseCalculator {
         val voice = speakingAmplitude.coerceIn(0f, 1f)
         if (level == MascotMotionLevel.OFF) {
             return DuiRigPose(
-                eyelidCover = if (mood == MascotMood.SLEEPY) 0.78f else if (mood == MascotMood.FOCUSED) 0.16f else 0f,
+                eyelidCover = if (mood == MascotMood.SLEEPY || action == MascotAction.SLEEPY_YAWN) 0.78f else if (mood == MascotMood.FOCUSED) 0.16f else 0f,
                 pawsRaised = if (mood == MascotMood.HAPPY) 0.55f else 0f,
                 blushAlpha = if (mood == MascotMood.HAPPY) 0.75f else 0.5f,
                 mouthOpen = if (voice > 0.06f) (0.25f + 0.55f * voice).coerceIn(0f, 1f) else 0f,
-                showGlasses = mood == MascotMood.SMART,
-                showHeadphones = mood == MascotMood.FOCUSED
+                showGlasses = mood == MascotMood.SMART || action == MascotAction.EXAM_CHEER,
+                showHeadphones = mood == MascotMood.FOCUSED || action == MascotAction.LISTEN_GROOVE,
+                showBookProp = action == MascotAction.STUDY_START,
+                showMagnifierProp = action == MascotAction.THINKING_PEEK,
+                showTrophyStarProp = action == MascotAction.EXAM_CHEER
             )
         }
         val burst = tapBurst.coerceIn(0f, 1f)
@@ -190,25 +450,209 @@ object DuiRigPoseCalculator {
             )
         }
 
+        val p = actionProgress.coerceIn(0f, 1f)
+        val actTransform = MascotActionChoreography.evaluate(
+            action = action,
+            progress = p,
+            wavePhase = wavePhase,
+            level = level
+        )
+
+        val actionPose = when (action) {
+            MascotAction.IDLE -> basePose
+
+            MascotAction.WELCOME_WAVE -> {
+                val wave = sin(p * 6f * PI.toFloat())
+                basePose.copy(
+                    bodyBobFraction = actTransform.translationYFraction,
+                    bodySquashX = actTransform.scaleX,
+                    bodySquashY = actTransform.scaleY,
+                    headTiltDeg = (-6f + 10f * (0.5f + 0.5f * wave)) * motionScale,
+                    leftEarDeg = -10f * motionScale,
+                    rightEarDeg = (14f + 10f * wave) * motionScale,
+                    leftPawDeg = 12f * motionScale,
+                    rightPawDeg = (36f + 26f * wave) * motionScale.coerceAtLeast(0.5f),
+                    pawsRaised = 0.88f,
+                    eyelidCover = 0f,
+                    happyEyeArc = false,
+                    sparkleEyes = p in 0.10f..0.86f,
+                    blushAlpha = 0.86f,
+                    mouthOpen = (0.45f + 0.22f * abs(wave)) * motionScale.coerceAtLeast(0.5f),
+                    showSparkles = true,
+                    confettiProgress = sin(p * PI.toFloat()) * 0.65f
+                )
+            }
+
+            MascotAction.CELEBRATE_JUMP -> {
+                val inAir = p in 0.14f..0.78f
+                val arms = if (p < 0.16f) 0.2f else if (p < 0.80f) 1.0f else 0.72f
+                basePose.copy(
+                    bodyBobFraction = actTransform.translationYFraction,
+                    bodySquashX = actTransform.scaleX,
+                    bodySquashY = actTransform.scaleY,
+                    headTiltDeg = actTransform.rotationDeg,
+                    leftEarDeg = (-18f * actTransform.particleBurst) * motionScale,
+                    rightEarDeg = (18f * actTransform.particleBurst) * motionScale,
+                    leftPawDeg = (30f * arms) * motionScale.coerceAtLeast(0.6f),
+                    rightPawDeg = (-30f * arms) * motionScale.coerceAtLeast(0.6f),
+                    pawsRaised = arms,
+                    eyelidCover = 0f,
+                    happyEyeArc = p > 0.72f && p < 0.90f,
+                    sparkleEyes = inAir,
+                    blushAlpha = 0.92f,
+                    mouthOpen = if (inAir) 0.82f else 0.42f,
+                    showSparkles = true,
+                    showTrophyStarProp = p in 0.14f..0.88f,
+                    confettiProgress = p
+                )
+            }
+
+            MascotAction.STUDY_START -> {
+                val env = sin(p * PI.toFloat())
+                basePose.copy(
+                    bodyBobFraction = actTransform.translationYFraction,
+                    bodySquashX = actTransform.scaleX,
+                    bodySquashY = actTransform.scaleY,
+                    headTiltDeg = 5f * sin(p * 2f * PI.toFloat()) * motionScale,
+                    leftPawDeg = 18f * env * motionScale,
+                    rightPawDeg = 28f * motionScale.coerceAtLeast(0.5f),
+                    pawsRaised = 0.45f + 0.25f * env,
+                    blushAlpha = 0.7f,
+                    mouthOpen = 0.28f * env,
+                    showBookProp = true,
+                    showSparkles = env > 0.35f
+                )
+            }
+
+            MascotAction.LISTEN_GROOVE -> basePose.copy(
+                bodyOffsetXFraction = actTransform.translationXFraction,
+                bodyBobFraction = actTransform.translationYFraction,
+                bodySquashX = actTransform.scaleX,
+                bodySquashY = actTransform.scaleY,
+                headTiltDeg = 8.5f * s1 * motionScale,
+                leftEarDeg = -9f * s1 * motionScale,
+                rightEarDeg = 9f * s1 * motionScale,
+                leftPawDeg = 16f * s2 * motionScale,
+                rightPawDeg = -16f * s2 * motionScale,
+                pawsRaised = 0.42f,
+                eyelidCover = maxOf(blink, 0.14f),
+                mouthOpen = 0.12f,
+                showHeadphones = true,
+                showMusicNotes = level != MascotMotionLevel.OFF
+            )
+
+            MascotAction.EXAM_CHEER -> {
+                val env = sin(p * PI.toFloat())
+                val pump = abs(sin(p * 2f * PI.toFloat()))
+                basePose.copy(
+                    bodyBobFraction = actTransform.translationYFraction,
+                    bodySquashX = actTransform.scaleX,
+                    bodySquashY = actTransform.scaleY,
+                    headTiltDeg = actTransform.rotationDeg,
+                    leftEarDeg = -12f * pump * motionScale,
+                    rightEarDeg = 12f * pump * motionScale,
+                    leftPawDeg = (22f + 22f * pump) * motionScale.coerceAtLeast(0.5f),
+                    rightPawDeg = (-22f - 22f * pump) * motionScale.coerceAtLeast(0.5f),
+                    pawsRaised = 0.85f * env.coerceAtLeast(0.45f),
+                    sparkleEyes = pump > 0.45f,
+                    blushAlpha = 0.82f,
+                    mouthOpen = 0.48f * pump + 0.18f,
+                    showGlasses = true,
+                    showTrophyStarProp = true,
+                    showSparkles = true,
+                    confettiProgress = if (env > 0.3f) p else 0f
+                )
+            }
+
+            MascotAction.THINKING_PEEK -> basePose.copy(
+                bodyOffsetXFraction = actTransform.translationXFraction,
+                bodyBobFraction = actTransform.translationYFraction,
+                bodySquashX = actTransform.scaleX,
+                bodySquashY = actTransform.scaleY,
+                headTiltDeg = (-11f + 9f * (0.5f + 0.5f * s1)) * motionScale,
+                leftEarDeg = -6f * s1 * motionScale,
+                rightEarDeg = 12f * s1 * motionScale,
+                rightPawDeg = (30f + 8f * s2) * motionScale.coerceAtLeast(0.5f),
+                pawsRaised = 0.45f,
+                pupilOffsetX = 0.42f * s1 * motionScale,
+                pupilOffsetY = -0.25f * motionScale,
+                showMagnifierProp = true,
+                showCuriousMark = true
+            )
+
+            MascotAction.WRONG_OOPS -> {
+                val shakeEnv = if (p < 0.72f) sin((p / 0.72f) * PI.toFloat()) else 0f
+                basePose.copy(
+                    bodyOffsetXFraction = actTransform.translationXFraction,
+                    bodyBobFraction = actTransform.translationYFraction,
+                    bodySquashX = actTransform.scaleX,
+                    bodySquashY = actTransform.scaleY,
+                    headTiltDeg = actTransform.rotationDeg,
+                    leftEarDeg = -22f * shakeEnv * motionScale,
+                    rightEarDeg = 22f * shakeEnv * motionScale,
+                    leftPawDeg = -18f * shakeEnv * motionScale,
+                    rightPawDeg = 18f * shakeEnv * motionScale,
+                    pawsRaised = 0.25f * shakeEnv,
+                    eyelidCover = maxOf(blink, 0.34f * shakeEnv),
+                    pupilOffsetX = -0.35f * sin(p * 5f * PI.toFloat()) * shakeEnv,
+                    pupilOffsetY = 0.18f * shakeEnv,
+                    blushAlpha = 0.75f,
+                    mouthOpen = 0.22f * shakeEnv,
+                    showSweatDrop = shakeEnv > 0.25f,
+                    showCuriousMark = p >= 0.72f
+                )
+            }
+
+            MascotAction.TALKING_SPEAK -> {
+                val speakEnv = voice.coerceAtLeast(0.35f + 0.35f * abs(s2))
+                basePose.copy(
+                    bodyBobFraction = actTransform.translationYFraction,
+                    bodySquashX = actTransform.scaleX,
+                    bodySquashY = actTransform.scaleY,
+                    headTiltDeg = 4.5f * s1 * motionScale,
+                    leftPawDeg = 20f * s2 * motionScale,
+                    rightPawDeg = -14f * s1 * motionScale,
+                    pawsRaised = 0.48f,
+                    eyelidCover = blink,
+                    mouthOpen = (0.28f + 0.65f * speakEnv * (0.65f + 0.35f * abs(s2))).coerceIn(0f, 1f),
+                    showHeadphones = mood == MascotMood.FOCUSED
+                )
+            }
+
+            MascotAction.SLEEPY_YAWN -> {
+                val slow = 0.5f + 0.5f * s1
+                basePose.copy(
+                    bodyBobFraction = actTransform.translationYFraction,
+                    bodySquashX = actTransform.scaleX,
+                    bodySquashY = actTransform.scaleY,
+                    headTiltDeg = (-7f + 3f * slow) * motionScale,
+                    eyelidCover = maxOf(blink, 0.76f + 0.20f * slow),
+                    mouthOpen = if (s1 > 0.68f) 0.42f * motionScale else 0.08f,
+                    showSleepZzz = true
+                )
+            }
+        }
+
         val tapJump = -0.055f * burst
         val tapMouth = if (voice > 0.06f) {
             (0.2f + 0.75f * voice * (0.65f + 0.35f * abs(s2))).coerceIn(0f, 1f)
         } else {
-            maxOf(basePose.mouthOpen, 0.52f * burst)
+            maxOf(actionPose.mouthOpen, 0.52f * burst)
         }
 
-        return basePose.copy(
-            bodyBobFraction = (basePose.bodyBobFraction + tapJump).coerceIn(-0.11f, 0.04f),
-            bodySquashX = basePose.bodySquashX - (0.04f * burst),
-            bodySquashY = basePose.bodySquashY + (0.055f * burst),
-            leftEarDeg = basePose.leftEarDeg - (14f * burst),
-            rightEarDeg = basePose.rightEarDeg + (14f * burst),
-            leftPawDeg = basePose.leftPawDeg + (32f * burst),
-            rightPawDeg = basePose.rightPawDeg - (32f * burst),
-            pawsRaised = maxOf(basePose.pawsRaised, 0.9f * burst),
-            happyEyeArc = basePose.happyEyeArc || burst > 0.35f,
-            eyelidCover = if (burst > 0.35f) 0f else basePose.eyelidCover,
-            blushAlpha = (basePose.blushAlpha + 0.3f * burst).coerceIn(0f, 1f),
+        return actionPose.copy(
+            bodyBobFraction = (actionPose.bodyBobFraction + tapJump).coerceIn(-0.20f, 0.05f),
+            bodySquashX = actionPose.bodySquashX - (0.04f * burst),
+            bodySquashY = actionPose.bodySquashY + (0.055f * burst),
+            leftEarDeg = actionPose.leftEarDeg - (14f * burst),
+            rightEarDeg = actionPose.rightEarDeg + (14f * burst),
+            leftPawDeg = actionPose.leftPawDeg + (32f * burst),
+            rightPawDeg = actionPose.rightPawDeg - (32f * burst),
+            pawsRaised = maxOf(actionPose.pawsRaised, 0.9f * burst),
+            happyEyeArc = actionPose.happyEyeArc || burst > 0.35f,
+            sparkleEyes = actionPose.sparkleEyes || burst > 0.25f,
+            eyelidCover = if (burst > 0.35f) 0f else actionPose.eyelidCover,
+            blushAlpha = (actionPose.blushAlpha + 0.3f * burst).coerceIn(0f, 1f),
             mouthOpen = tapMouth
         )
     }
@@ -337,8 +781,54 @@ object MascotQuipCatalog {
         )
     )
 
+    private val quipsByAction: Map<MascotAction, List<String>> = mapOf(
+        MascotAction.WELCOME_WAVE to listOf(
+            "Chào bạn! Hôm nay mình cùng học thật vui nhé!",
+            "Chú Dúi có mặt đây! Bắt đầu bài học thôi nào!"
+        ),
+        MascotAction.CELEBRATE_JUMP to listOf(
+            "Xuất sắc quá đi! Dúi nhảy ăn mừng với bạn nè!",
+            "Chuẩn không cần chỉnh! Tiếp tục phong độ nha!"
+        ),
+        MascotAction.STUDY_START to listOf(
+            "Mở sổ ra nào! Từng bước nhỏ tạo bứt phá lớn!",
+            "Hôm nay mục tiêu nhẹ nhàng mà chắc kiến thức nhé!"
+        ),
+        MascotAction.LISTEN_GROOVE to listOf(
+            "Đeo tai nghe cùng Dúi bắt trọn từng âm điệu nhé!",
+            "Nghe kỹ nối âm và trọng âm trong câu nè!"
+        ),
+        MascotAction.EXAM_CHEER to listOf(
+            "Bình tĩnh, tự tin — Dúi tin bạn đạt band thật cao!",
+            "Sẵn sàng chinh phục đề thi cùng chú Dúi nha!"
+        ),
+        MascotAction.THINKING_PEEK to listOf(
+            "Hmm... để Dúi soi kỹ từ này cùng bạn nhé!",
+            "Tra cứu thật nhanh rồi lưu ngay vào bộ nhớ nào!"
+        ),
+        MascotAction.WRONG_OOPS to listOf(
+            "Suýt chút nữa thôi! Đọc gợi ý rồi thử lại nha!",
+            "Sai một câu để nhớ lâu gấp đôi — cố lên nào!"
+        ),
+        MascotAction.TALKING_SPEAK to listOf(
+            "Nói to rõ ràng lên nào, Dúi đang lắng nghe bạn!",
+            "Tuyệt! Cứ nói tự nhiên từng cụm nhịp một nhé!"
+        ),
+        MascotAction.SLEEPY_YAWN to listOf(
+            "Khò... Dúi hơi buồn ngủ rồi, ôn nhẹ vài phút nhé!",
+            "Nghỉ ngơi giữ sức rồi mai học tiếp thật sung nha!"
+        )
+    )
+
     fun quipFor(mood: MascotMood, tapCount: Int): String {
         val list = quipsByMood[mood] ?: quipsByMood.getValue(MascotMood.INQUISITIVE)
+        val idx = tapCount.coerceAtLeast(0) % list.size
+        return list[idx]
+    }
+
+    fun quipForAction(action: MascotAction, mood: MascotMood, tapCount: Int): String {
+        if (action == MascotAction.IDLE) return quipFor(mood, tapCount)
+        val list = quipsByAction[action] ?: return quipFor(mood, tapCount)
         val idx = tapCount.coerceAtLeast(0) % list.size
         return list[idx]
     }

@@ -11,6 +11,8 @@ import com.enziidict.app.core.network.GrammarAnalysisResult
 import com.enziidict.app.core.network.OfflineMlKitTranslator
 import com.enziidict.app.core.network.SecureApiKeyStore
 import com.enziidict.app.core.network.SettingsDataStore
+import com.enziidict.app.data.local.dao.HistoryDao
+import com.enziidict.app.data.local.entity.TranslationHistoryEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,7 +37,8 @@ data class TranslateUiState(
     val aiAnalysis: GrammarAnalysisResult? = null,
     val aiError: AiAnalysisError? = null,
     val hasApiKey: Boolean = false,
-    val selectedModel: String = GeminiModelPresets.FLASH_25
+    val selectedModel: String = GeminiModelPresets.FLASH_25,
+    val recentTranslations: List<TranslationHistoryEntity> = emptyList()
 )
 
 @HiltViewModel
@@ -44,6 +47,7 @@ class TranslateViewModel @Inject constructor(
     private val geminiGrammarService: GeminiGrammarService,
     private val secureApiKeyStore: SecureApiKeyStore,
     settingsDataStore: SettingsDataStore,
+    private val historyDao: HistoryDao,
     private val ttsManager: TtsManager
 ) : ViewModel() {
 
@@ -56,6 +60,7 @@ class TranslateViewModel @Inject constructor(
     private val aiAnalysisFlow = MutableStateFlow<GrammarAnalysisResult?>(null)
     private val aiErrorFlow = MutableStateFlow<AiAnalysisError?>(null)
 
+    @Suppress("UNCHECKED_CAST")
     val uiState: StateFlow<TranslateUiState> = combine(
         inputFlow,
         enToViFlow,
@@ -66,7 +71,8 @@ class TranslateViewModel @Inject constructor(
         aiAnalysisFlow,
         aiErrorFlow,
         secureApiKeyStore.apiKeyFlow,
-        settingsDataStore.settingsFlow
+        settingsDataStore.settingsFlow,
+        historyDao.observeRecentTranslations(20)
     ) { values ->
         val input = values[0] as String
         val enToVi = values[1] as Boolean
@@ -78,6 +84,7 @@ class TranslateViewModel @Inject constructor(
         val aiErr = values[7] as AiAnalysisError?
         val apiKey = values[8] as String
         val settings = values[9] as com.enziidict.app.core.network.UserSettings
+        val history = values[10] as List<TranslationHistoryEntity>
 
         TranslateUiState(
             inputText = input,
@@ -89,7 +96,8 @@ class TranslateViewModel @Inject constructor(
             aiAnalysis = aiResult,
             aiError = aiErr,
             hasApiKey = apiKey.isNotBlank(),
-            selectedModel = settings.geminiModel
+            selectedModel = settings.geminiModel,
+            recentTranslations = history
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TranslateUiState())
 
@@ -132,6 +140,12 @@ class TranslateViewModel @Inject constructor(
             isOfflineTranslatingFlow.value = false
             result.onSuccess { translated ->
                 offlineTranslationFlow.value = translated
+                recordTranslationHistory(
+                    sourceText = text,
+                    translatedText = translated,
+                    enToVi = enToViFlow.value,
+                    isAiAnalysis = false
+                )
             }.onFailure { err ->
                 offlineErrorFlow.value = err.message ?: "Không thể dịch offline lúc này."
             }
@@ -164,6 +178,12 @@ class TranslateViewModel @Inject constructor(
             ) {
                 is GrammarAnalysisOutcome.Success -> {
                     aiAnalysisFlow.value = outcome.analysis
+                    recordTranslationHistory(
+                        sourceText = text,
+                        translatedText = outcome.analysis.naturalTranslation,
+                        enToVi = enToViFlow.value,
+                        isAiAnalysis = true
+                    )
                 }
                 GrammarAnalysisOutcome.MissingApiKey -> {
                     aiErrorFlow.value = AiAnalysisError.MissingApiKey
@@ -181,5 +201,47 @@ class TranslateViewModel @Inject constructor(
 
     fun speakEnglish(text: String) {
         ttsManager.speak(text, TtsAccent.US, speechRate = 0.95f)
+    }
+
+    fun restoreTranslationHistory(item: TranslationHistoryEntity) {
+        inputFlow.value = item.sourceText
+        enToViFlow.value = item.enToVi
+        offlineTranslationFlow.value = item.translatedText
+        offlineErrorFlow.value = null
+        aiAnalysisFlow.value = null
+        aiErrorFlow.value = null
+    }
+
+    fun deleteTranslationHistory(id: Long) {
+        viewModelScope.launch {
+            historyDao.deleteTranslation(id)
+        }
+    }
+
+    fun clearTranslationHistory() {
+        viewModelScope.launch {
+            historyDao.clearTranslations()
+        }
+    }
+
+    private suspend fun recordTranslationHistory(
+        sourceText: String,
+        translatedText: String,
+        enToVi: Boolean,
+        isAiAnalysis: Boolean
+    ) {
+        val cleanedSource = sourceText.trim()
+        val cleanedTarget = translatedText.trim()
+        if (cleanedSource.isEmpty() || cleanedTarget.isEmpty()) return
+        historyDao.insertTranslation(
+            TranslationHistoryEntity(
+                sourceText = cleanedSource,
+                translatedText = cleanedTarget,
+                enToVi = enToVi,
+                isAiAnalysis = isAiAnalysis,
+                createdAt = System.currentTimeMillis()
+            )
+        )
+        historyDao.trimOldTranslations(40)
     }
 }

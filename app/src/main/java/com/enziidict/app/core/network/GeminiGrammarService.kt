@@ -84,8 +84,19 @@ class GeminiGrammarService(
     constructor(
         json: Json,
         modelCatalogService: GeminiModelCatalogService,
-        settingsDataStore: SettingsDataStore
-    ) : this(json, defaultHttpExecutor(), modelCatalogService, settingsDataStore)
+        settingsDataStore: SettingsDataStore,
+        baseHttpClient: OkHttpClient
+    ) : this(
+        json = json,
+        httpExecutor = baseHttpClient.newBuilder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .build()
+            .asGeminiPostExecutor(JSON_MEDIA_TYPE),
+        modelCatalogService = modelCatalogService,
+        settingsDataStore = settingsDataStore
+    )
 
     suspend fun analyze(
         text: String,
@@ -261,26 +272,5 @@ class GeminiGrammarService(
 
     companion object {
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
-
-        private fun defaultHttpExecutor(): GeminiHttpExecutor {
-            val client = OkHttpClient.Builder()
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(30, TimeUnit.SECONDS)
-                .writeTimeout(15, TimeUnit.SECONDS)
-                .build()
-
-            return GeminiHttpExecutor { url, jsonBody ->
-                val request = Request.Builder()
-                    .url(url)
-                    .post(jsonBody.toRequestBody(JSON_MEDIA_TYPE))
-                    .build()
-                client.newCall(request).execute().use { resp ->
-                    HttpPostResponse(
-                        statusCode = resp.code,
-                        body = resp.body?.string().orEmpty()
-                    )
-                }
-            }
-        }
     }
 }

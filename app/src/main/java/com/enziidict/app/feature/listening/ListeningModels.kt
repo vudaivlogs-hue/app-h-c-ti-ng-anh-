@@ -1,5 +1,6 @@
 package com.enziidict.app.feature.listening
 
+import com.enziidict.app.core.model.VocabPackLevel
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -30,6 +31,7 @@ data class ListeningLessonsRoot(
 data class ListeningLesson(
     val id: String,
     @SerialName("level_group") val levelGroup: String,
+    @SerialName("level_code") val levelCode: String = "",
     @SerialName("cefr_badge") val cefrBadge: String,
     @SerialName("topic_vi") val topicVi: String,
     @SerialName("title_en") val titleEn: String,
@@ -37,7 +39,25 @@ data class ListeningLesson(
     @SerialName("duration_label") val durationLabel: String = "",
     val lines: List<ListeningLine> = emptyList(),
     val questions: List<ListeningQuestion> = emptyList()
-)
+) {
+    val resolvedLevel: VocabPackLevel
+        get() = VocabPackLevel.fromCode(levelCode)
+            ?: VocabPackLevel.fromCode(cefrBadge)
+            ?: when {
+                id.contains("toeic", ignoreCase = true) -> VocabPackLevel.TOEIC
+                id.contains("ielts", ignoreCase = true) -> VocabPackLevel.IELTS
+                id.contains("_a1_") -> VocabPackLevel.A1
+                id.contains("_a2_") -> VocabPackLevel.A2
+                id.contains("_b1_") -> VocabPackLevel.B1
+                id.contains("_b2_") -> VocabPackLevel.B2
+                id.contains("_c1_") -> VocabPackLevel.C1
+                id.contains("_c2_") -> VocabPackLevel.C2
+                levelGroup == "A1_A2" -> VocabPackLevel.A1
+                levelGroup == "B1_B2" -> VocabPackLevel.B1
+                levelGroup == "C1_C2" -> VocabPackLevel.C1
+                else -> VocabPackLevel.IELTS
+            }
+}
 
 @Serializable
 data class ListeningLine(

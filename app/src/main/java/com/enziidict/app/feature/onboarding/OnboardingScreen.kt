@@ -276,7 +276,7 @@ private fun StepOneGoalTrack(
         fontWeight = FontWeight.ExtraBold
     )
     Text(
-        text = "Enzii Dict sẽ ưu tiên gợi ý chủ đề Flashcard & lộ trình sát trình độ này nhất trên Trang chủ.",
+        text = "Gợi ý chủ đề & đề thi sát trình độ của bạn",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -367,7 +367,7 @@ private fun StepTwoDailyCommitment(
         fontWeight = FontWeight.ExtraBold
     )
     Text(
-        text = "Chọn thời lượng vừa sức để duy trì chuỗi Streak đều đặn. Mục tiêu này sẽ đồng bộ với thanh tiến độ và Focus App Lock.",
+        text = "Đồng bộ tiến độ hằng ngày & Focus App Lock",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -469,7 +469,7 @@ private fun StepThreeFocusLock(
         fontWeight = FontWeight.ExtraBold
     )
     Text(
-        text = "Bật Focus App Lock để tạm khóa mạng xã hội/game cho tới khi bạn hoàn thành $selectedMinutes phút học hoặc $selectedCards thẻ ôn trong ngày.",
+        text = "Tạm khóa app xao nhãng tới khi xong $selectedMinutes phút hoặc $selectedCards thẻ",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

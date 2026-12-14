@@ -49,6 +49,7 @@ data class SettingsUiState(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val mascotAnimationsEnabled: Boolean = true,
     val mascotVisualStyle: MascotVisualStyle = MascotVisualStyle.VECTOR_ANIMATED,
+    val soundEffectsEnabled: Boolean = true,
     val isMlKitPackDownloaded: Boolean = false,
     val isMlKitBusy: Boolean = false,
     val statusMessage: String? = null,
@@ -179,6 +180,7 @@ class SettingsViewModel @Inject constructor(
             themeMode = settings.themeMode,
             mascotAnimationsEnabled = settings.mascotAnimationsEnabled,
             mascotVisualStyle = settings.mascotVisualStyle,
+            soundEffectsEnabled = settings.soundEffectsEnabled,
             isMlKitPackDownloaded = downloaded,
             isMlKitBusy = busy,
             statusMessage = status,
@@ -475,6 +477,17 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             settingsDataStore.saveMascotVisualStyle(style)
             statusMessageFlow.value = "Đã chọn kiểu linh vật chú Dúi: ${style.labelVi}."
+        }
+    }
+
+    fun setSoundEffectsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsDataStore.saveSoundEffectsEnabled(enabled)
+            statusMessageFlow.value = if (enabled) {
+                "Đã bật âm thanh phản hồi khi học."
+            } else {
+                "Đã tắt âm thanh phản hồi (SFX)."
+            }
         }
     }
 

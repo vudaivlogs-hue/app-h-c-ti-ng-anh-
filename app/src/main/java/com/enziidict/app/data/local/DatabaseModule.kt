@@ -6,12 +6,14 @@ import com.enziidict.app.data.local.dao.AchievementDao
 import com.enziidict.app.data.local.dao.DictionaryDao
 import com.enziidict.app.data.local.dao.ExamAttemptDao
 import com.enziidict.app.data.local.dao.FocusLockDao
+import com.enziidict.app.data.local.dao.HistoryDao
 import com.enziidict.app.data.local.dao.ReadingDao
 import com.enziidict.app.data.local.dao.SavedWordDao
 import com.enziidict.app.data.local.dao.SkillProgressDao
 import com.enziidict.app.data.local.dao.SpeakingDao
 import com.enziidict.app.data.local.dao.StudyProgressDao
 import com.enziidict.app.data.local.dao.WordFolderDao
+import com.enziidict.app.data.local.dao.WritingDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -47,7 +49,9 @@ object DatabaseModule {
                 EnziiDatabaseMigrations.MIGRATION_4_5,
                 EnziiDatabaseMigrations.MIGRATION_5_6,
                 EnziiDatabaseMigrations.MIGRATION_6_7,
-                EnziiDatabaseMigrations.MIGRATION_7_8
+                EnziiDatabaseMigrations.MIGRATION_7_8,
+                EnziiDatabaseMigrations.MIGRATION_8_9,
+                EnziiDatabaseMigrations.MIGRATION_9_10
             )
             .build()
     }
@@ -81,4 +85,10 @@ object DatabaseModule {
 
     @Provides
     fun provideSkillProgressDao(db: EnziiDatabase): SkillProgressDao = db.skillProgressDao()
+
+    @Provides
+    fun provideHistoryDao(db: EnziiDatabase): HistoryDao = db.historyDao()
+
+    @Provides
+    fun provideWritingDao(db: EnziiDatabase): WritingDao = db.writingDao()
 }

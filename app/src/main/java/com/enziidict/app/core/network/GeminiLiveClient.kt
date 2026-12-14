@@ -43,9 +43,10 @@ sealed interface GeminiLiveEvent {
 
 @Singleton
 class GeminiLiveClient @Inject constructor(
-    private val json: Json
+    private val json: Json,
+    baseHttpClient: OkHttpClient
 ) {
-    private val okHttpClient = OkHttpClient.Builder()
+    private val okHttpClient = baseHttpClient.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(0, TimeUnit.MILLISECONDS) // Keep WebSocket stream open
         .pingInterval(20, TimeUnit.SECONDS)

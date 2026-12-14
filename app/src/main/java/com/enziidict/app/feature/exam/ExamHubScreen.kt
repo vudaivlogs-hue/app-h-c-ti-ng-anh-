@@ -27,8 +27,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandLess
@@ -78,10 +78,13 @@ import com.enziidict.app.core.model.ExamTrack
 import com.enziidict.app.data.local.entity.ExamAttemptEntity
 import com.enziidict.app.ui.components.BentoCard
 import com.enziidict.app.ui.components.DuiMascotView
+import com.enziidict.app.ui.components.MascotAction
 import com.enziidict.app.ui.components.MascotLevel
 import com.enziidict.app.ui.components.MascotMood
+import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.components.rememberEnziiHaptics
+import com.enziidict.app.ui.theme.EnziiTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -326,7 +329,7 @@ fun ExamHubScreen(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Icon(
-                                        Icons.Default.Assignment,
+                                        Icons.AutoMirrored.Filled.Assignment,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.tertiary,
                                         modifier = Modifier.size(18.dp)
@@ -399,9 +402,12 @@ fun ExamHubScreen(
                                         state = MascotState(
                                             mood = if (state.selectedTrack.isHighLevel) MascotMood.SMART else MascotMood.INQUISITIVE,
                                             level = if (state.selectedTrack.isHighLevel) MascotLevel.ADVANCED else MascotLevel.INTERMEDIATE,
-                                            badgeOverride = state.selectedTrack.shortLabel
+                                            badgeOverride = state.selectedTrack.shortLabel,
+                                            motionLevel = MascotMotionLevel.EXPRESSIVE,
+                                            action = MascotAction.EXAM_CHEER,
+                                            actionTriggerKey = 1
                                         ),
-                                        size = 48.dp
+                                        size = 56.dp
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
@@ -550,8 +556,9 @@ private fun ExamCatalogRow(
 
 @Composable
 private fun StatusBadgePill(attempt: ExamAttemptEntity?) {
-    val bg = if (attempt != null) Color(0xFFD8F5E3) else MaterialTheme.colorScheme.surfaceVariant
-    val fg = if (attempt != null) Color(0xFF0D6832) else MaterialTheme.colorScheme.onSurfaceVariant
+    val semantic = EnziiTheme.semanticColors
+    val bg = if (attempt != null) semantic.successContainer else MaterialTheme.colorScheme.surfaceVariant
+    val fg = if (attempt != null) semantic.onSuccessContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         shape = RoundedCornerShape(50),
         color = bg
@@ -590,9 +597,11 @@ fun ExamInfoBottomSheet(
                     state = MascotState(
                         mood = if (config.track.isHighLevel) MascotMood.SMART else MascotMood.FOCUSED,
                         level = if (config.track.isHighLevel) MascotLevel.ADVANCED else MascotLevel.INTERMEDIATE,
-                        badgeOverride = config.track.shortLabel
+                        badgeOverride = config.track.shortLabel,
+                        action = MascotAction.STUDY_START,
+                        actionTriggerKey = 1
                     ),
-                    size = 54.dp
+                    size = 56.dp
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -660,22 +669,23 @@ fun ExamInfoBottomSheet(
             }
 
             latestAttempt?.let { prev ->
+                val semantic = EnziiTheme.semanticColors
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFFD8F5E3).copy(alpha = 0.7f)
+                    color = semantic.successContainer.copy(alpha = 0.8f)
                 ) {
                     Row(
                         modifier = Modifier.padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF0D6832), modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = semantic.onSuccessContainer, modifier = Modifier.size(18.dp))
                         Text(
                             text = "Lần làm gần nhất: ${prev.bandOrScoreLabel} (${prev.correctCount}/${prev.totalQuestions})",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF0D6832)
+                            color = semantic.onSuccessContainer
                         )
                     }
                 }
@@ -753,7 +763,7 @@ fun FullTestConfigDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Chọn hình thức thi đủ 4 kỹ năng chuẩn hoặc ghép các kỹ năng bạn muốn luyện hôm nay:",
+                    text = "Chọn thi đủ 4 kỹ năng hoặc ghép kỹ năng:",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

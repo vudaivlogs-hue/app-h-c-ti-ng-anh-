@@ -20,13 +20,16 @@ class EnziiApplication : Application(), Configuration.Provider, ImageLoaderFacto
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 
+    @Inject
+    lateinit var baseHttpClient: OkHttpClient
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
             .build()
 
     override fun newImageLoader(): ImageLoader {
-        val imageHttpClient = OkHttpClient.Builder()
+        val imageHttpClient = baseHttpClient.newBuilder()
             .addInterceptor { chain ->
                 val req = chain.request().newBuilder()
                     .header("User-Agent", "EnziiDict/1.0 (Android; Educational Vocabulary App)")

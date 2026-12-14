@@ -337,7 +337,11 @@ class ListeningAndGrammarModuleTest {
 
             val db = Room.databaseBuilder(context, EnziiDatabase::class.java, dbName)
                 .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
-                .addMigrations(EnziiDatabaseMigrations.MIGRATION_7_8)
+                .addMigrations(
+                    EnziiDatabaseMigrations.MIGRATION_7_8,
+                    EnziiDatabaseMigrations.MIGRATION_8_9,
+                    EnziiDatabaseMigrations.MIGRATION_9_10
+                )
                 .allowMainThreadQueries()
                 .build()
 

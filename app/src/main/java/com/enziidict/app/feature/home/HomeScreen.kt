@@ -52,10 +52,12 @@ import com.enziidict.app.core.model.ExamSkill
 import com.enziidict.app.core.model.ExamTrack
 import com.enziidict.app.ui.components.BentoCard
 import com.enziidict.app.ui.components.DuiMascotView
+import com.enziidict.app.ui.components.MascotAction
 import com.enziidict.app.ui.components.MascotMood
 import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.components.rememberEnziiHaptics
+import com.enziidict.app.ui.theme.EnziiTheme
 import com.enziidict.app.ui.theme.StreakAmber
 import com.enziidict.app.ui.theme.StreakCoral
 
@@ -65,6 +67,7 @@ fun HomeScreen(
     onOpenReading: () -> Unit,
     onOpenTranslate: () -> Unit = {},
     onOpenListening: () -> Unit = {},
+    onOpenWriting: () -> Unit = {},
     onOpenGrammar: () -> Unit = {},
     onOpenShadowing: () -> Unit = {},
     onOpenExamHub: (ExamTrack?, ExamSkill?) -> Unit = { _, _ -> },
@@ -120,9 +123,11 @@ fun HomeScreen(
                     state = MascotState(
                         mood = MascotMood.SMART,
                         level = state.mascotLevel,
-                        motionLevel = MascotMotionLevel.EXPRESSIVE
+                        motionLevel = MascotMotionLevel.EXPRESSIVE,
+                        action = MascotAction.EXAM_CHEER,
+                        actionTriggerKey = 1
                     ),
-                    size = 50.dp
+                    size = 54.dp
                 )
                 Icon(
                     imageVector = Icons.Default.Quiz,
@@ -193,7 +198,7 @@ fun HomeScreen(
                 iconTint = MaterialTheme.colorScheme.primary,
                 onClick = {
                     haptics.lightTap()
-                    onOpenExamHub(preferredTrack, ExamSkill.WRITING)
+                    onOpenWriting()
                 }
             ),
             SkillGridItem(
@@ -303,9 +308,11 @@ private fun MinimalHomeHeader(
                 state = MascotState(
                     mood = if (state.studiedToday) MascotMood.HAPPY else MascotMood.INQUISITIVE,
                     level = state.mascotLevel,
-                    motionLevel = MascotMotionLevel.EXPRESSIVE
+                    motionLevel = MascotMotionLevel.EXPRESSIVE,
+                    action = MascotAction.WELCOME_WAVE,
+                    actionTriggerKey = 1
                 ),
-                size = 44.dp,
+                size = 52.dp,
                 onClick = onOpenSummary
             )
 
@@ -405,14 +412,15 @@ private fun FocusLockCompactCard(
         FocusLockStatus.UNLOCKED_BY_GOAL -> "Đã mở khóa"
         FocusLockStatus.EMERGENCY_UNLOCKED -> "Khẩn cấp"
     }
+    val semantic = EnziiTheme.semanticColors
     val statusBg = when (status) {
-        FocusLockStatus.UNLOCKED_BY_GOAL -> Color(0xFFD8F5E3)
+        FocusLockStatus.UNLOCKED_BY_GOAL -> semantic.successContainer
         FocusLockStatus.LOCKING -> MaterialTheme.colorScheme.errorContainer
         FocusLockStatus.EMERGENCY_UNLOCKED -> MaterialTheme.colorScheme.tertiaryContainer
         FocusLockStatus.DISABLED -> MaterialTheme.colorScheme.surfaceVariant
     }
     val statusFg = when (status) {
-        FocusLockStatus.UNLOCKED_BY_GOAL -> Color(0xFF0D6832)
+        FocusLockStatus.UNLOCKED_BY_GOAL -> semantic.onSuccessContainer
         FocusLockStatus.LOCKING -> MaterialTheme.colorScheme.onErrorContainer
         FocusLockStatus.EMERGENCY_UNLOCKED -> MaterialTheme.colorScheme.onTertiaryContainer
         FocusLockStatus.DISABLED -> MaterialTheme.colorScheme.onSurfaceVariant

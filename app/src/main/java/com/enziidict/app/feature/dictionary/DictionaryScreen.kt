@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -27,8 +28,10 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.WifiOff
@@ -39,12 +42,14 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -70,6 +75,7 @@ import com.enziidict.app.ui.components.CefrPill
 import com.enziidict.app.ui.components.DuiMascotView
 import com.enziidict.app.ui.components.EnziiLoadingCard
 import com.enziidict.app.ui.components.IpaAudioPill
+import com.enziidict.app.ui.components.MascotAction
 import com.enziidict.app.ui.components.MascotMood
 import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
@@ -179,7 +185,77 @@ fun DictionaryScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(10.dp))
+
+        if (trimmedQuery.isEmpty() && state.recentLookups.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.History,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Tra gần đây",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                TextButton(
+                    onClick = {
+                        haptics.lightTap()
+                        viewModel.clearRecentLookups()
+                    }
+                ) {
+                    Text("Xóa")
+                }
+            }
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(
+                    items = state.recentLookups,
+                    key = { it.wordNormalized }
+                ) { recent ->
+                    InputChip(
+                        selected = false,
+                        onClick = {
+                            haptics.lightTap()
+                            viewModel.selectRecentLookup(recent.word)
+                        },
+                        label = {
+                            Text(
+                                text = recent.word,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        trailingIcon = {
+                            IconButton(
+                                onClick = { viewModel.removeRecentLookup(recent.wordNormalized) },
+                                modifier = Modifier.size(18.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Xóa ${recent.word}",
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                        }
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
         when {
             state.isLoading && state.entries.isEmpty() -> {
@@ -193,10 +269,11 @@ fun DictionaryScreen(
                         DuiMascotView(
                             state = MascotState(
                                 mood = MascotMood.INQUISITIVE,
-                                motionLevel = MascotMotionLevel.SUBTLE
+                                motionLevel = MascotMotionLevel.STANDARD,
+                                action = MascotAction.THINKING_PEEK
                             ),
                             size = 68.dp,
-                            messageBubble = "Chú Dúi chưa thấy \"$trimmedQuery\" trong kho offline — bấm tra trực tuyến nhé!",
+                            messageBubble = "Chưa có offline — bấm tra trực tuyến nhé!",
                             modifier = Modifier.fillMaxWidth()
                         )
                         OnlineSearchPromptCard(
@@ -436,7 +513,7 @@ private fun OnlineSearchPromptCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Lấy IPA, audio bản xứ, nghĩa Anh–Việt từ Free Dictionary / AI và tự động lưu offline.",
+                        text = "Tra IPA, audio bản xứ & lưu offline",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -669,10 +746,11 @@ fun WordDetailCard(
                 DuiMascotView(
                     state = MascotState(
                         mood = MascotMood.INQUISITIVE,
-                        motionLevel = MascotMotionLevel.SUBTLE
+                        motionLevel = MascotMotionLevel.SUBTLE,
+                        action = MascotAction.THINKING_PEEK
                     ),
                     size = 48.dp,
-                    messageBubble = "Nghe phát âm UK/US hoặc thử đọc Shadowing câu ví dụ cùng chú Dúi!",
+                    messageBubble = "Thử đọc Shadowing câu ví dụ nhé!",
                     actionLabel = if (!firstSentence.isNullOrBlank()) "Luyện Shadowing" else null,
                     onActionClick = if (!firstSentence.isNullOrBlank()) {
                         { onShadowingSentence(firstSentence, firstVi, entry.word) }

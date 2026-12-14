@@ -1,0 +1,260 @@
+{
+  "prompts": [
+    {
+      "id": "write_a1_introduce_self",
+      "level_code": "A1",
+      "task_type": "Đoạn văn ngắn",
+      "title_vi": "Giới thiệu bản thân",
+      "prompt_en": "Write a short paragraph introducing yourself: your name, age or job, hometown, and two things you like doing in your free time.",
+      "prompt_vi": "Viết một đoạn văn ngắn giới thiệu bản thân: tên, tuổi hoặc nghề nghiệp, quê quán và hai sở thích lúc rảnh rỗi.",
+      "min_words": 45,
+      "outline_vi": [
+        "Chào hỏi, nêu tên, nghề nghiệp hoặc việc học hiện tại.",
+        "Nói ngắn gọn về nơi bạn đang sống hoặc quê quán.",
+        "Kể 2 hoạt động bạn thích làm vào thời gian rảnh."
+      ],
+      "keywords_en": ["my name is", "I live in", "in my free time", "especially", "every weekend"],
+      "sample_answer_en": "Hello! My name is Minh and I am a university student from Da Nang. I currently live near the city center with my younger brother. In my free time, I really enjoy listening to English podcasts and playing badminton with friends. On weekends, I often visit small coffee shops to read books."
+    },
+    {
+      "id": "write_a1_daily_routine",
+      "level_code": "A1",
+      "task_type": "Nhật ký ngắn",
+      "title_vi": "Một ngày thường nhật",
+      "prompt_en": "Describe your typical weekday from morning until night. Mention what time you wake up, what you eat, and how you relax in the evening.",
+      "prompt_vi": "Mô tả một ngày trong tuần điển hình của bạn từ sáng đến tối. Nêu giờ thức dậy, bữa ăn và cách bạn thư giãn buổi tối.",
+      "min_words": 50,
+      "outline_vi": [
+        "Giờ thức dậy, vệ sinh cá nhân và bữa sáng.",
+        "Hoạt động chính buổi sáng và buổi chiều (học hoặc làm việc).",
+        "Bữa tối và thói quen thư giãn trước khi ngủ."
+      ],
+      "keywords_en": ["wake up at", "for breakfast", "go to work", "in the evening", "go to bed"],
+      "sample_answer_en": "I usually wake up at 6:30 a.m. and have noodles or bread for breakfast. At 7:30, I ride my motorbike to the office and work until 5:00 p.m. In the evening, I cook a simple dinner with vegetables and rice. Before going to bed at 10:30, I practice fifteen new English words."
+    },
+    {
+      "id": "write_a2_weekend_trip",
+      "level_code": "A2",
+      "task_type": "Email bạn bè",
+      "title_vi": "Kể về chuyến đi cuối tuần",
+      "prompt_en": "Write an email to a friend about a short weekend trip you took recently. Say where you went, who you went with, and what you enjoyed most.",
+      "prompt_vi": "Viết email cho một người bạn kể về chuyến đi cuối tuần gần đây: bạn đi đâu, đi cùng ai và điều gì khiến bạn thích nhất.",
+      "min_words": 65,
+      "outline_vi": [
+        "Mở đầu hỏi thăm bạn và nhắc tên địa điểm vừa ghé thăm.",
+        "Kể lại người đồng hành, thời tiết và 1-2 hoạt động nổi bật.",
+        "Chia sẻ cảm xúc chung và rủ bạn đi cùng lần tới."
+      ],
+      "keywords_en": ["last weekend", "went with", "the weather was", "the best part", "next time"],
+      "sample_answer_en": "Hi Linh, I hope you are doing well! Last weekend I took a short trip to Da Lat with two close friends from college. The weather was cool and sunny, which made walking around Xuan Huong Lake very pleasant. The best part was trying hot soy milk at the night market. Next time, you should definitely join us!"
+    },
+    {
+      "id": "write_a2_favorite_hobby",
+      "level_code": "A2",
+      "task_type": "Đoạn văn",
+      "title_vi": "Sở thích giúp giảm căng thẳng",
+      "prompt_en": "Write about a hobby that helps you relax after a busy day. Explain when you started it and why you would recommend it to others.",
+      "prompt_vi": "Viết về một sở thích giúp bạn thư giãn sau ngày bận rộn. Giải thích bạn bắt đầu từ khi nào và vì sao bạn gợi ý cho người khác.",
+      "min_words": 70,
+      "outline_vi": [
+        "Nêu tên sở thích và thời điểm bạn bắt đầu tập thói quen đó.",
+        "Mô tả cảm giác thoải mái khi thực hiện sở thích này.",
+        "Đưa ra 1-2 lý do nên khuyên bạn bè cùng thử."
+      ],
+      "keywords_en": ["started two years ago", "after a long day", "helps me focus", "cheap and easy", "highly recommend"],
+      "sample_answer_en": "One hobby that always helps me relax is cooking simple homemade meals. I started learning basic recipes two years ago when I moved into my own apartment. Chopping fresh vegetables and listening to soft music after a long day quickly clears my mind. It is practical and affordable, so I highly recommend it to everyone."
+    },
+    {
+      "id": "write_b1_online_learning",
+      "level_code": "B1",
+      "task_type": "Bài luận ngắn",
+      "title_vi": "Lợi ích của tự học trực tuyến",
+      "prompt_en": "Many people now learn languages through mobile apps and online courses. Discuss two advantages and one challenge of studying online.",
+      "prompt_vi": "Nhiều người hiện nay học ngoại ngữ qua ứng dụng và khóa học trực tuyến. Hãy nêu 2 lợi ích và 1 khó khăn của hình thức học này.",
+      "min_words": 95,
+      "outline_vi": [
+        "Mở đoạn: Nêu xu hướng học trực tuyến ngày càng phổ biến.",
+        "Thân đoạn 1: Trình bày 2 lợi ích chính (linh hoạt thời gian, chi phí hợp lý).",
+        "Thân đoạn 2: Nêu 1 thách thức (dễ xao nhãng) và cách tự khắc phục."
+      ],
+      "keywords_en": ["flexible schedule", "at their own pace", "on the other hand", "stay disciplined", "daily habit"],
+      "sample_answer_en": "Online learning has become a popular way for busy adults to improve their English skills. First, mobile apps offer a flexible schedule, allowing learners to study for fifteen minutes during their commute. Second, digital courses are often much more affordable than traditional language centers. On the other hand, studying alone requires strong self-discipline because phone notifications can easily cause distractions. Setting a fixed daily habit helps learners stay consistent and achieve steady progress."
+    },
+    {
+      "id": "write_b1_complaint_email",
+      "level_code": "B1",
+      "task_type": "Email trang trọng",
+      "title_vi": "Phản hồi đơn hàng bị lỗi",
+      "prompt_en": "You ordered wireless headphones online, but the charging case arrived damaged. Write a polite email to customer support requesting a replacement or refund.",
+      "prompt_vi": "Bạn đặt mua tai nghe không dây trực tuyến nhưng hộp sạc bị móp/lỗi khi nhận. Hãy viết email lịch sự gửi chăm sóc khách hàng đề nghị đổi mới hoặc hoàn tiền.",
+      "min_words": 95,
+      "outline_vi": [
+        "Nêu lý do viết email kèm mã đơn hàng và ngày nhận.",
+        "Mô tả rõ tình trạng lỗi của hộp sạc dù đã thử kiểm tra.",
+        "Đề xuất phương án giải quyết (đổi sản phẩm mới hoặc hoàn tiền)."
+      ],
+      "keywords_en": ["I am writing regarding", "order number", "upon opening", "fails to charge", "would appreciate"],
+      "sample_answer_en": "Dear Customer Support Team, I am writing regarding order number ED-4829, which was delivered on May 12. Upon opening the package, I noticed that the charging case for the wireless headphones has a deep crack and fails to charge when plugged in. I have attached two clear photos showing the damage for your reference. Since the item is unusable, I would appreciate it if you could arrange a free replacement or issue a full refund this week. Thank you for your prompt assistance. Best regards, An Nguyen."
+    },
+    {
+      "id": "write_b2_remote_work",
+      "level_code": "B2",
+      "task_type": "Bài luận quan điểm",
+      "title_vi": "Làm việc kết hợp (Hybrid Work)",
+      "prompt_en": "Some companies require staff to return to the office full-time, while others prefer hybrid work. Which model works better for both employees and employers? Give reasons.",
+      "prompt_vi": "Một số công ty yêu cầu nhân viên làm việc toàn thời gian tại văn phòng, số khác ưu tiên mô hình kết hợp (hybrid). Mô hình nào hiệu quả hơn cho cả đôi bên?",
+      "min_words": 125,
+      "outline_vi": [
+        "Đặt vấn đề và khẳng định quan điểm nghiêng về mô hình Hybrid.",
+        "Phân tích lợi ích cho nhân viên (giảm thời gian di chuyển, cân bằng cuộc sống).",
+        "Lý giải hiệu quả cho doanh nghiệp khi vẫn duy trì vài ngày gặp mặt trực tiếp."
+      ],
+      "keywords_en": ["hybrid arrangement", "commuting stress", "in-person collaboration", "mutual trust", "higher retention"],
+      "sample_answer_en": "While full-time office attendance dominated corporate culture for decades, a well-structured hybrid model now serves both employees and employers far better. Allowing staff to work from home two or three days a week dramatically reduces commuting stress and frees up time for deep, uninterrupted tasks. Meanwhile, designating core office days ensures that teams still benefit from spontaneous brainstorming, mentoring, and strong interpersonal bonds. Critics argue that remote days weaken accountability, yet measuring clear output rather than desk hours fosters mutual trust. Consequently, companies adopting hybrid policies often enjoy higher productivity alongside stronger employee retention."
+    },
+    {
+      "id": "write_b2_city_green_spaces",
+      "level_code": "B2",
+      "task_type": "Báo cáo đề xuất",
+      "title_vi": "Mở rộng không gian xanh đô thị",
+      "prompt_en": "Your city council plans to redevelop an unused industrial lot downtown. Write a proposal recommending that it be turned into a public park instead of a parking garage.",
+      "prompt_vi": "Hội đồng thành phố dự định cải tạo một khu đất công nghiệp bỏ hoang ở trung tâm. Hãy viết đề xuất chuyển nơi đó thành công viên thay vì bãi đỗ xe.",
+      "min_words": 125,
+      "outline_vi": [
+        "Nêu mục tiêu đề xuất và thực trạng thiếu mảng xanh ở khu trung tâm.",
+        "Trình bày tác động tích cực về nhiệt độ đô thị, sức khỏe cộng đồng.",
+        "Phản biện ngắn gọn về nhu cầu đỗ xe và kiến nghị bước triển khai."
+      ],
+      "keywords_en": ["urban heat island", "public well-being", "short-sighted", "sustainable transit", "strongly urge"],
+      "sample_answer_en": "Turning the vacant Riverside lot into a community park would deliver far greater long-term value than building another multi-story parking garage. Downtown neighborhoods currently suffer from the urban heat island effect and lack shaded spaces where residents can exercise or unwind. Expanding tree canopy lowers summer street temperatures while boosting mental and physical well-being across age groups. Although additional parking appears convenient in the short term, it encourages private car use and worsens peak-hour congestion. Investing in accessible green space alongside sustainable transit options will make the city healthier and more attractive for future generations."
+    },
+    {
+      "id": "write_c1_ai_education",
+      "level_code": "C1",
+      "task_type": "Nghị luận học thuật",
+      "title_vi": "Trí tuệ nhân tạo trong giáo dục",
+      "prompt_en": "Generative AI tools can draft essays and solve complex problems within seconds. To what extent should universities integrate AI into coursework rather than banning it?",
+      "prompt_vi": "Công cụ AI tạo sinh có thể viết bài luận và giải bài tập phức tạp trong vài giây. Các trường đại học nên tích hợp AI vào giảng dạy ở mức độ nào thay vì cấm đoán?",
+      "min_words": 155,
+      "outline_vi": [
+        "Mở bài: Đặt bối cảnh AI phổ cập và nêu luận điểm tích hợp có kiểm soát.",
+        "Thân bài 1: Lập luận vì sao lệnh cấm hoàn toàn thiếu thực tế.",
+        "Thân bài 2: Cách đổi mới đánh giá (tư duy phản biện, vấn đáp, kiểm chứng nguồn) và kết luận."
+      ],
+      "keywords_en": ["unenforceable", "critical evaluation", "intellectual shortcuts", "process-oriented", "ethical literacy"],
+      "sample_answer_en": "Outright bans on generative AI in higher education are increasingly unenforceable and risk leaving graduates unprepared for modern workplaces. Instead, universities should integrate AI literacy into coursework while redesigning assessments to reward genuine human judgment. When students use language models to brainstorm outlines or critique rough drafts, they learn to treat algorithmic output as fallible raw material rather than finished truth. However, unchecked reliance on automated writing undeniably encourages intellectual shortcuts that erode foundational reasoning skills. Therefore, institutions must shift toward process-oriented evaluation—such as oral defenses, annotated revisions, and source verification—ensuring that technology amplifies critical evaluation rather than replacing it."
+    },
+    {
+      "id": "write_c1_news_attention",
+      "level_code": "C1",
+      "task_type": "Bài bình luận",
+      "title_vi": "Kinh tế chú ý và tin ngắn",
+      "prompt_en": "Short-form video platforms have reshaped how younger generations consume news. Analyze how this shift affects public understanding of complex social issues.",
+      "prompt_vi": "Nền tảng video ngắn đã định hình lại cách thế hệ trẻ tiếp nhận tin tức. Phân tích tác động của sự thay đổi này đến nhận thức về các vấn đề xã hội phức tạp.",
+      "min_words": 155,
+      "outline_vi": [
+        "Nêu sự dịch chuyển từ báo chí dài sang video dọc 60 giây.",
+        "Mặt tích cực: Tăng khả năng tiếp cận tin tức nhanh, trực quan.",
+        "Mặt hạn chế: Đơn giản hóa quá mức, thiên kiến thuật toán và thiếu ngữ cảnh."
+      ],
+      "keywords_en": ["cognitive nuance", "algorithmic curation", "sensationalism", "structural context", "media literacy"],
+      "sample_answer_en": "The rise of vertical short-form video has democratized news distribution, making civic events immediately accessible to audiences who rarely open newspapers. Visual storytelling can spark rapid awareness around climate policy or public health within seconds. Nevertheless, compressing intricate socioeconomic debates into sixty-second clips inevitably sacrifices cognitive nuance. Because algorithmic curation prioritizes emotional arousal and sensationalism over balanced reporting, viewers are frequently exposed to polarized soundbites stripped of historical or structural context. Without deliberate media literacy and a habit of consulting long-form journalism, audiences may confuse rapid familiarity with genuine comprehension of complex public affairs."
+    },
+    {
+      "id": "write_c2_linguistic_diversity",
+      "level_code": "C2",
+      "task_type": "Tiểu luận chuyên sâu",
+      "title_vi": "Ngôn ngữ toàn cầu & Bản sắc",
+      "prompt_en": "English serves as an unprecedented global lingua franca, yet linguists warn of accelerating language extinction. Can global connectivity coexist with linguistic diversity?",
+      "prompt_vi": "Tiếng Anh đóng vai trò ngôn ngữ cầu nối toàn cầu chưa từng có, song nhiều nhà ngôn ngữ cảnh báo tốc độ mai một các ngôn ngữ bản địa. Liệu kết nối toàn cầu có thể song hành cùng đa dạng ngôn ngữ?",
+      "min_words": 180,
+      "outline_vi": [
+        "Đặt nghịch lý giữa hội nhập qua một ngôn ngữ chung và bảo tồn bản sắc.",
+        "Lý giải mất ngôn ngữ không chỉ là mất từ vựng mà là mất tri thức văn hóa.",
+        "Đề xuất song ngữ chức năng (additive bilingualism) thay vì thay thế đồng hóa."
+      ],
+      "keywords_en": ["additive bilingualism", "epistemic loss", "linguistic hegemony", "institutional prestige", "cultural transmission"],
+      "sample_answer_en": "Global integration does not inherently require linguistic homogeneity, yet achieving genuine coexistence demands intentional policy rather than passive optimism. Critics rightly observe that the dominance of a single lingua franca often marginalizes smaller tongues, leading not merely to the disappearance of vocabulary but to profound epistemic loss—centuries of ecological knowledge, oral literature, and distinct ways of categorizing human experience vanish alongside them. However, framing English and heritage languages as mutually exclusive overlooks the viability of additive bilingualism. When educational systems elevate local languages alongside international ones, granting both institutional prestige and digital representation, global communication functions as an economic bridge without eroding intergenerational cultural transmission."
+    },
+    {
+      "id": "write_c2_urban_privacy",
+      "level_code": "C2",
+      "task_type": "Bài phân tích phản biện",
+      "title_vi": "Thành phố thông minh & Quyền riêng tư",
+      "prompt_en": "Smart cities promise seamless traffic flow and enhanced public safety through pervasive sensors and data analytics. Evaluate the trade-offs between municipal efficiency and civic privacy.",
+      "prompt_vi": "Thành phố thông minh hứa hẹn giao thông thông suốt và an ninh tốt hơn nhờ mạng lưới cảm biến rộng khắp. Hãy đánh giá sự đánh đổi giữa hiệu quả quản lý đô thị và quyền riêng tư công dân.",
+      "min_words": 180,
+      "outline_vi": [
+        "Thừa nhận lợi ích kỹ thuật trong quản lý năng lượng, giao thông và ứng phó khẩn cấp.",
+        "Phân tích rủi ro giám sát thụ động, rò rỉ dữ liệu và mất ẩn danh nơi công cộng.",
+        "Đề xuất khuôn khổ quản trị dữ liệu minh bạch (anonymization by design, kiểm toán độc lập)."
+      ],
+      "keywords_en": ["ubiquitous telemetry", "chilling effect", "anonymization by design", "asymmetric power", "civic oversight"],
+      "sample_answer_en": "While ubiquitous telemetry undoubtedly optimizes urban infrastructure—curbing gridlock, trimming municipal energy waste, and accelerating emergency dispatch—its unchecked expansion risks normalizing silent, continuous surveillance. Ordinary citizens traversing public squares cannot meaningfully opt out of facial-recognition cameras or aggregated mobility tracking, creating an asymmetric power dynamic between residents and data custodians. Over time, persistent monitoring may exert a subtle chilling effect on lawful assembly and civic dissent, even when initially deployed for benign efficiency goals. Preserving democratic trust therefore requires anonymization by design, strict statutory limits on data retention, and independent civic oversight so that smart cities remain accountable servants rather than opaque monitors."
+    },
+    {
+      "id": "write_ielts_task1_line_trend",
+      "level_code": "IELTS",
+      "task_type": "IELTS Task 1",
+      "title_vi": "Mô tả xu hướng năng lượng tái tạo",
+      "prompt_en": "Write an IELTS Academic Task 1 overview and body paragraph describing how electricity generation from solar and wind rose steadily between 2010 and 2025 while coal usage declined.",
+      "prompt_vi": "Viết đoạn Overview và một đoạn thân bài IELTS Task 1 mô tả xu hướng điện mặt trời và điện gió tăng đều từ 2010 đến 2025 trong khi nhiệt điện than giảm dần.",
+      "min_words": 130,
+      "outline_vi": [
+        "Introduction: Paraphrase biểu đồ so sánh các nguồn phát điện giai đoạn 2010–2025.",
+        "Overview: Nêu 2 xu hướng nổi bật (tái tạo tăng mạnh, than giảm rõ rệt).",
+        "Body: Mô tả sự bứt phá và so sánh mức chênh lệch giữa gió/mặt trời với than."
+      ],
+      "keywords_en": ["overall", "witnessed a marked rise", "overtook", "downward trajectory", "respectively"],
+      "sample_answer_en": "The line chart compares changes in electricity generation from coal, wind, and solar power over a fifteen-year period from 2010 to 2025. Overall, renewable sources witnessed a marked rise in their share of output, whereas reliance on coal followed a steady downward trajectory. In 2010, coal accounted for the overwhelming majority of electricity supply before declining sharply after 2016 as cleaner alternatives became more cost-competitive. By contrast, wind and solar generation started from modest baselines and expanded rapidly throughout the decade. Notably, combined wind and solar output eventually overtook coal near the end of the period, reflecting a decisive transition toward low-carbon power."
+    },
+    {
+      "id": "write_ielts_task2_public_health",
+      "level_code": "IELTS",
+      "task_type": "IELTS Task 2",
+      "title_vi": "Thuế đồ uống có đường & Sức khỏe",
+      "prompt_en": "Some governments impose higher taxes on sugary drinks to combat obesity. Do the advantages of this policy outweigh the disadvantages? Discuss clearly.",
+      "prompt_vi": "Một số chính phủ áp thuế cao lên đồ uống có đường để giảm tình trạng béo phì. Lợi ích của chính sách này có vượt trội so với mặt hạn chế không?",
+      "min_words": 180,
+      "outline_vi": [
+        "Introduction: Paraphrase đề bài và nêu rõ quan điểm (lợi ích vượt trội hơn).",
+        "Body 1: Tác động giảm tiêu thụ đường và thúc đẩy hãng sản xuất cải tiến công thức.",
+        "Body 2: Nhược điểm ngắn hạn (ảnh hưởng người thu nhập thấp) & kết luận cân bằng."
+      ],
+      "keywords_en": ["preventive healthcare", "reformulate products", "regressive impact", "reinvested into", "net benefit"],
+      "sample_answer_en": "Increasing taxes on sugar-sweetened beverages has been adopted by several countries as a preventive healthcare measure. Although critics point out certain economic drawbacks, I believe the long-term public health benefits clearly outweigh the disadvantages. Raising retail prices nudges consumers toward water or unsweetened alternatives while encouraging beverage manufacturers to reformulate products with lower sugar content. Furthermore, tax revenue can be reinvested into school nutrition programs and community sports facilities. Admittedly, flat consumption taxes can have a regressive impact on low-income households if healthy options remain expensive. Nevertheless, when paired with subsidies for fresh produce and clear nutrition labeling, a sugar tax delivers an undeniable net benefit by curbing preventable chronic illnesses."
+    },
+    {
+      "id": "write_toeic_email_meeting",
+      "level_code": "TOEIC",
+      "task_type": "TOEIC Email (Q6-7)",
+      "title_vi": "Phản hồi dời lịch họp dự án",
+      "prompt_en": "Respond to a client's email asking to move Thursday's project review meeting to Friday afternoon. Confirm availability, propose two time slots, and ask for the updated agenda.",
+      "prompt_vi": "Trả lời email khách hàng xin dời cuộc họp rà soát dự án từ thứ Năm sang chiều thứ Sáu. Xác nhận lịch trống, đề xuất 2 khung giờ và hỏi chương trình họp cập nhật.",
+      "min_words": 75,
+      "outline_vi": [
+        "Cảm ơn thông báo sớm và xác nhận đồng ý đổi lịch sang chiều thứ Sáu.",
+        "Đề xuất cụ thể 2 khung giờ thuận tiện kèm hình thức họp.",
+        "Nhờ gửi trước tài liệu/chương trình họp mới để đội ngũ chuẩn bị."
+      ],
+      "keywords_en": ["reschedule", "convenient for", "either 2:00 p.m. or 3:30 p.m.", "updated agenda", "look forward to"],
+      "sample_answer_en": "Dear Ms. Taylor, Thank you for letting us know in advance about your schedule change. Rescheduling Thursday's project review to Friday afternoon works well for our entire team. Could we meet online at either 2:00 p.m. or 3:30 p.m. on Friday? Please let me know which time slot is more convenient for you. Additionally, could you send over the updated agenda beforehand so we can prepare the latest progress figures? I look forward to speaking with you soon. Best regards, Tuan Pham."
+    },
+    {
+      "id": "write_toeic_opinion_training",
+      "level_code": "TOEIC",
+      "task_type": "TOEIC Essay (Q8)",
+      "title_vi": "Đào tạo kỹ năng mềm tại công ty",
+      "prompt_en": "Some employers invest mainly in technical training, while others prioritize communication and teamwork workshops. Which type of training should a growing company fund first?",
+      "prompt_vi": "Một số doanh nghiệp chỉ đầu tư đào tạo chuyên môn kỹ thuật, số khác ưu tiên kỹ năng giao tiếp và làm việc nhóm. Công ty đang phát triển nên đầu tư mảng nào trước?",
+      "min_words": 150,
+      "outline_vi": [
+        "Mở bài: Khẳng định cả hai đều quan trọng nhưng nên cân bằng hoặc ưu tiên giao tiếp khi mở rộng.",
+        "Lý do 1: Giao tiếp rõ ràng giảm sai sót giữa các phòng ban khi nhân sự tăng nhanh.",
+        "Lý do 2: Kỹ năng hợp tác giúp đội ngũ tự chia sẻ và bù đắp kiến thức kỹ thuật."
+      ],
+      "keywords_en": ["cross-functional", "costly misunderstandings", "knowledge sharing", "adaptability", "long-term growth"],
+      "sample_answer_en": "As a company expands, technical expertise alone is rarely enough to sustain smooth daily operations. Therefore, a growing business should prioritize communication and teamwork workshops alongside essential job training. First, rapid hiring often creates silos across departments; clear communication habits help teams align on deadlines and avoid costly misunderstandings with clients. Second, employees who collaborate effectively naturally engage in peer knowledge sharing, which accelerates technical onboarding for new staff without heavy supervision. While specialized software skills can quickly become outdated as tools evolve, strong interpersonal habits improve adaptability and leadership across every level of the organization, directly supporting sustainable long-term growth."
+    }
+  ]
+}

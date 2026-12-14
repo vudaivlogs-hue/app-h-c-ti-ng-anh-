@@ -3,6 +3,7 @@
     {
       "id": "list_a1_coffee",
       "level_group": "A1_A2",
+      "level_code": "A1",
       "cefr_badge": "A1–A2",
       "topic_vi": "Đặt đồ uống hằng ngày",
       "title_en": "Ordering at a Neighborhood Café",
@@ -82,6 +83,7 @@
     {
       "id": "list_a1_directions",
       "level_group": "A1_A2",
+      "level_code": "A1",
       "cefr_badge": "A1–A2",
       "topic_vi": "Hỏi đường & Di chuyển",
       "title_en": "Finding the Central Train Station",
@@ -161,6 +163,7 @@
     {
       "id": "list_a2_hotel",
       "level_group": "A1_A2",
+      "level_code": "A2",
       "cefr_badge": "A2",
       "topic_vi": "Du lịch & Khách sạn",
       "title_en": "Checking In at a Boutique Hotel",
@@ -235,6 +238,7 @@
     {
       "id": "list_b1_remote",
       "level_group": "B1_B2",
+      "level_code": "B1",
       "cefr_badge": "B1–B2",
       "topic_vi": "Công việc & Năng suất",
       "title_en": "Balancing Remote Work and Focus",
@@ -309,6 +313,7 @@
     {
       "id": "list_b2_interview",
       "level_group": "B1_B2",
+      "level_code": "B2",
       "cefr_badge": "B2",
       "topic_vi": "Phỏng vấn nghề nghiệp",
       "title_en": "Discussing a Challenging Team Project",
@@ -383,6 +388,7 @@
     {
       "id": "list_b2_support",
       "level_group": "B1_B2",
+      "level_code": "B2",
       "cefr_badge": "B1–B2",
       "topic_vi": "Dịch vụ khách hàng",
       "title_en": "Resolving a Delayed Online Order",
@@ -457,6 +463,7 @@
     {
       "id": "list_c1_urban",
       "level_group": "C1_C2",
+      "level_code": "C1",
       "cefr_badge": "C1–C2",
       "topic_vi": "Đô thị & Môi trường",
       "title_en": "Rethinking Sponge Cities for Flood Resilience",
@@ -531,6 +538,7 @@
     {
       "id": "list_c1_ai_health",
       "level_group": "C1_C2",
+      "level_code": "C1",
       "cefr_badge": "C1",
       "topic_vi": "Công nghệ & Y tế",
       "title_en": "Clinical Oversight in Medical AI Diagnostics",
@@ -605,6 +613,7 @@
     {
       "id": "list_c2_behavioral",
       "level_group": "C1_C2",
+      "level_code": "C2",
       "cefr_badge": "C2",
       "topic_vi": "Kinh tế học hành vi",
       "title_en": "Why Small Defaults Shape Big Decisions",
@@ -674,6 +683,7 @@
     {
       "id": "list_exam_ielts_s1",
       "level_group": "IELTS_TOEIC",
+      "level_code": "IELTS",
       "cefr_badge": "IELTS Band 6.5+",
       "topic_vi": "IELTS Listening Section 1",
       "title_en": "Community Sports Center Membership Inquiry",
@@ -753,6 +763,7 @@
     {
       "id": "list_exam_toeic_p3",
       "level_group": "IELTS_TOEIC",
+      "level_code": "TOEIC",
       "cefr_badge": "TOEIC 700+",
       "topic_vi": "TOEIC Part 3 Hội thoại công sở",
       "title_en": "Relocating the Quarterly Product Briefing",
@@ -822,6 +833,7 @@
     {
       "id": "list_exam_ielts_s4",
       "level_group": "IELTS_TOEIC",
+      "level_code": "IELTS",
       "cefr_badge": "IELTS Band 7.5+",
       "topic_vi": "IELTS Listening Section 4",
       "title_en": "Acoustic Restoration of Coral Reefs",
@@ -890,6 +902,266 @@
           ],
           "correct_index": 0,
           "explanation_vi": "Thử nghiệm ghi nhận số lượng cá non thu hút tăng gấp đôi ('twice as many juvenile damselfish')."
+        }
+      ]
+    },
+    {
+      "id": "list_a2_weekend_plans",
+      "level_group": "A1_A2",
+      "level_code": "A2",
+      "cefr_badge": "A2",
+      "topic_vi": "Kế hoạch cuối tuần",
+      "title_en": "Planning a Sunday Picnic at the Lake",
+      "title_vi": "Lên kế hoạch dã ngoại bên hồ",
+      "duration_label": "1 phút 15 giây",
+      "lines": [
+        {
+          "speaker": "Emma",
+          "text_en": "Are you free this Sunday morning? The weather forecast says it will be sunny and warm.",
+          "text_vi": "Chủ nhật này bạn rảnh không? Dự báo thời tiết bảo trời sẽ nắng ấm đấy."
+        },
+        {
+          "speaker": "Tom",
+          "text_en": "Yes, I finish my soccer match at nine, so I am free after ten.",
+          "text_vi": "Có chứ, mình đá bóng xong lúc 9 giờ nên rảnh từ sau 10 giờ."
+        },
+        {
+          "speaker": "Emma",
+          "text_en": "Awesome! Let's go to Green Lake for a small picnic around eleven.",
+          "text_vi": "Tuyệt! Tụi mình tới Hồ Xanh làm một buổi dã ngoại nhỏ lúc khoảng 11 giờ nhé."
+        },
+        {
+          "speaker": "Tom",
+          "text_en": "Sounds fun. I will bring fresh sandwiches and orange juice for everyone.",
+          "text_vi": "Nghe vui đấy. Mình sẽ mang bánh mì kẹp và nước cam tươi cho cả nhóm."
+        },
+        {
+          "speaker": "Emma",
+          "text_en": "Great, I will bring a picnic blanket and some fruit.",
+          "text_vi": "Tuyệt, mình sẽ mang tấm trải thảm và thêm ít hoa quả nhé."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "When will Tom finish his soccer match on Sunday?",
+          "options": ["At 8:00 AM", "At 9:00 AM", "At 10:00 AM", "At 11:00 AM"],
+          "correct_index": 1,
+          "explanation_vi": "Tom nói: 'I finish my soccer match at nine'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What will Tom bring to the picnic?",
+          "options": ["Coffee and cake", "Sandwiches and orange juice", "Fruit and a blanket", "Water and chips"],
+          "correct_index": 1,
+          "explanation_vi": "Tom chuẩn bị 'fresh sandwiches and orange juice'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "What will Emma bring?",
+          "options": ["A blanket and fruit", "Music speakers", "Sports shoes", "Umbrellas"],
+          "correct_index": 0,
+          "explanation_vi": "Emma mang theo 'a picnic blanket and some fruit'."
+        }
+      ]
+    },
+    {
+      "id": "list_b1_travel_delay",
+      "level_group": "B1_B2",
+      "level_code": "B1",
+      "cefr_badge": "B1",
+      "topic_vi": "Sân bay & Chuyến bay",
+      "title_en": "Handling a Flight Gate Change",
+      "title_vi": "Xử lý đổi cửa khởi hành tại sân bay",
+      "duration_label": "1 phút 25 giây",
+      "lines": [
+        {
+          "speaker": "Announcement",
+          "text_en": "Attention passengers on Flight VN-214 to Da Nang. Your departure gate has changed from B4 to C12.",
+          "text_vi": "Xin lưu ý hành khách chuyến bay VN-214 đi Đà Nẵng. Cửa khởi hành đã đổi từ B4 sang C12."
+        },
+        {
+          "speaker": "Passenger",
+          "text_en": "Excuse me, how long does it take to walk to Terminal C?",
+          "text_vi": "Xin lỗi, đi bộ sang Nhà ga C mất khoảng bao lâu ạ?"
+        },
+        {
+          "speaker": "Staff",
+          "text_en": "Take the moving walkway down the corridor; it takes about seven minutes.",
+          "text_vi": "Anh đi theo băng chuyền đi bộ cuối hành lang, mất khoảng 7 phút thôi ạ."
+        },
+        {
+          "speaker": "Passenger",
+          "text_en": "Thank you. Will boarding start on time despite the gate change?",
+          "text_vi": "Cảm ơn bạn. Máy bay vẫn lên đúng giờ dù đổi cửa chứ?"
+        },
+        {
+          "speaker": "Staff",
+          "text_en": "Yes, boarding begins at two-fifteen, so you still have plenty of time.",
+          "text_vi": "Vâng, cửa lên máy bay mở lúc 2 giờ 15 nên anh vẫn còn dư thời gian ạ."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "What is the new departure gate for Flight VN-214?",
+          "options": ["B4", "B12", "C4", "C12"],
+          "correct_index": 3,
+          "explanation_vi": "Thông báo đọc rõ: 'Your departure gate has changed from B4 to C12'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "How long does it take to reach Terminal C?",
+          "options": ["About 3 minutes", "About 7 minutes", "About 15 minutes", "About 20 minutes"],
+          "correct_index": 1,
+          "explanation_vi": "Nhân viên hướng dẫn mất khoảng 7 phút ('about seven minutes')."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "What time does boarding start?",
+          "options": ["At 2:00 PM", "At 2:15 PM", "At 2:30 PM", "At 2:45 PM"],
+          "correct_index": 1,
+          "explanation_vi": "Việc lên máy bay bắt đầu lúc 'two-fifteen' (2:15)."
+        }
+      ]
+    },
+    {
+      "id": "list_c2_longevity",
+      "level_group": "C1_C2",
+      "level_code": "C2",
+      "cefr_badge": "C2",
+      "topic_vi": "Xã hội học & Sức khỏe",
+      "title_en": "Social Connection and Healthy Longevity",
+      "title_vi": "Kết nối xã hội và tuổi thọ bền vững",
+      "duration_label": "1 phút 45 giây",
+      "lines": [
+        {
+          "speaker": "Researcher",
+          "text_en": "Public health campaigns routinely emphasize diet and cardiovascular exercise as pillars of longevity.",
+          "text_vi": "Các chiến dịch y tế thường nhấn mạnh chế độ ăn và vận động tim mạch là trụ cột của tuổi thọ."
+        },
+        {
+          "speaker": "Researcher",
+          "text_en": "Yet longitudinal studies spanning decades reveal an equally decisive variable: sustained social integration.",
+          "text_vi": "Tuy nhiên các nghiên cứu kéo dài hàng thập kỷ chỉ ra biến số quyết định không kém: sự gắn kết xã hội bền bỉ."
+        },
+        {
+          "speaker": "Researcher",
+          "text_en": "Chronic isolation triggers persistent cortisol elevation, subtly accelerating cellular inflammation.",
+          "text_vi": "Sự cô lập kéo dài kích hoạt tăng cortisol liên tục, âm thầm đẩy nhanh phản ứng viêm cấp tế bào."
+        },
+        {
+          "speaker": "Researcher",
+          "text_en": "Neighborhoods designed with walkable plazas and shared community hubs naturally foster everyday conversation.",
+          "text_vi": "Những khu dân cư có quảng trường đi bộ và không gian sinh hoạt chung tự nhiên nuôi dưỡng trò chuyện hằng ngày."
+        },
+        {
+          "speaker": "Researcher",
+          "text_en": "Designing cities for belonging may therefore prove just as vital as building new clinics.",
+          "text_vi": "Vì vậy thiết kế đô thị tạo sự gắn kết có thể thiết yếu chẳng kém việc xây thêm phòng khám."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "What factor do decades-long studies rank alongside diet and exercise?",
+          "options": ["High annual income", "Sustained social integration", "Cold-climate living", "Frequent long-haul travel"],
+          "correct_index": 1,
+          "explanation_vi": "Nhà nghiên cứu nêu: 'sustained social integration' (gắn kết xã hội bền bỉ)."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "How does chronic isolation harm biological health according to the talk?",
+          "options": [
+            "It doubles vitamin intake",
+            "It elevates cortisol and accelerates inflammation",
+            "It lowers heart rate during sleep",
+            "It strengthens bone density"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Cô lập lâu ngày gây 'persistent cortisol elevation, subtly accelerating cellular inflammation'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "How can urban design encourage daily social interaction?",
+          "options": [
+            "By building wider highways",
+            "By restricting neighborhood cafes",
+            "By adding walkable plazas and community hubs",
+            "By replacing parks with offices"
+          ],
+          "correct_index": 2,
+          "explanation_vi": "Quảng trường đi bộ ('walkable plazas') và không gian cộng đồng ('community hubs') giúp tăng giao tiếp tự nhiên."
+        }
+      ]
+    },
+    {
+      "id": "list_exam_toeic_p4",
+      "level_group": "IELTS_TOEIC",
+      "level_code": "TOEIC",
+      "cefr_badge": "TOEIC 800+",
+      "topic_vi": "TOEIC Part 4 Thông báo nội bộ",
+      "title_en": "Mandatory Warehouse Software Update",
+      "title_vi": "Thông báo nâng cấp phần mềm kho vận",
+      "duration_label": "1 phút 25 giây",
+      "lines": [
+        {
+          "speaker": "Supervisor",
+          "text_en": "Good morning, warehouse staff. Tonight at nine PM, IT will roll out an upgrade to our inventory tracking system.",
+          "text_vi": "Chào buổi sáng toàn thể nhân viên kho. Tối nay lúc 9 giờ, bộ phận IT sẽ nâng cấp hệ thống theo dõi tồn kho."
+        },
+        {
+          "speaker": "Supervisor",
+          "text_en": "Handheld barcode scanners will be offline for approximately ninety minutes during the migration.",
+          "text_vi": "Máy quét mã vạch cầm tay sẽ tạm ngưng kết nối khoảng 90 phút trong lúc chuyển đổi dữ liệu."
+        },
+        {
+          "speaker": "Supervisor",
+          "text_en": "Before clocking out at six, please upload all afternoon shipment logs to the main server.",
+          "text_vi": "Trước khi tan ca lúc 6 giờ, vui lòng tải toàn bộ nhật ký xuất hàng buổi chiều lên máy chủ chính."
+        },
+        {
+          "speaker": "Supervisor",
+          "text_en": "Tomorrow morning, attend a ten-minute orientation in Bay 2 to review the updated scanning shortcuts.",
+          "text_vi": "Sáng mai, mọi người tham gia hướng dẫn nhanh 10 phút tại Khoang 2 để xem các phím tắt quét mã mới."
+        },
+        {
+          "speaker": "Supervisor",
+          "text_en": "Contact Extension 408 if any scanner fails to reconnect after midnight.",
+          "text_vi": "Hãy gọi máy lẻ 408 nếu bất kỳ máy quét nào không kết nối lại được sau nửa đêm."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "What is scheduled to happen at 9:00 PM tonight?",
+          "options": [
+            "A fire safety drill",
+            "An inventory software upgrade",
+            "A delivery truck inspection",
+            "An overnight staff party"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Thông báo nói: 'IT will roll out an upgrade to our inventory tracking system'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What must employees do before leaving at 6:00 PM?",
+          "options": [
+            "Turn off warehouse lights",
+            "Upload afternoon shipment logs",
+            "Clean Bay 2 shelves",
+            "Order replacement batteries"
+          ],
+          "correct_index": 1,
+          "explanation_vi": "Nhân viên cần 'upload all afternoon shipment logs to the main server'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "Where should staff gather tomorrow morning for orientation?",
+          "options": ["The main lobby", "IT office Room 4", "Bay 2", "Conference Room B"],
+          "correct_index": 2,
+          "explanation_vi": "Buổi hướng dẫn 10 phút diễn ra 'in Bay 2'."
         }
       ]
     }

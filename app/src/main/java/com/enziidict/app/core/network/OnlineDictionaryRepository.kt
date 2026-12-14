@@ -128,14 +128,15 @@ class OnlineDictionaryRepository internal constructor(
         secureApiKeyStore: SecureApiKeyStore,
         settingsDataStore: SettingsDataStore,
         modelCatalogService: GeminiModelCatalogService,
-        json: Json
+        json: Json,
+        baseHttpClient: OkHttpClient
     ) : this(
         dictionaryRepository = dictionaryRepository,
         secureApiKeyStore = secureApiKeyStore,
         settingsDataStore = settingsDataStore,
         json = json,
-        getExecutor = defaultGetExecutor(),
-        geminiPostExecutor = defaultGeminiPostExecutor(),
+        getExecutor = createClient(baseHttpClient).asOnlineGetExecutor(),
+        geminiPostExecutor = createClient(baseHttpClient).asGeminiPostExecutor(JSON_MEDIA_TYPE),
         mlKitTranslate = { text -> offlineMlKitTranslator.translate(text, enToVi = true) },
         modelCatalogService = modelCatalogService
     )
@@ -717,42 +718,11 @@ class OnlineDictionaryRepository internal constructor(
     companion object {
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 
-        private fun createOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .writeTimeout(15, TimeUnit.SECONDS)
-            .build()
-
-        private fun defaultGetExecutor(): OnlineHttpGetExecutor {
-            val client = createOkHttpClient()
-            return OnlineHttpGetExecutor { url ->
-                val req = Request.Builder()
-                    .url(url)
-                    .get()
-                    .build()
-                client.newCall(req).execute().use { resp ->
-                    HttpPostResponse(
-                        statusCode = resp.code,
-                        body = resp.body?.string().orEmpty()
-                    )
-                }
-            }
-        }
-
-        private fun defaultGeminiPostExecutor(): GeminiHttpExecutor {
-            val client = createOkHttpClient()
-            return GeminiHttpExecutor { url, jsonBody ->
-                val req = Request.Builder()
-                    .url(url)
-                    .post(jsonBody.toRequestBody(JSON_MEDIA_TYPE))
-                    .build()
-                client.newCall(req).execute().use { resp ->
-                    HttpPostResponse(
-                        statusCode = resp.code,
-                        body = resp.body?.string().orEmpty()
-                    )
-                }
-            }
-        }
+        private fun createClient(baseHttpClient: OkHttpClient): OkHttpClient =
+            baseHttpClient.newBuilder()
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(20, TimeUnit.SECONDS)
+                .writeTimeout(15, TimeUnit.SECONDS)
+                .build()
     }
 }

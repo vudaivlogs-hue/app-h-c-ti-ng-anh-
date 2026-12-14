@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.enziidict.app.core.database.AchievementCelebrationUi
 import com.enziidict.app.ui.components.DuiMascotView
+import com.enziidict.app.ui.components.MascotAction
 import com.enziidict.app.ui.components.MascotMood
 import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
@@ -111,9 +112,11 @@ fun ShareableProgressCard(
                 DuiMascotView(
                     state = MascotState(
                         mood = MascotMood.HAPPY,
-                        motionLevel = MascotMotionLevel.EXPRESSIVE
+                        motionLevel = MascotMotionLevel.EXPRESSIVE,
+                        action = MascotAction.CELEBRATE_JUMP,
+                        actionTriggerKey = 1
                     ),
-                    size = 82.dp
+                    size = 86.dp
                 )
 
                 if (!data.badgeTitleVi.isNullOrBlank()) {

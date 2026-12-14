@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.enziidict.app.ui.theme.EnziiTheme
 
 /**
  * Shared compact 3-part AI pronunciation & speaking feedback card used in both
@@ -52,10 +53,11 @@ fun StructuredSpeakingFeedbackCard(
     retryLabel: String = "Đọc lại câu này",
     nextLabel: String = "Câu tiếp theo"
 ) {
-    val goodColor = Color(0xFF15803D)
-    val goodContainer = Color(0xFFD8F5E3)
-    val improveColor = Color(0xFFB45309)
-    val improveContainer = Color(0xFFFEF3C7)
+    val semantic = EnziiTheme.semanticColors
+    val goodColor = semantic.onSuccessContainer
+    val goodContainer = semantic.successContainer
+    val improveColor = semantic.onWarningContainer
+    val improveContainer = semantic.warningContainer
 
     Surface(
         modifier = modifier.fillMaxWidth(),

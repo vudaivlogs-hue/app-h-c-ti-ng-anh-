@@ -169,7 +169,9 @@ class WordFolderMigrationTest {
                 EnziiDatabaseMigrations.MIGRATION_4_5,
                 EnziiDatabaseMigrations.MIGRATION_5_6,
                 EnziiDatabaseMigrations.MIGRATION_6_7,
-                EnziiDatabaseMigrations.MIGRATION_7_8
+                EnziiDatabaseMigrations.MIGRATION_7_8,
+                EnziiDatabaseMigrations.MIGRATION_8_9,
+                EnziiDatabaseMigrations.MIGRATION_9_10
             )
             .allowMainThreadQueries()
             .build()

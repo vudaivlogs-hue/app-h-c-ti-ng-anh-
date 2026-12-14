@@ -70,13 +70,34 @@ class AppUpdateManager internal constructor(
     @Inject
     constructor(
         @ApplicationContext context: Context,
-        json: Json
+        json: Json,
+        baseHttpClient: OkHttpClient
     ) : this(
         context = context,
         json = json,
-        getExecutor = defaultGithubGetExecutor(defaultClient()),
-        okHttpClient = defaultClient()
+        getExecutor = defaultGithubGetExecutor(baseHttpClient.newBuilder().readTimeout(60, TimeUnit.SECONDS).followRedirects(true).build()),
+        okHttpClient = baseHttpClient.newBuilder().readTimeout(60, TimeUnit.SECONDS).followRedirects(true).build()
     )
+
+    private val updatePrefs by lazy {
+        context.applicationContext.getSharedPreferences("enzii_update_prefs", Context.MODE_PRIVATE)
+    }
+
+    suspend fun checkLatestReleaseIfDue(
+        minIntervalMs: Long = 6L * 60L * 60L * 1000L,
+        nowMillis: Long = System.currentTimeMillis(),
+        currentVersionName: String = BuildConfig.VERSION_NAME
+    ): UpdateCheckOutcome {
+        val lastCheckMs = updatePrefs.getLong(KEY_LAST_CHECK_MS, 0L)
+        if (lastCheckMs > 0L && (nowMillis - lastCheckMs) in 0L until minIntervalMs) {
+            return UpdateCheckOutcome.UpToDate(currentVersionName)
+        }
+        val outcome = checkLatestRelease(currentVersionName = currentVersionName)
+        if (outcome !is UpdateCheckOutcome.Error) {
+            updatePrefs.edit().putLong(KEY_LAST_CHECK_MS, nowMillis).apply()
+        }
+        return outcome
+    }
 
     suspend fun checkLatestRelease(
         currentVersionName: String = BuildConfig.VERSION_NAME,
@@ -256,6 +277,8 @@ class AppUpdateManager internal constructor(
     }
 
     companion object {
+        private const val KEY_LAST_CHECK_MS = "last_update_check_ms"
+
         fun normalizeVersion(raw: String): String {
             return raw.trim()
                 .removePrefix("v")
@@ -282,12 +305,6 @@ class AppUpdateManager internal constructor(
             }
             return false
         }
-
-        private fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(12, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .build()
 
         private fun defaultGithubGetExecutor(client: OkHttpClient): OnlineHttpGetExecutor {
             return OnlineHttpGetExecutor { url ->

@@ -109,4 +109,41 @@ class AppUpdateManagerTest {
         assertTrue(outcome is UpdateCheckOutcome.Error)
         assertTrue((outcome as UpdateCheckOutcome.Error).messageVi.contains("Internet"))
     }
+
+    @Test
+    fun `checkLatestReleaseIfDue throttles repeat network calls within interval`() = runTest {
+        context.getSharedPreferences("enzii_update_prefs", Context.MODE_PRIVATE).edit().clear().commit()
+        var hitCount = 0
+        val sampleJson = """
+            {
+              "tag_name": "v0.1.0",
+              "html_url": "https://example.com/rel",
+              "published_at": "2026-11-27T00:00:00Z",
+              "body": "ok",
+              "assets": [
+                {
+                  "name": "EnziiDict-v0.1.0-arm64-v8a.apk",
+                  "size": 1000,
+                  "browser_download_url": "https://example.com/a.apk"
+                }
+              ]
+            }
+        """.trimIndent()
+        val manager = createManager {
+            hitCount++
+            HttpPostResponse(200, sampleJson)
+        }
+
+        val interval = 6L * 60L * 60L * 1000L
+        manager.checkLatestReleaseIfDue(minIntervalMs = interval, nowMillis = 1_000_000L, currentVersionName = "0.1.0")
+        assertEquals(1, hitCount)
+
+        // Within interval -> skipped network call
+        manager.checkLatestReleaseIfDue(minIntervalMs = interval, nowMillis = 1_000_000L + 60_000L, currentVersionName = "0.1.0")
+        assertEquals(1, hitCount)
+
+        // Past interval -> queries again
+        manager.checkLatestReleaseIfDue(minIntervalMs = interval, nowMillis = 1_000_000L + interval + 1L, currentVersionName = "0.1.0")
+        assertEquals(2, hitCount)
+    }
 }

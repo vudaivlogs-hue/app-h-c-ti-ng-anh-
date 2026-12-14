@@ -33,11 +33,15 @@ class VocabImageResolver internal constructor(
     @Inject
     constructor(
         @ApplicationContext context: Context,
-        json: Json
+        json: Json,
+        baseHttpClient: OkHttpClient
     ) : this(
         context = context,
         json = json,
-        httpClient = defaultClient(),
+        httpClient = baseHttpClient.newBuilder()
+            .connectTimeout(6L, TimeUnit.SECONDS)
+            .readTimeout(8L, TimeUnit.SECONDS)
+            .build(),
         wikipediaSummaryBaseUrl = WIKIPEDIA_SUMMARY_BASE,
         commonsApiBaseUrl = COMMONS_API_BASE
     )
@@ -177,11 +181,6 @@ class VocabImageResolver internal constructor(
             "commons-logo",
             "crystal_clear"
         )
-
-        private fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(6L, TimeUnit.SECONDS)
-            .readTimeout(8L, TimeUnit.SECONDS)
-            .build()
 
         fun buildCacheKey(word: String, imageQuery: String?): String {
             return "${word.trim().lowercase()}|${imageQuery?.trim()?.lowercase().orEmpty()}"
