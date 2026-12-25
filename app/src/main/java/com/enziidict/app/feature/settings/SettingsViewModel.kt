@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.enziidict.app.BuildConfig
+import com.enziidict.app.core.backup.EnziiBackupManager
 import com.enziidict.app.core.model.LearningGoalDefaults
 import com.enziidict.app.core.model.LearningGoalTrack
 import com.enziidict.app.core.network.AppReleaseInfo
@@ -84,6 +85,7 @@ class SettingsViewModel @Inject constructor(
     private val mlKitTranslator: OfflineMlKitTranslator,
     private val appUpdateManager: AppUpdateManager,
     private val notificationScheduler: StudyNotificationScheduler,
+    private val backupManager: EnziiBackupManager,
     wordFolderDao: WordFolderDao
 ) : ViewModel() {
 
@@ -523,6 +525,50 @@ class SettingsViewModel @Inject constructor(
             }.onFailure { err ->
                 errorMessageFlow.value = "Không thể xóa gói offline: ${err.localizedMessage ?: "Lỗi không xác định"}"
             }
+        }
+    }
+
+    fun exportBackupToUri(context: android.content.Context, uri: android.net.Uri) {
+        viewModelScope.launch {
+            errorMessageFlow.value = null
+            runCatching {
+                val payloadJson = backupManager.exportToJson()
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(payloadJson.toByteArray(Charsets.UTF_8))
+                    } ?: error("Không thể mở file đích.")
+                }
+            }.onSuccess {
+                statusMessageFlow.value = "Đã xuất sao lưu dữ liệu thành công (không chứa API Key)."
+            }.onFailure { err ->
+                statusMessageFlow.value = null
+                errorMessageFlow.value = "Xuất sao lưu thất bại: ${err.localizedMessage ?: "lỗi ghi file"}"
+            }
+        }
+    }
+
+    fun restoreBackupFromUri(context: android.content.Context, uri: android.net.Uri) {
+        viewModelScope.launch {
+            errorMessageFlow.value = null
+            val raw = runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                        ?: error("Không thể đọc file sao lưu.")
+                }
+            }.getOrElse { err ->
+                statusMessageFlow.value = null
+                errorMessageFlow.value = "Đọc file thất bại: ${err.localizedMessage ?: "lỗi file"}"
+                return@launch
+            }
+            backupManager.restoreFromJson(raw)
+                .onSuccess { summary ->
+                    statusMessageFlow.value =
+                        "Đã khôi phục: ${summary.savedWordsRestored} từ, ${summary.studyLogsRestored} ngày học, ${summary.writingRestored} bài viết, ${summary.mistakesRestored} lỗi."
+                }
+                .onFailure { err ->
+                    statusMessageFlow.value = null
+                    errorMessageFlow.value = "File sao lưu không hợp lệ: ${err.localizedMessage ?: "lỗi JSON"}"
+                }
         }
     }
 }

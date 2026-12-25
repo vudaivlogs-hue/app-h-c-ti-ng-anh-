@@ -14,6 +14,9 @@ interface SkillProgressDao {
     @Query("SELECT * FROM listening_progress")
     fun observeAllListeningProgress(): Flow<List<ListeningProgressEntity>>
 
+    @Query("SELECT * FROM listening_progress")
+    suspend fun getAllListeningProgress(): List<ListeningProgressEntity>
+
     @Query("SELECT * FROM listening_progress WHERE lesson_id = :lessonId LIMIT 1")
     suspend fun getListeningProgress(lessonId: String): ListeningProgressEntity?
 
@@ -22,6 +25,9 @@ interface SkillProgressDao {
 
     @Query("SELECT * FROM grammar_progress")
     fun observeAllGrammarProgress(): Flow<List<GrammarProgressEntity>>
+
+    @Query("SELECT * FROM grammar_progress")
+    suspend fun getAllGrammarProgress(): List<GrammarProgressEntity>
 
     @Query("SELECT * FROM grammar_progress WHERE topic_id = :topicId LIMIT 1")
     suspend fun getGrammarProgress(topicId: String): GrammarProgressEntity?

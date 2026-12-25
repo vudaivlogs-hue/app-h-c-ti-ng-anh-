@@ -20,6 +20,9 @@ interface StudyProgressDao {
     @Query("SELECT * FROM daily_study_logs WHERE date_yyyy_mm_dd >= :sinceDate ORDER BY date_yyyy_mm_dd ASC")
     fun observeLogsFrom(sinceDate: String): Flow<List<DailyStudyLog>>
 
+    @Query("SELECT * FROM daily_study_logs ORDER BY date_yyyy_mm_dd ASC")
+    suspend fun getAllLogs(): List<DailyStudyLog>
+
     @Query("SELECT * FROM daily_study_logs WHERE date_yyyy_mm_dd >= :sinceDate ORDER BY date_yyyy_mm_dd ASC")
     suspend fun getLogsFrom(sinceDate: String): List<DailyStudyLog>
 

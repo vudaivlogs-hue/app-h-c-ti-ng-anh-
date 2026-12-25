@@ -17,6 +17,12 @@ interface WritingDao {
     @Insert
     suspend fun insertSubmission(entity: WritingSubmissionEntity): Long
 
+    @Query("SELECT * FROM writing_submissions ORDER BY updated_at DESC")
+    suspend fun getAllSubmissions(): List<WritingSubmissionEntity>
+
+    @Query("DELETE FROM writing_submissions")
+    suspend fun deleteAllSubmissions()
+
     @Query("DELETE FROM writing_submissions WHERE id = :id")
     suspend fun deleteSubmission(id: Long)
 }

@@ -7,6 +7,7 @@ import com.enziidict.app.data.local.dao.DictionaryDao
 import com.enziidict.app.data.local.dao.ExamAttemptDao
 import com.enziidict.app.data.local.dao.FocusLockDao
 import com.enziidict.app.data.local.dao.HistoryDao
+import com.enziidict.app.data.local.dao.MistakeDao
 import com.enziidict.app.data.local.dao.ReadingDao
 import com.enziidict.app.data.local.dao.SavedWordDao
 import com.enziidict.app.data.local.dao.SkillProgressDao
@@ -26,6 +27,7 @@ import com.enziidict.app.data.local.entity.GrammarProgressEntity
 import com.enziidict.app.data.local.entity.ListeningProgressEntity
 import com.enziidict.app.data.local.entity.LockedAppEntity
 import com.enziidict.app.data.local.entity.LookupHistoryEntity
+import com.enziidict.app.data.local.entity.MistakeItemEntity
 import com.enziidict.app.data.local.entity.SavedWord
 import com.enziidict.app.data.local.entity.SpeakingMessage
 import com.enziidict.app.data.local.entity.SpeakingSession
@@ -54,9 +56,10 @@ import com.enziidict.app.data.local.entity.WritingSubmissionEntity
         GrammarProgressEntity::class,
         LookupHistoryEntity::class,
         TranslationHistoryEntity::class,
-        WritingSubmissionEntity::class
+        WritingSubmissionEntity::class,
+        MistakeItemEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = true
 )
 abstract class EnziiDatabase : RoomDatabase() {
@@ -72,4 +75,5 @@ abstract class EnziiDatabase : RoomDatabase() {
     abstract fun skillProgressDao(): SkillProgressDao
     abstract fun historyDao(): HistoryDao
     abstract fun writingDao(): WritingDao
+    abstract fun mistakeDao(): MistakeDao
 }

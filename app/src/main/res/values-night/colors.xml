@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="enzii_widget_bg">#FF162025</color>
+    <color name="enzii_widget_stroke">#335CE1D8</color>
+    <color name="enzii_widget_title">#FFF1F5F7</color>
+    <color name="enzii_widget_subtitle">#FFB0C1C8</color>
+    <color name="enzii_widget_accent">#FF5CE1D8</color>
+    <color name="enzii_widget_pill_bg">#FF0D4D4A</color>
+    <color name="enzii_widget_pill_text">#FFC8F7F3</color>
+    <color name="enzii_widget_streak_bg">#FF432617</color>
+    <color name="enzii_widget_streak_text">#FFFFD5BF</color>
+</resources>

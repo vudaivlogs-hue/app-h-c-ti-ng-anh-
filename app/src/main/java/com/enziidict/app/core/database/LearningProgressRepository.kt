@@ -390,6 +390,21 @@ class LearningProgressRepository private constructor(
         )
     }
 
+    suspend fun recordMistakeReviewed(
+        resolved: Boolean,
+        today: LocalDate = LocalDate.now()
+    ): ProgressAwardResult {
+        val xp = if (resolved) 10 else 5
+        return applyLogDelta(
+            date = today,
+            wordsReviewedDelta = 1,
+            wordsLearnedDelta = 0,
+            speakingMinutesDelta = 0,
+            shadowingCountDelta = 0,
+            xpDelta = xp
+        )
+    }
+
     private suspend fun applyLogDelta(
         date: LocalDate,
         wordsReviewedDelta: Int,

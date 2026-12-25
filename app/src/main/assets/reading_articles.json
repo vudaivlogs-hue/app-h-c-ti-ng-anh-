@@ -1,0 +1,324 @@
+{
+  "articles": [
+    {
+      "title_en": "Morning Coffee Routine",
+      "title_vi": "Thói quen cà phê buổi sáng",
+      "cefr_level": "A1",
+      "category": "Đời sống",
+      "paragraphs": [
+        {
+          "en": "Every morning, Nam wakes up at six thirty and opens the window to let in fresh air.",
+          "vi": "Mỗi sáng, Nam thức dậy lúc sáu giờ ba mươi và mở cửa sổ đón không khí trong lành."
+        },
+        {
+          "en": "He boils water and makes a small cup of Vietnamese iced coffee with a spoon of condensed milk.",
+          "vi": "Anh ấy đun nước và pha một ly cà phê sữa đá Việt Nam nhỏ với một thìa sữa đặc."
+        },
+        {
+          "en": "While drinking coffee, he reads five new English words on his phone before going to work.",
+          "vi": "Trong lúc uống cà phê, anh ấy đọc năm từ tiếng Anh mới trên điện thoại trước khi đi làm."
+        }
+      ]
+    },
+    {
+      "title_en": "A Sunday Market Visit",
+      "title_vi": "Chuyến đi chợ Chủ nhật",
+      "cefr_level": "A1",
+      "category": "Gia đình",
+      "paragraphs": [
+        {
+          "en": "On Sunday mornings, Lan goes to the local market near her house with her mother.",
+          "vi": "Vào sáng Chủ nhật, Lan đi chợ gần nhà cùng mẹ."
+        },
+        {
+          "en": "They buy fresh tomatoes, green vegetables, bananas, and two loaves of warm bread.",
+          "vi": "Họ mua cà chua tươi, rau xanh, chuối và hai ổ bánh mì còn ấm."
+        },
+        {
+          "en": "When they come home, they cook soup together and invite their grandparents for lunch.",
+          "vi": "Khi về nhà, họ cùng nấu canh và mời ông bà sang ăn trưa."
+        }
+      ]
+    },
+    {
+      "title_en": "Taking the City Bus",
+      "title_vi": "Đi xe buýt trong thành phố",
+      "cefr_level": "A2",
+      "category": "Giao thông",
+      "paragraphs": [
+        {
+          "en": "Last month, Huy started taking the city bus instead of riding his motorbike to the office.",
+          "vi": "Tháng trước, Huy bắt đầu đi xe buýt thay vì chạy xe máy tới văn phòng."
+        },
+        {
+          "en": "At first, he worried about waiting at the stop, yet the bus arrived every ten minutes.",
+          "vi": "Ban đầu, anh lo phải chờ ở trạm nhưng xe buýt cứ mười phút lại tới một chuyến."
+        },
+        {
+          "en": "Now he saves money on fuel and enjoys listening to English stories during the ride.",
+          "vi": "Giờ anh tiết kiệm tiền xăng và thích nghe các câu chuyện tiếng Anh suốt chuyến đi."
+        }
+      ]
+    },
+    {
+      "title_en": "Growing Herbs on a Balcony",
+      "title_vi": "Trồng rau thơm ngoài ban công",
+      "cefr_level": "A2",
+      "category": "Sở thích",
+      "paragraphs": [
+        {
+          "en": "Although Mai lives in a small apartment, her tiny balcony is full of green plants.",
+          "vi": "Dù Mai sống trong căn hộ nhỏ, ban công bé xinh của cô luôn ngập tràn cây xanh."
+        },
+        {
+          "en": "She grows mint, basil, and green onions in recycled plastic bottles filled with rich soil.",
+          "vi": "Cô trồng bạc hà, húng quế và hành lá trong chai nhựa tái chế đựng đầy đất tốt."
+        },
+        {
+          "en": "Watering the herbs every evening helps her relax and makes home-cooked meals taste fresher.",
+          "vi": "Tưới cây mỗi tối giúp cô thư giãn và khiến bữa cơm nhà thêm tươi ngon."
+        }
+      ]
+    },
+    {
+      "title_en": "The Power of Short Walks",
+      "title_vi": "Lợi ích của những buổi đi bộ ngắn",
+      "cefr_level": "B1",
+      "category": "Sức khỏe",
+      "paragraphs": [
+        {
+          "en": "Many office workers sit in front of a computer for nearly eight hours every day without moving much.",
+          "vi": "Nhiều nhân viên văn phòng ngồi trước máy tính gần tám tiếng mỗi ngày mà ít vận động."
+        },
+        {
+          "en": "Health experts suggest taking a brisk ten-minute walk after lunch to improve digestion and clear the mind.",
+          "vi": "Chuyên gia sức khỏe khuyên nên đi bộ nhanh mười phút sau bữa trưa để hỗ trợ tiêu hóa và thư giãn đầu óc."
+        },
+        {
+          "en": "People who keep this simple habit often report better sleep at night and stronger focus during afternoon meetings.",
+          "vi": "Những người duy trì thói quen đơn giản này thường ngủ ngon hơn và tập trung tốt hơn trong các cuộc họp buổi chiều."
+        }
+      ]
+    },
+    {
+      "title_en": "Learning From Everyday Mistakes",
+      "title_vi": "Học từ những lỗi sai hằng ngày",
+      "cefr_level": "B1",
+      "category": "Học tập",
+      "paragraphs": [
+        {
+          "en": "When learners start speaking a foreign language, they often feel embarrassed after making grammar mistakes.",
+          "vi": "Khi mới tập nói ngoại ngữ, người học thường ngại ngùng sau khi mắc lỗi ngữ pháp."
+        },
+        {
+          "en": "However, recording each mistake in a short notebook turns confusion into a clear checklist for rapid improvement.",
+          "vi": "Tuy nhiên, ghi lại mỗi lỗi sai vào sổ tay ngắn sẽ biến sự bối rối thành danh sách rõ ràng để tiến bộ nhanh."
+        },
+        {
+          "en": "By reviewing those tricky expressions twice a week, learners soon speak with much greater confidence.",
+          "vi": "Bằng cách ôn lại các cấu trúc khó hai lần một tuần, người học sẽ sớm nói tự tin hơn hẳn."
+        }
+      ]
+    },
+    {
+      "title_en": "Hybrid Work and Team Culture",
+      "title_vi": "Mô hình làm việc kết hợp & Văn hóa đội ngũ",
+      "cefr_level": "B2",
+      "category": "Công việc",
+      "paragraphs": [
+        {
+          "en": "Over the past few years, hybrid schedules have moved from an emergency solution to a standard expectation among professionals.",
+          "vi": "Vài năm gần đây, lịch làm việc kết hợp đã chuyển từ giải pháp tình thế thành kỳ vọng phổ biến của giới chuyên môn."
+        },
+        {
+          "en": "Remote days allow engineers and writers to concentrate on deep work without frequent interruptions, while office days sustain collaboration.",
+          "vi": "Những ngày làm từ xa giúp kỹ sư và người viết tập trung sâu không bị ngắt quãng, còn ngày lên văn phòng duy trì sự phối hợp."
+        },
+        {
+          "en": "Companies that measure clear outcomes rather than hours spent at a desk consistently report higher morale and lower turnover.",
+          "vi": "Các doanh nghiệp đánh giá theo kết quả rõ ràng thay vì số giờ ngồi bàn luôn đạt tinh thần làm việc cao hơn và tỷ lệ nghỉ việc thấp hơn."
+        }
+      ]
+    },
+    {
+      "title_en": "Designing Cooler Cities",
+      "title_vi": "Thiết kế đô thị mát mẻ hơn",
+      "cefr_level": "B2",
+      "category": "Môi trường",
+      "paragraphs": [
+        {
+          "en": "Rapid urbanization replaces soil and trees with asphalt and concrete, trapping intense heat inside dense neighborhoods.",
+          "vi": "Đô thị hóa nhanh thay thế đất và cây xanh bằng nhựa đường và bê tông, giữ nhiệt lượng lớn trong các khu dân cư đông đúc."
+        },
+        {
+          "en": "Urban planners now combine shaded pocket parks, reflective rooftops, and permeable pavements to reduce street temperatures.",
+          "vi": "Các nhà quy hoạch nay kết hợp công viên bỏ túi nhiều bóng râm, mái nhà phản nhiệt và vỉa hè thấm nước để hạ nhiệt đường phố."
+        },
+        {
+          "en": "Beyond comfort, cooler streets encourage residents to walk and cycle, shrinking energy demand during peak summer afternoons.",
+          "vi": "Ngoài sự dễ chịu, đường phố mát hơn còn khuyến khích đi bộ và đạp xe, giảm nhu cầu điện năng vào cao điểm chiều hè."
+        }
+      ]
+    },
+    {
+      "title_en": "Deep Reading in an Age of Feeds",
+      "title_vi": "Đọc sâu trong kỷ nguyên bảng tin nhanh",
+      "cefr_level": "C1",
+      "category": "Công nghệ",
+      "paragraphs": [
+        {
+          "en": "Algorithmic feeds excel at capturing fleeting curiosity, yet they quietly erode the stamina required for sustained analytical reading.",
+          "vi": "Bảng tin thuật toán rất giỏi thu hút sự tò mò chớp nhoáng, song âm thầm làm suy giảm sức bền cần thiết cho việc đọc phân tích sâu."
+        },
+        {
+          "en": "When readers skim headlines without engaging with opposing arguments, nuanced debates collapse into oversimplified slogans.",
+          "vi": "Khi người đọc chỉ lướt tiêu đề mà không tiếp cận lập luận trái chiều, các cuộc tranh luận tinh tế bị giản lược thành khẩu hiệu."
+        },
+        {
+          "en": "Carving out twenty uninterrupted minutes each evening for long-form essays restores cognitive patience and sharpens critical judgment.",
+          "vi": "Dành riêng hai mươi phút không gián đoạn mỗi tối cho bài viết dài giúp phục hồi sự kiên nhẫn nhận thức và mài sắc tư duy phản biện."
+        }
+      ]
+    },
+    {
+      "title_en": "The Hidden Economics of Repairability",
+      "title_vi": "Kinh tế học ẩn sau khả năng sửa chữa",
+      "cefr_level": "C1",
+      "category": "Kinh tế",
+      "paragraphs": [
+        {
+          "en": "Consumer electronics frequently prioritize slim aesthetics over modular components, making routine battery replacements needlessly expensive.",
+          "vi": "Thiết bị điện tử tiêu dùng thường ưu tiên độ mỏng hơn cấu trúc mô-đun, khiến việc thay pin định kỳ trở nên đắt đỏ vô lý."
+        },
+        {
+          "en": "Advocates of the right-to-repair movement argue that accessible schematics and spare parts empower consumers while curbing electronic waste.",
+          "vi": "Những người ủng hộ quyền tự sửa chữa cho rằng sơ đồ kỹ thuật và linh kiện dễ tiếp cận trao quyền cho người dùng và giảm rác thải điện tử."
+        },
+        {
+          "en": "Manufacturers that embrace durable design may sacrifice short-term replacement revenue, yet they cultivate remarkable brand loyalty.",
+          "vi": "Nhà sản xuất theo đuổi thiết kế bền bỉ có thể giảm doanh thu thay mới ngắn hạn nhưng lại nuôi dưỡng lòng trung thành thương hiệu đáng kể."
+        }
+      ]
+    },
+    {
+      "title_en": "Translation as Cultural Negotiation",
+      "title_vi": "Dịch thuật như một cuộc đối thoại văn hóa",
+      "cefr_level": "C2",
+      "category": "Ngôn ngữ",
+      "paragraphs": [
+        {
+          "en": "Literary translation defies mechanical equivalence because idioms, cadence, and unspoken social registers resist tidy lexical substitution.",
+          "vi": "Dịch thuật văn học không thể tương đương cơ học bởi thành ngữ, nhịp điệu và tầng ngữ xã hội ngầm luôn kháng cự sự thay thế từ vựng đơn thuần."
+        },
+        {
+          "en": "Translators perpetually arbitrate between domestication, which eases comprehension, and foreignization, which preserves the texture of the source.",
+          "vi": "Người dịch liên tục cân nhắc giữa thuần hóa để dễ hiểu và ngoại hóa nhằm giữ lại chất liệu nguyên bản của văn bản nguồn."
+        },
+        {
+          "en": "Consequently, every compelling translation is less a transparent window than an interpretive dialogue across distinct histories.",
+          "vi": "Do đó, mỗi bản dịch thuyết phục không chỉ là khung kính trong suốt mà là cuộc đối thoại diễn giải giữa những nền lịch sử khác nhau."
+        }
+      ]
+    },
+    {
+      "title_en": "Algorithmic Governance and Public Trust",
+      "title_vi": "Quản trị bằng thuật toán & Niềm tin công chúng",
+      "cefr_level": "C2",
+      "category": "Xã hội",
+      "paragraphs": [
+        {
+          "en": "As municipalities deploy automated scoring systems in housing, credit, and policing, opaque models increasingly mediate civic opportunity.",
+          "vi": "Khi các đô thị triển khai hệ thống chấm điểm tự động trong nhà ở, tín dụng và an ninh, những mô hình thiếu minh bạch dần chi phối cơ hội công dân."
+        },
+        {
+          "en": "Even seemingly neutral training datasets inevitably encode historical asymmetries unless rigorously audited before public deployment.",
+          "vi": "Ngay cả tập dữ liệu huấn luyện tưởng chừng trung lập vẫn vô tình mã hóa bất bình đẳng lịch sử nếu không được kiểm toán chặt chẽ trước khi áp dụng."
+        },
+        {
+          "en": "Democratic legitimacy therefore hinges on contestability: citizens must retain meaningful avenues to interrogate and appeal automated decisions.",
+          "vi": "Tính chính danh dân chủ vì thế phụ thuộc vào quyền phản biện: công dân phải có kênh thực chất để chất vấn và kháng cáo quyết định tự động."
+        }
+      ]
+    },
+    {
+      "title_en": "IELTS Reading: Urban Beekeeping Trends",
+      "title_vi": "IELTS: Xu hướng nuôi ong đô thị",
+      "cefr_level": "IELTS",
+      "category": "IELTS Academic",
+      "paragraphs": [
+        {
+          "en": "Across Europe and North America, rooftop apiaries have multiplied rapidly as cities seek to strengthen pollinator populations.",
+          "vi": "Khắp châu Âu và Bắc Mỹ, các vườn ong trên sân thượng tăng nhanh khi thành phố tìm cách củng cố quần thể côn trùng thụ phấn."
+        },
+        {
+          "en": "Surveys indicate that honeybees often thrive in urban gardens because pesticide use is lower and flowering seasons last longer than on industrial farms.",
+          "vi": "Các khảo sát cho thấy ong mật thường phát triển tốt ở vườn đô thị nhờ ít thuốc trừ sâu và mùa hoa dài hơn nông trại công nghiệp."
+        },
+        {
+          "en": "Nevertheless, ecologists caution that introducing too many commercial hives can outcompete native wild bees for scarce nectar.",
+          "vi": "Dẫu vậy, các nhà sinh thái cảnh báo đưa quá nhiều đàn ong nuôi vào có thể cạnh tranh nguồn mật khan hiếm với loài ong hoang dã bản địa."
+        }
+      ]
+    },
+    {
+      "title_en": "IELTS Reading: Micro-Credentials at Work",
+      "title_vi": "IELTS: Chứng chỉ vi mô trong nghề nghiệp",
+      "cefr_level": "IELTS",
+      "category": "IELTS Academic",
+      "paragraphs": [
+        {
+          "en": "Traditional university degrees no longer guarantee lifelong employability in sectors transformed by rapid automation.",
+          "vi": "Bằng đại học truyền thống không còn bảo đảm khả năng có việc làm trọn đời trong những ngành biến đổi nhanh vì tự động hóa."
+        },
+        {
+          "en": "Short, skills-based micro-credentials enable mid-career professionals to validate specific competencies without pausing full-time employment.",
+          "vi": "Chứng chỉ vi mô ngắn hạn theo kỹ năng giúp người đi làm lâu năm chứng thực năng lực cụ thể mà không phải nghỉ việc."
+        },
+        {
+          "en": "Employers who pair these certificates with practical portfolio reviews gain faster insight into a candidate's readiness.",
+          "vi": "Nhà tuyển dụng kết hợp các chứng chỉ này với đánh giá hồ sơ dự án thực tế sẽ nắm bắt nhanh hơn mức độ sẵn sàng của ứng viên."
+        }
+      ]
+    },
+    {
+      "title_en": "TOEIC Notice: Office Relocation Schedule",
+      "title_vi": "TOEIC: Thông báo chuyển văn phòng",
+      "cefr_level": "TOEIC",
+      "category": "TOEIC Business",
+      "paragraphs": [
+        {
+          "en": "Please be advised that the Marketing and Sales departments will relocate to the fifth floor of the Harbor Tower on Monday, June 15.",
+          "vi": "Xin lưu ý rằng phòng Tiếp thị và Kinh doanh sẽ chuyển lên tầng năm tòa nhà Harbor Tower vào thứ Hai ngày 15 tháng 6."
+        },
+        {
+          "en": "Employees should pack all personal documents in the labeled boxes provided by Facilities no later than 4:00 p.m. on Friday.",
+          "vi": "Nhân viên vui lòng đóng gói toàn bộ tài liệu cá nhân vào thùng có dán nhãn do bộ phận Hành chính cung cấp trước 16:00 thứ Sáu."
+        },
+        {
+          "en": "IT staff will reconnect desktop monitors and phones over the weekend so that regular client operations resume smoothly Monday morning.",
+          "vi": "Bộ phận CNTT sẽ kết nối lại màn hình và điện thoại cuối tuần để hoạt động phục vụ khách hàng diễn ra trơn tru sáng thứ Hai."
+        }
+      ]
+    },
+    {
+      "title_en": "TOEIC Email: Supplier Delivery Update",
+      "title_vi": "TOEIC: Cập nhật giao hàng từ nhà cung cấp",
+      "cefr_level": "TOEIC",
+      "category": "TOEIC Business",
+      "paragraphs": [
+        {
+          "en": "We appreciate your recent order of 500 ergonomic office chairs and wanted to share a brief update on the shipping timetable.",
+          "vi": "Chúng tôi trân trọng đơn hàng 500 ghế văn phòng công thái học gần đây và xin cập nhật ngắn gọn về lịch giao hàng."
+        },
+        {
+          "en": "Due to port congestion this week, the first batch of 300 units will arrive on Tuesday, while the remaining 200 chairs will follow on Thursday.",
+          "vi": "Do cảng biển ùn tắc tuần này, lô đầu 300 chiếc sẽ tới vào thứ Ba và 200 chiếc còn lại sẽ giao vào thứ Năm."
+        },
+        {
+          "en": "No extra freight fee will apply, and our warehouse manager will send the tracking links as soon as each truck departs.",
+          "vi": "Sẽ không phát sinh thêm phí vận chuyển và quản lý kho sẽ gửi mã theo dõi ngay khi từng xe xuất bến."
+        }
+      ]
+    }
+  ]
+}

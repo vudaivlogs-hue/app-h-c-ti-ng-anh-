@@ -9,6 +9,8 @@ import com.enziidict.app.core.audio.TtsAccent
 import com.enziidict.app.core.audio.TtsManager
 import com.enziidict.app.core.database.DictionaryRepository
 import com.enziidict.app.core.database.LearningProgressRepository
+import com.enziidict.app.core.database.MistakeRepository
+import com.enziidict.app.core.database.MistakeSourceSkill
 import com.enziidict.app.core.model.DictionaryEntry
 import com.enziidict.app.core.model.VocabPackLevel
 import com.enziidict.app.core.model.WordFolders
@@ -83,7 +85,8 @@ class ListeningViewModel @Inject constructor(
     private val skillProgressDao: SkillProgressDao,
     private val ttsManager: TtsManager,
     private val dictionaryRepository: DictionaryRepository,
-    private val learningProgressRepository: LearningProgressRepository
+    private val learningProgressRepository: LearningProgressRepository,
+    private val mistakeRepository: MistakeRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ListeningUiState())
@@ -310,6 +313,19 @@ class ListeningViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            lesson.questions.forEach { q ->
+                val chosenIdx = state.selectedAnswers[q.id]
+                if (chosenIdx != q.correctIndex) {
+                    mistakeRepository.recordMistake(
+                        sourceSkill = MistakeSourceSkill.LISTENING,
+                        promptText = "[${lesson.titleVi}] ${q.promptEn}",
+                        expectedAnswer = q.options.getOrNull(q.correctIndex).orEmpty(),
+                        userAnswer = chosenIdx?.let { q.options.getOrNull(it) }.orEmpty(),
+                        explanationVi = q.explanationVi,
+                        customKey = "LISTENING:${lesson.id}:${q.id}"
+                    )
+                }
+            }
             val existing = skillProgressDao.getListeningProgress(lesson.id)
             val updated = ListeningProgressEntity(
                 lessonId = lesson.id,
@@ -384,6 +400,16 @@ class ListeningViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            if (detailed.scorePercent < 75) {
+                mistakeRepository.recordMistake(
+                    sourceSkill = MistakeSourceSkill.LISTENING,
+                    promptText = "[Chính tả] ${lesson.titleVi} — Câu ${idx + 1}",
+                    expectedAnswer = expected,
+                    userAnswer = typed,
+                    explanationVi = lesson.lines[idx].textVi,
+                    customKey = "LISTENING_DICT:${lesson.id}:$idx"
+                )
+            }
             val existing = skillProgressDao.getListeningProgress(lesson.id)
             val prevCompletedDictation = existing?.completedDictation ?: false
             val updated = ListeningProgressEntity(

@@ -73,6 +73,7 @@ import com.enziidict.app.core.network.UpdateCheckOutcome
 import com.enziidict.app.core.network.UserSettings
 import com.enziidict.app.core.notification.EnziiNotificationHelper
 import com.enziidict.app.data.local.dao.SavedWordDao
+import com.enziidict.app.feature.audio.HandsFreeScreen
 import com.enziidict.app.feature.dictionary.DictionaryScreen
 import com.enziidict.app.feature.exam.ExamHubScreen
 import com.enziidict.app.feature.exam.ExamRunnerScreen
@@ -81,6 +82,8 @@ import com.enziidict.app.feature.focuslock.FocusLockScreen
 import com.enziidict.app.feature.grammar.GrammarScreen
 import com.enziidict.app.feature.home.HomeScreen
 import com.enziidict.app.feature.listening.ListeningScreen
+import com.enziidict.app.feature.mistakes.MistakesScreen
+import com.enziidict.app.widget.EnziiWordWidgetProvider
 import com.enziidict.app.feature.onboarding.OnboardingScreen
 import com.enziidict.app.feature.progress.AchievementCelebrationDialog
 import com.enziidict.app.feature.progress.LearningSummaryScreen
@@ -196,6 +199,7 @@ class MainActivity : ComponentActivity() {
                 launch {
                     dictionaryPackUpgrader.upgradeIfNeeded()
                     vocabPackSeeder.seedCoreIfNeeded()
+                    EnziiWordWidgetProvider.requestUpdate(this@MainActivity)
                 }
                 launch {
                     focusLockRepository.resetEmergencyIfNewDay()
@@ -245,6 +249,8 @@ class MainActivity : ComponentActivity() {
                 var showWritingScreen by rememberSaveable { mutableStateOf(false) }
                 var showGrammarScreen by rememberSaveable { mutableStateOf(false) }
                 var showShadowingScreen by rememberSaveable { mutableStateOf(false) }
+                var showMistakesScreen by rememberSaveable { mutableStateOf(false) }
+                var showHandsFreeScreen by rememberSaveable { mutableStateOf(false) }
                 var showLearningSummaryScreen by rememberSaveable { mutableStateOf(false) }
                 var showExamHubScreen by rememberSaveable { mutableStateOf(false) }
                 var initialExamTrack by remember { mutableStateOf<ExamTrack?>(null) }
@@ -282,6 +288,8 @@ class MainActivity : ComponentActivity() {
                         showListeningScreen = false
                         showWritingScreen = false
                         showGrammarScreen = false
+                        showMistakesScreen = false
+                        showHandsFreeScreen = false
                         showLearningSummaryScreen = false
                         showExamHubScreen = false
                         activeExamLaunchConfig = null
@@ -302,6 +310,10 @@ class MainActivity : ComponentActivity() {
                                 pendingShadowingItem = ShadowingPresets.ALL.firstOrNull { it.id == sid }
                                 showShadowingScreen = true
                             }
+                            EnziiNotificationHelper.DEST_HANDS_FREE -> {
+                                showShadowingScreen = false
+                                showHandsFreeScreen = true
+                            }
                         }
                         pendingNotificationIntent.value = null
                     }
@@ -314,6 +326,8 @@ class MainActivity : ComponentActivity() {
                     activeExamLaunchConfig != null ||
                     showExamHubScreen ||
                     showShadowingScreen ||
+                    showMistakesScreen ||
+                    showHandsFreeScreen ||
                     showListeningScreen ||
                     showWritingScreen ||
                     showGrammarScreen ||
@@ -331,6 +345,8 @@ class MainActivity : ComponentActivity() {
                         activeExamLaunchConfig != null -> activeExamLaunchConfig = null
                         showExamHubScreen -> showExamHubScreen = false
                         showShadowingScreen -> showShadowingScreen = false
+                        showMistakesScreen -> showMistakesScreen = false
+                        showHandsFreeScreen -> showHandsFreeScreen = false
                         showListeningScreen -> showListeningScreen = false
                         showWritingScreen -> showWritingScreen = false
                         showGrammarScreen -> showGrammarScreen = false
@@ -348,6 +364,8 @@ class MainActivity : ComponentActivity() {
                     activeExamLaunchConfig != null -> "exam_runner"
                     showExamHubScreen -> "exam_hub"
                     showShadowingScreen -> "shadowing"
+                    showMistakesScreen -> "mistakes"
+                    showHandsFreeScreen -> "hands_free"
                     showListeningScreen -> "listening"
                     showWritingScreen -> "writing"
                     showGrammarScreen -> "grammar"
@@ -437,6 +455,16 @@ class MainActivity : ComponentActivity() {
                             onBack = { showListeningScreen = false }
                         )
                     }
+                    "mistakes" -> {
+                        MistakesScreen(
+                            onBack = { showMistakesScreen = false }
+                        )
+                    }
+                    "hands_free" -> {
+                        HandsFreeScreen(
+                            onBack = { showHandsFreeScreen = false }
+                        )
+                    }
                     "writing" -> {
                         WritingScreen(
                             onBack = { showWritingScreen = false },
@@ -512,6 +540,8 @@ class MainActivity : ComponentActivity() {
                                             pendingShadowingItem = null
                                             showShadowingScreen = true
                                         },
+                                        onOpenMistakes = { showMistakesScreen = true },
+                                        onOpenHandsFree = { showHandsFreeScreen = true },
                                         onOpenExamHub = { preferredTrack, preferredSkill ->
                                             initialExamTrack = preferredTrack
                                             initialExamSkill = preferredSkill

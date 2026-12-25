@@ -65,6 +65,22 @@ fun SettingsScreen(
         pendingPermissionAction = null
     }
 
+    val exportBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            viewModel.exportBackupToUri(context, uri)
+        }
+    }
+
+    val importBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.restoreBackupFromUri(context, uri)
+        }
+    }
+
     fun runWithNotificationPermission(action: () -> Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !EnziiNotificationHelper.hasNotificationPermission(context)
@@ -189,6 +205,11 @@ fun SettingsScreen(
             )
 
             FocusLockShortcutCard(onOpenFocusLock = onOpenFocusLock)
+
+            BackupRestoreSettingsCard(
+                onExportBackup = { exportBackupLauncher.launch("enzii_dict_backup.json") },
+                onImportBackup = { importBackupLauncher.launch(arrayOf("application/json", "*/*")) }
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
         }

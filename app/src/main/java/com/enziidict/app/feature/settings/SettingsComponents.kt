@@ -1075,3 +1075,39 @@ internal fun FocusLockShortcutCard(onOpenFocusLock: () -> Unit) {
         }
     }
 }
+
+@Composable
+internal fun BackupRestoreSettingsCard(
+    onExportBackup: () -> Unit,
+    onImportBackup: () -> Unit
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "Sao lưu & Khôi phục dữ liệu",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Button(
+                    onClick = onExportBackup,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Xuất sao lưu", maxLines = 1)
+                }
+                OutlinedButton(
+                    onClick = onImportBackup,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Khôi phục", maxLines = 1)
+                }
+            }
+        }
+    }
+}

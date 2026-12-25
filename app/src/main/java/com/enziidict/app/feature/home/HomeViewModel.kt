@@ -32,7 +32,8 @@ data class HomeUiState(
     val masteredCount: Int = 0,
     val mascotLevel: MascotLevel = MascotLevel.BASIC,
     val goalTrack: LearningGoalTrack = LearningGoalTrack.COMMUNICATION_B1_B2,
-    val focusEvaluation: FocusLockEvaluation? = null
+    val focusEvaluation: FocusLockEvaluation? = null,
+    val activeMistakeCount: Int = 0
 )
 
 @HiltViewModel
@@ -40,7 +41,8 @@ class HomeViewModel @Inject constructor(
     progressRepository: LearningProgressRepository,
     savedWordDao: SavedWordDao,
     focusLockRepository: FocusLockRepository,
-    settingsDataStore: SettingsDataStore
+    settingsDataStore: SettingsDataStore,
+    mistakeDao: com.enziidict.app.data.local.dao.MistakeDao
 ) : ViewModel() {
 
     private val nowMillis = System.currentTimeMillis() + 60_000L
@@ -65,8 +67,9 @@ class HomeViewModel @Inject constructor(
         settingsDataStore.settingsFlow,
         progressSnapshotFlow,
         srsCountsFlow,
-        focusLockRepository.observeEvaluation()
-    ) { settings: UserSettings, progress: ProgressSnapshot, counts: Pair<Int, Int>, focusEval: FocusLockEvaluation ->
+        focusLockRepository.observeEvaluation(),
+        mistakeDao.observeActiveCount()
+    ) { settings: UserSettings, progress: ProgressSnapshot, counts: Pair<Int, Int>, focusEval: FocusLockEvaluation, mistakeCount: Int ->
         val today = LocalDate.now()
         val todayEpoch = today.toEpochDay()
         val effectiveStreak = StreakCalculator.effectiveDisplayStreak(progress.streakState, today)
@@ -85,7 +88,8 @@ class HomeViewModel @Inject constructor(
             masteredCount = progress.masteredCount,
             mascotLevel = MascotLevel.fromMasteredCount(progress.masteredCount),
             goalTrack = settings.goalTrack,
-            focusEvaluation = focusEval
+            focusEvaluation = focusEval,
+            activeMistakeCount = mistakeCount
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 

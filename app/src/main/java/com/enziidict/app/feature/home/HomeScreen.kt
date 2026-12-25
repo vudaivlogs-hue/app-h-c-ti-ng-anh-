@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Hearing
+import androidx.compose.material.icons.filled.HistoryEdu
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
@@ -70,6 +71,8 @@ fun HomeScreen(
     onOpenWriting: () -> Unit = {},
     onOpenGrammar: () -> Unit = {},
     onOpenShadowing: () -> Unit = {},
+    onOpenMistakes: () -> Unit = {},
+    onOpenHandsFree: () -> Unit = {},
     onOpenExamHub: (ExamTrack?, ExamSkill?) -> Unit = { _, _ -> },
     onOpenFocusLock: () -> Unit = {},
     onOpenLearningSummary: () -> Unit = {},
@@ -158,6 +161,43 @@ fun HomeScreen(
                 onOpenFocusLock()
             }
         )
+
+        // 3b. Quick Tools: Smart Mistake Notebook + Hands-Free Audio
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            HomeSkillGridCard(
+                item = SkillGridItem(
+                    title = if (state.activeMistakeCount > 0) {
+                        "Ôn lỗi sai (${state.activeMistakeCount})"
+                    } else {
+                        "Ôn lỗi sai"
+                    },
+                    icon = Icons.Default.HistoryEdu,
+                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
+                    iconTint = MaterialTheme.colorScheme.error,
+                    onClick = {
+                        haptics.lightTap()
+                        onOpenMistakes()
+                    }
+                ),
+                modifier = Modifier.weight(1f)
+            )
+            HomeSkillGridCard(
+                item = SkillGridItem(
+                    title = "Nghe rảnh tay",
+                    icon = Icons.Default.Headphones,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                    iconTint = MaterialTheme.colorScheme.primary,
+                    onClick = {
+                        haptics.lightTap()
+                        onOpenHandsFree()
+                    }
+                ),
+                modifier = Modifier.weight(1f)
+            )
+        }
 
         // 4. 2-Column Skill & Function Grid (title-only cards, zero notes)
         val gridTiles = listOf(

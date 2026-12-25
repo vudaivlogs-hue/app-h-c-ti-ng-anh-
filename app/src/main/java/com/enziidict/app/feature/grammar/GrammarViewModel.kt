@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.enziidict.app.core.audio.TtsAccent
 import com.enziidict.app.core.audio.TtsManager
 import com.enziidict.app.core.database.LearningProgressRepository
+import com.enziidict.app.core.database.MistakeRepository
+import com.enziidict.app.core.database.MistakeSourceSkill
 import com.enziidict.app.core.network.GeminiGrammarTutorService
 import com.enziidict.app.core.network.GeminiModelPresets
 import com.enziidict.app.core.network.GrammarAiExplainOutcome
@@ -78,6 +80,7 @@ class GrammarViewModel @Inject constructor(
     private val secureApiKeyStore: SecureApiKeyStore,
     private val geminiGrammarTutorService: GeminiGrammarTutorService,
     private val learningProgressRepository: LearningProgressRepository,
+    private val mistakeRepository: MistakeRepository,
     private val ttsManager: TtsManager
 ) : ViewModel() {
 
@@ -158,6 +161,19 @@ class GrammarViewModel @Inject constructor(
                 )
             )
         }
+        if (!isCorrect) {
+            val expected = exercise.options.getOrNull(exercise.correctIndex).orEmpty()
+            viewModelScope.launch {
+                mistakeRepository.recordMistake(
+                    sourceSkill = MistakeSourceSkill.GRAMMAR,
+                    promptText = exercise.prompt,
+                    expectedAnswer = expected,
+                    userAnswer = selectedLabel,
+                    explanationVi = exercise.explanationVi,
+                    customKey = "GRAMMAR:${exercise.id}"
+                )
+            }
+        }
         persistTopicProgressIfNeeded()
     }
 
@@ -186,6 +202,18 @@ class GrammarViewModel @Inject constructor(
                     )
                 )
             )
+        }
+        if (!isCorrect) {
+            viewModelScope.launch {
+                mistakeRepository.recordMistake(
+                    sourceSkill = MistakeSourceSkill.GRAMMAR,
+                    promptText = exercise.prompt,
+                    expectedAnswer = exercise.acceptedAnswers.firstOrNull().orEmpty(),
+                    userAnswer = rawInput,
+                    explanationVi = exercise.explanationVi,
+                    customKey = "GRAMMAR:${exercise.id}"
+                )
+            }
         }
         persistTopicProgressIfNeeded()
     }
@@ -236,6 +264,18 @@ class GrammarViewModel @Inject constructor(
                     )
                 )
             )
+        }
+        if (!isCorrect) {
+            viewModelScope.launch {
+                mistakeRepository.recordMistake(
+                    sourceSkill = MistakeSourceSkill.GRAMMAR,
+                    promptText = exercise.prompt,
+                    expectedAnswer = exercise.correctSentence,
+                    userAnswer = assembled,
+                    explanationVi = exercise.explanationVi,
+                    customKey = "GRAMMAR:${exercise.id}"
+                )
+            }
         }
         persistTopicProgressIfNeeded()
     }

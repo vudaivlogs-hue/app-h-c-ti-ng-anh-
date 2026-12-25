@@ -1,8 +1,8 @@
 # Trạng thái Dự án — Enzii Dict (`com.enziidict.app`)
 
-> **Cập nhật lần cuối**: 2026-12-14 (00:45)  
-> **Phiên gần nhất**: [037_tach-rieng-luyen-nghe-va-luyen-viet-luoi-8-cap-do.md](./sessions/037_tach-rieng-luyen-nghe-va-luyen-viet-luoi-8-cap-do.md)  
-> **Trạng thái build**: `BUILD SUCCESSFUL` — **100/100** unit & Robolectric tests đạt (`testDebugUnitTest`, 29 suites, 0 failed/skipped), 0 warnings, Room **v10** (`dictionary.db` = `33,701,888` bytes ≈ `32.14 MB`), `assembleDebug` (`108.28 MB`); nhánh `main` đã đồng bộ & phát hành tag `v0.10.0` (phiên `033`–`037`).
+> **Cập nhật lần cuối**: 2026-12-26 (00:05)  
+> **Phiên gần nhất**: [038_widget-nghe-ranh-tay-on-loi-sai-doc-shadowing-8-cap-do-va-sao-luu.md](./sessions/038_widget-nghe-ranh-tay-on-loi-sai-doc-shadowing-8-cap-do-va-sao-luu.md)  
+> **Trạng thái build**: `BUILD SUCCESSFUL` — **107/107** unit & Robolectric tests đạt (`testDebugUnitTest`, 32 suites, 0 failed/skipped), 0 warnings, Room **v11** (`dictionary.db` = `33,718,272` bytes ≈ `32.16 MB`), `assembleDebug` (`95.98 MB`); nhánh `main` đã đồng bộ & phát hành tag `v0.11.0` (phiên `038`).
 
 ---
 
@@ -70,7 +70,8 @@ c:\O_D\app học tiếng anh\
 │       ├── 034_toi-uu-hieu-nang-va-gon-giao-dien.md # Gói A: Edge-to-Edge, BackHandler + rememberSaveable, EnziiSemanticColors Dark/Light, OkHttpClient singleton, TtsManager AudioFocus, Canvas 0-alloc & lược gọn chú thích UI
 │       ├── 035_goi-b-c-lazycolumn-sfx-lich-su-va-tach-component.md # Gói B + C: LazyColumn, Micro-SFX PCM, Lịch sử tra từ & dịch Room v9, SharedWordLookupBottomSheet & tách 6 màn hình lớn thành *Components.kt
 │       ├── 036_giao-dien-luoi-flashcard-va-go-tu-truoc-khi-lat.md # Hub Flashcard lưới 2 cột chỉ giữ tiêu đề + kiểm tra gõ từ ngẫu nhiên (Gõ EN / Dịch VI) & mở thẻ ngay sau khi nhập
-│       └── 037_tach-rieng-luyen-nghe-va-luyen-viet-luoi-8-cap-do.md # Tách riêng Luyện nghe & Luyện viết khỏi Luyện thi với giao diện lưới 8 cấp độ tối giản, Room v10 (`writing_submissions`) & 16 bài/đề
+│       ├── 037_tach-rieng-luyen-nghe-va-luyen-viet-luoi-8-cap-do.md # Tách riêng Luyện nghe & Luyện viết khỏi Luyện thi với giao diện lưới 8 cấp độ tối giản, Room v10 (`writing_submissions`) & 16 bài/đề
+│       └── 038_widget-nghe-ranh-tay-on-loi-sai-doc-shadowing-8-cap-do-va-sao-luu.md # Home Widget chú Dúi, Nghe rảnh tay foreground service, Sổ tay lỗi sai (Room v11), lưới 8 cấp độ Đọc/Shadowing + AI/Ending sounds & Sao lưu/Khôi phục JSON
 ├── scripts/
 │   ├── build_dictionary_db.py           # Parse FVDP 109K / Wiktionary JSONL / seed -> assets/dictionary.db
 │   ├── generate_vocab_packs_a1_b1.py    # Dữ liệu gốc A1-B1 (15 chủ đề)
@@ -85,22 +86,26 @@ c:\O_D\app học tiếng anh\
 └── app/src/
     ├── main/
     │   ├── AndroidManifest.xml          # MainActivity + QuickLookupActivity + BlockedAppActivity + AppBlockerService
-    │   ├── assets/                      # dictionary.db (32.14 MB) + 8 file vocab_<level>.json + listening_lessons.json (16 bài) + grammar_topics.json + writing_prompts.json (16 đề)
-    │   ├── res/                         # drawable-nodpi (7 WebP chú Dúi 85.6 KB) & Adaptive Icon (#0D9488 / #F59E0B)
+    │   ├── assets/                      # dictionary.db (32.16 MB) + 8 file vocab_<level>.json + listening_lessons.json (16 bài) + grammar_topics.json + writing_prompts.json (16 đề) + reading_articles.json (16 bài) + shadowing_packs.json (24 câu)
+    │   ├── res/                         # drawable-nodpi (7 WebP chú Dúi 85.6 KB), Widget Light/Dark XML & Adaptive Icon (#0D9488 / #F59E0B)
     │   └── java/com/enziidict/app/
-    │       ├── MainActivity.kt          # EnziiSplashOverlay + LocalSoundEffectsEnabled + DictionaryPackUpgrader + VocabPackSeeder + Focus Lock + ListeningScreen + WritingScreen + GrammarScreen + 5 tab đáy
+    │       ├── MainActivity.kt          # EnziiSplashOverlay + LocalSoundEffectsEnabled + DictionaryPackUpgrader + VocabPackSeeder + Focus Lock + Listening/Writing/Grammar/Mistakes/HandsFree + 5 tab đáy
+    │       ├── widget/                  # EnziiWordWidgetProvider & EnziiWidgetDataHelper (Home Screen Widget chú Dúi + Streak + đổi từ)
     │       ├── ui/
     │       │   ├── theme/               # Color.kt, Type.kt, Theme.kt (Light & Dark Mode + EnziiSemanticColors)
     │       │   └── components/          # BentoCard, DuiVectorCharacter, DuiMascotView & DuiMascotMotion, FlashcardIllustrationCard, SharedWordLookupBottomSheet, SaveToFolderBottomSheet, PosPill, CefrPill, IpaAudioPill, EnziiHaptics
-    │       ├── data/local/              # EnziiDatabase (v10), EnziiDatabaseMigrations (1->10), DatabaseModule, entity/ (kèm WritingSubmissionEntity, LookupHistoryEntity, TranslationHistoryEntity, ListeningProgressEntity, GrammarProgressEntity) & dao/ (kèm WritingDao, HistoryDao, SkillProgressDao)
+    │       ├── data/local/              # EnziiDatabase (v11), EnziiDatabaseMigrations (1->11), DatabaseModule, entity/ (kèm MistakeItemEntity, WritingSubmissionEntity, LookupHistoryEntity, TranslationHistoryEntity, ListeningProgressEntity, GrammarProgressEntity) & dao/ (kèm MistakeDao, WritingDao, HistoryDao, SkillProgressDao)
     │       ├── core/
+    │       │   ├── backup/              # EnziiBackupManager (Xuất/Nhập tiến độ offline JSON, không chứa API Key)
     │       │   ├── model/               # Dictionary, SRS, Speaking, Grammar, Reading models, LearningGoalModels, VocabPackLevel, AchievementModels & ExamModels
     │       │   ├── database/            # DictionaryRepository, DictionaryPackUpgrader, VocabPackSeeder (nạp tăng dần + Worker), VocabImageCatalog, LearningProgressRepository, FocusLockRepository & AchievementRepository
     │       │   ├── audio/               # EnziiSoundEffects (Micro-SFX PCM), TtsManager (chọn giọng thiết bị EN + speed), OnlineAudioPlayer, LiveAudioManager, ShadowingAudioController, ShadowingSpeechRecognizer, PronunciationScorer
     │       │   ├── network/             # SecureApiKeyStore, SettingsDataStore, VocabImageResolver, GeminiModelCatalogService, GeminiSpeakingTurnService, OfflineMlKitTranslator, OnlineDictionaryRepository, AppUpdateManager, GeminiGrammarService, GeminiGrammarTutorService, GeminiLiveClient, SpeakingEvaluationService, GeminiShadowingCoachService, GeminiExamGraderService
     │       │   └── notification/        # EnziiNotificationHelper (Daily, Word, Focus Lock), StudyNotificationScheduler, DailyStudyReminderWorker, DailyWordNotificationWorker
     │       └── feature/
-    │           ├── home/                # HomeScreen (Header chú Dúi + Streak/XP + Cài đặt, Thẻ Luyện thi + Focus App Lock ở trên, Lưới 2 cột 6 chức năng nối riêng tới Listening/Writing/Grammar/Shadowing/SRS/Reading)
+    │           ├── home/                # HomeScreen (Header chú Dúi + Streak/XP + Cài đặt, Thẻ Luyện thi + Focus App Lock + hàng Ôn lỗi sai / Nghe rảnh tay, Lưới 2 cột 6 kỹ năng)
+    │           ├── mistakes/            # MistakesScreen + MistakesViewModel (Sổ tay lỗi sai liên kỹ năng, lọc nguồn, kiểm tra & tự xóa sau 2 lần đúng liên tiếp)
+    │           ├── audio/               # HandsFreeScreen + HandsFreeViewModel + HandsFreeAudioService + HandsFreePlaybackController (Nghe rảnh tay foreground + hẹn giờ ngủ)
     │           ├── listening/           # ListeningScreen + ListeningComponents, ListeningViewModel, ListeningRepository, ListeningModels (Lưới 8 cấp độ 2 cột + Nghe hiểu/Chính tả/Transcript)
     │           ├── writing/             # WritingScreen + WritingComponents, WritingViewModel, WritingRepository, WritingModels (Lưới 8 cấp độ 2 cột + Soạn bài, đếm từ, gợi ý/từ khóa, AI/chấm nhanh, bài mẫu & lịch sử Room v10)
     │           ├── grammar/             # GrammarScreen + GrammarComponents, GrammarViewModel, GrammarRepository, GrammarModels (LazyColumn + Lý thuyết/Thực hành 3 dạng/AI Tutor)
@@ -116,7 +121,7 @@ c:\O_D\app học tiếng anh\
     │           ├── shadowing/           # ShadowingScreen + ShadowingComponents (chunks, 0.75x–1.15x, loop, ghi âm đối chiếu, AI stress/linking)
     │           ├── focuslock/           # FocusLockScreen, FocusLockViewModel, FocusLockPermissions, EnziiAppLockAccessibilityService, AppBlockerService, FocusLockResilience & BlockedAppActivity
     │           └── settings/            # SettingsScreen + SettingsComponents (Lộ trình, Theme, Chú Dúi, SFX toggle, BYOK AES-256, model Gemini, ML Kit, thông báo, Focus Lock)
-    └── test/java/com/enziidict/app/     # 29 bộ test (100 test cases) — 100% PASS
+    └── test/java/com/enziidict/app/     # 32 bộ test (107 test cases) — 100% PASS
 ```
 
 ---
@@ -161,9 +166,15 @@ c:\O_D\app học tiếng anh\
 - [x] **Gói B & Gói C — LazyColumn, Micro-SFX, Lịch sử Room v9 & Tái Cấu Trúc UI (Phiên 035)**: Chuyển các danh sách dài sang `LazyColumn` có `key` ổn định (`ExamRunnerScreen`, `GrammarPracticeTab`, `ListeningLessonWorkspace` + từng dòng transcript); bổ sung âm thanh phản hồi học tập `EnziiSoundEffects` (tổng hợp sóng PCM 16-bit offline không cần asset nặng, công tắc bật/tắt `soundEffectsEnabled` trong `SettingsDataStore`/`SettingsScreen`, gắn vào Flashcard/Grammar/Listening/ExamRunner); nâng cấp Room v9 (`lookup_history` + `translation_history`, `HistoryDao`, `MIGRATION_8_9`, đồng bộ `build_dictionary_db.py` + `dictionary.db`) hiển thị **Tra gần đây** ở `DictionaryScreen` và **Lịch sử dịch** 1 chạm ở `TranslateScreen`; gom `SharedWordLookupBottomSheet` dùng chung cho Đọc & Nghe và tách 6 file Screen lớn thành `*Screen.kt` + `*Components.kt`.
 - [x] **Giao diện Lưới Flashcard & Kiểm tra Ghi từ Ngẫu nhiên (Phiên 036)**: Chuyển Hub **Kho chủ đề** và danh sách chủ đề con sang dạng **ô lưới 2 cột tối giản** (`LevelGridTile`, `LevelTopicsGridScreen`, `TopicGridTile`), bỏ toàn bộ chú thích/số đếm rườm rà trên Hub và mặt thẻ; thêm [FlashcardRecallValidator](../../app/src/main/java/com/enziidict/app/feature/srs/FlashcardRecallValidator.kt) tự động random theo từng thẻ giữa **Gõ tiếng Anh** (`TYPE_ENGLISH`) và **Dịch tiếng Việt** (`TRANSLATE_VI`), yêu cầu gõ câu trả lời rồi nhấn **Mở thẻ** để phát SFX chấm đúng/sai và lật thẻ ngay (hiển thị **"Bạn gõ: ... • Chính xác / Chưa khớp"** ở mặt sau).
 - [x] **Tách riêng Luyện nghe & Luyện viết với Lưới 8 Cấp Độ (Phiên 037)**: Sửa `HomeScreen` & `MainActivity` để **Luyện nghe** (`ListeningScreen`) và **Luyện viết** (`WritingScreen`) mở thẳng hai màn hình học độc lập thay vì đi qua `ExamHubScreen`; chuẩn hóa cả hai màn hình sang **ô lưới 2 cột 8 cấp độ** (`A1–C2`, `IELTS`, `TOEIC`) chỉ hiển thị nhãn cấp độ và số bài/đề gọn nhẹ; mở rộng `listening_lessons.json` thành **16 bài** (2 bài/cấp độ) và tạo mới `writing_prompts.json` (**16 đề**, 2 đề/cấp độ); nâng cấp Room **v10** (`writing_submissions`, `WritingDao`, `MIGRATION_9_10`, đồng bộ `dictionary.db`) hỗ trợ trình soạn thảo, đếm từ trực tiếp, dàn ý/chèn từ khóa 1 chạm, bài mẫu tham khảo, chấm điểm AI Gemini (hoặc chấm nhanh + mở bài mẫu khi offline) và lịch sử bài viết.
+- [x] **5 Nâng Cấp Lớn: Widget, Nghe Rảnh Tay, Sổ Tay Lỗi Sai (Room v11), Đọc/Shadowing 8 Cấp Độ & Sao Lưu Offline (Phiên 038)**:
+  - **Sổ tay lỗi sai (`feature/mistakes`, Room v11)**: bảng `mistake_items`, `MistakeDao`, `MIGRATION_10_11`, `MistakeRepository` + tự động ghi nhận lỗi từ Flashcard (gõ sai / `AGAIN`), Ngữ pháp (cả 3 dạng), Nghe hiểu & Chính tả (`< 75%`), Shadowing (top 2 từ vấp); tự xóa lỗi sau **2 lần đúng liên tiếp** (+10 XP).
+  - **Home Screen Widget (`widget/`)**: `EnziiWordWidgetProvider` hỗ trợ Light/Dark Mode, hiển thị từ vựng + IPA + nghĩa + Streak + chú Dúi đổi biểu cảm theo tiến độ hôm nay, nút **"Ôn ngay"** và đổi từ trực tiếp trên màn hình chính.
+  - **Nghe rảnh tay (`feature/audio/`)**: `HandsFreeAudioService` (`mediaPlayback` foreground service) + `TtsManager.speakWithLocale` (EN/VI tự bỏ qua an toàn khi thiếu gói giọng VI), điều khiển `Prev/Play-Pause/Next/Stop` trên thanh thông báo, tốc độ/khoảng nghỉ/hẹn giờ ngủ và 4 nguồn phát.
+  - **Đọc song ngữ & Shadowing đồng bộ lưới 8 cấp độ**: `reading_articles.json` (**16 bài**, 2 bài/cấp độ) + hộp thoại tạo bài đọc tự dán (ML Kit offline) / tạo bằng AI Gemini (`GeminiReadingGeneratorService`); `shadowing_packs.json` (**24 câu**, 3 câu/cấp độ) + `PronunciationScorer.detectEndingSoundIssues` (`EndingSoundCoachSection` nhắc bật âm cuối `-s/-es/-ed/-t/-d/-k/-p`).
+  - **Sao lưu & Khôi phục Offline (`core/backup/EnziiBackupManager`)**: xuất/nhập file `.json` qua SAF (`CreateDocument`/`OpenDocument`) trong Cài đặt, khôi phục trong transaction Room và tuyệt đối không xuất Gemini API Key.
 
 ### Bước Tiếp Theo Cần Làm Khi Mở Lại Dự Án (Thứ tự Ưu tiên)
-1. **Kiểm thử bản Debug local trên máy ảo `emulator-5554` / thiết bị Android**: kiểm tra toàn bộ thay đổi từ phiên `033`–`037` (Luyện nghe & Luyện viết độc lập dạng lưới 8 cấp độ, Light/Dark Mode, giao diện lưới Flashcard + ghi từ ngẫu nhiên trước khi lật thẻ, Splash & chuyển động chú Dúi, Edge-to-Edge, Micro-SFX, Tra gần đây & Lịch sử dịch) trước khi commit/push & tạo tag Release mới trên GitHub.
+1. **Kiểm thử bản Debug local trên máy ảo `emulator-5554` / thiết bị Android**: kiểm tra toàn bộ 5 nâng cấp phiên `038` (Widget chú Dúi ngoài màn hình chính, Nghe rảnh tay + thông báo, Sổ tay lỗi sai tự bắt lỗi & xóa sau 2 lần đúng, Đọc song ngữ + tạo bài & Shadowing 8 cấp độ + gợi ý âm cuối, Xuất/Khôi phục JSON) trước khi xác nhận commit/push & tạo tag Release mới.
 2. **Tinh chỉnh từ khóa minh họa (`imageQuery`) cho nhóm trừu tượng `C1`/`C2`** dựa trên trải nghiệm thực tế (nếu có).
 
 ---

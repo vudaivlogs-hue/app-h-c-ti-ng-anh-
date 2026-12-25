@@ -2,6 +2,7 @@ package com.enziidict.app.feature.shadowing
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -155,37 +156,78 @@ fun ShadowingScreen(
         ) == PackageManager.PERMISSION_GRANTED
     }
 
+    BackHandler(enabled = !state.showCatalog) {
+        viewModel.returnToCatalog()
+    }
+    BackHandler(enabled = state.showCatalog && state.selectedPackLevel != null) {
+        viewModel.closeLevel()
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Luyện Shadowing", fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        text = when {
+                            !state.showCatalog -> "Luyện Shadowing"
+                            state.selectedPackLevel != null -> state.selectedPackLevel!!.groupTitleVi
+                            else -> "Luyện nói Shadowing"
+                        },
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
                 ),
                 navigationIcon = {
                     IconButton(onClick = {
-                        viewModel.releaseOnExit()
-                        onBack()
+                        when {
+                            !state.showCatalog -> viewModel.returnToCatalog()
+                            state.selectedPackLevel != null -> viewModel.closeLevel()
+                            else -> {
+                                viewModel.releaseOnExit()
+                                onBack()
+                            }
+                        }
                     }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
                     }
                 },
                 actions = {
-                    FilterChip(
-                        selected = state.showVietnamese,
-                        onClick = {
-                            haptics.lightTap()
-                            viewModel.toggleVietnamese()
-                        },
+                    if (!state.showCatalog) {
+                        FilterChip(
+                            selected = state.showVietnamese,
+                            onClick = {
+                                haptics.lightTap()
+                                viewModel.toggleVietnamese()
+                            },
                         leadingIcon = { Icon(Icons.Default.Translate, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = { Text(if (state.showVietnamese) "Hiện nghĩa" else "Ẩn nghĩa") },
                         modifier = Modifier.padding(end = 12.dp)
                     )
+                    }
                 }
             )
         }
     ) { innerPadding ->
+        if (state.showCatalog) {
+            val selectedPack = state.selectedPackLevel
+            if (selectedPack == null) {
+                ShadowingLevelGridView(
+                    itemsByLevel = state.itemsByLevel,
+                    onOpenLevel = viewModel::openLevel,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            } else {
+                ShadowingPackListView(
+                    items = state.itemsByLevel[selectedPack].orEmpty(),
+                    onSelectItem = viewModel::openPracticeItem,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+            return@Scaffold
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -784,6 +826,13 @@ fun ShadowingScreen(
                         WordDiffHighlightSection(
                             result = diff,
                             recognizedTranscript = state.recognizedTranscript,
+                            onTapWord = { word ->
+                                haptics.lightTap()
+                                viewModel.speakChunk(word)
+                            }
+                        )
+                        EndingSoundCoachSection(
+                            issues = state.endingSoundIssues,
                             onTapWord = { word ->
                                 haptics.lightTap()
                                 viewModel.speakChunk(word)

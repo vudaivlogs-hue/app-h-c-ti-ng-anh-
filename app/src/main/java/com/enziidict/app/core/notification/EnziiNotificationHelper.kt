@@ -38,10 +38,12 @@ object EnziiNotificationHelper {
     const val CHANNEL_DAILY_REMINDER = "enzii_daily_reminder"
     const val CHANNEL_DAILY_WORD = "enzii_daily_word"
     const val CHANNEL_FOCUS_LOCK = "enzii_focus_lock"
+    const val CHANNEL_HANDS_FREE_AUDIO = "enzii_hands_free_audio"
 
     const val NOTIF_ID_REMINDER = 1001
     const val NOTIF_ID_WORD = 1002
     const val NOTIF_ID_FOCUS_LOCK = 1003
+    const val NOTIF_ID_HANDS_FREE_AUDIO = 1004
 
     const val EXTRA_DEST = "enzii_notif_dest"
     const val EXTRA_WORD = "enzii_notif_word"
@@ -50,6 +52,7 @@ object EnziiNotificationHelper {
     const val DEST_SRS = "srs"
     const val DEST_DICTIONARY_WORD = "dictionary_word"
     const val DEST_SHADOWING = "shadowing"
+    const val DEST_HANDS_FREE = "hands_free"
 
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -79,9 +82,18 @@ object EnziiNotificationHelper {
             description = "Duy trì giám sát mục tiêu học tập trước khi mở các ứng dụng đã khóa."
         }
 
+        val handsFreeChannel = NotificationChannel(
+            CHANNEL_HANDS_FREE_AUDIO,
+            "Nghe rảnh tay",
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = "Điều khiển phát từ vựng và bài nghe rảnh tay trên thanh thông báo."
+        }
+
         manager.createNotificationChannel(reminderChannel)
         manager.createNotificationChannel(wordChannel)
         manager.createNotificationChannel(focusLockChannel)
+        manager.createNotificationChannel(handsFreeChannel)
     }
 
     fun hasNotificationPermission(context: Context): Boolean {

@@ -305,6 +305,26 @@ CREATE TABLE writing_submissions (
 
 CREATE INDEX idx_writing_submissions_prompt
 ON writing_submissions (prompt_id, updated_at);
+
+CREATE TABLE mistake_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    mistake_key TEXT NOT NULL,
+    source_skill TEXT NOT NULL,
+    prompt_text TEXT NOT NULL,
+    expected_answer TEXT NOT NULL,
+    user_answer TEXT NOT NULL,
+    explanation_vi TEXT NOT NULL,
+    wrong_count INTEGER NOT NULL,
+    consecutive_correct INTEGER NOT NULL,
+    is_resolved INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX idx_mistake_items_key
+ON mistake_items (mistake_key);
+
+CREATE INDEX idx_mistake_items_status
+ON mistake_items (is_resolved, updated_at);
 """
 
 # ~460+ common English words (paired with 40 curated entries -> ~500 total entries)

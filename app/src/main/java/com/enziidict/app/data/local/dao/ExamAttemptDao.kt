@@ -13,6 +13,12 @@ interface ExamAttemptDao {
     @Query("SELECT * FROM exam_attempts ORDER BY completed_at DESC")
     fun observeAllAttempts(): Flow<List<ExamAttemptEntity>>
 
+    @Query("SELECT * FROM exam_attempts ORDER BY completed_at DESC")
+    suspend fun getAllAttempts(): List<ExamAttemptEntity>
+
+    @Query("DELETE FROM exam_attempts")
+    suspend fun deleteAllAttempts()
+
     @Query("SELECT * FROM exam_attempts WHERE exam_type = :examType AND skill = :skill ORDER BY completed_at DESC")
     fun observeByTypeAndSkill(examType: String, skill: String): Flow<List<ExamAttemptEntity>>
 

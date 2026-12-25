@@ -6,6 +6,8 @@ import com.enziidict.app.core.audio.TtsAccent
 import com.enziidict.app.core.audio.TtsManager
 import com.enziidict.app.core.database.DictionaryRepository
 import com.enziidict.app.core.database.LearningProgressRepository
+import com.enziidict.app.core.database.MistakeRepository
+import com.enziidict.app.core.database.MistakeSourceSkill
 import com.enziidict.app.core.database.VocabImageCatalog
 import com.enziidict.app.core.database.VocabPackSeeder
 import com.enziidict.app.core.database.VocabVisualMeta
@@ -128,6 +130,7 @@ class SrsViewModel @Inject constructor(
     private val savedWordDao: SavedWordDao,
     private val dictionaryRepository: DictionaryRepository,
     private val progressRepository: LearningProgressRepository,
+    private val mistakeRepository: MistakeRepository,
     private val vocabPackSeeder: VocabPackSeeder,
     private val vocabImageCatalog: VocabImageCatalog,
     private val vocabImageResolver: VocabImageResolver,
@@ -579,6 +582,29 @@ class SrsViewModel @Inject constructor(
                 wasCorrect = evaluation.isMatch
             )
         }
+        if (!evaluation.isMatch) {
+            val modeLabel = if (snapshot.mode == FlashcardRecallMode.TYPE_ENGLISH) "Gõ tiếng Anh" else "Dịch tiếng Việt"
+            val promptText = if (snapshot.mode == FlashcardRecallMode.TYPE_ENGLISH) {
+                current.entry.meaningVi
+            } else {
+                current.entry.word
+            }
+            val expected = if (snapshot.mode == FlashcardRecallMode.TYPE_ENGLISH) {
+                current.entry.word
+            } else {
+                current.entry.meaningVi
+            }
+            viewModelScope.launch {
+                mistakeRepository.recordMistake(
+                    sourceSkill = MistakeSourceSkill.FLASHCARD,
+                    promptText = "[$modeLabel] $promptText",
+                    expectedAnswer = expected,
+                    userAnswer = snapshot.input,
+                    explanationVi = "${current.entry.word} (${current.entry.ipaUs}): ${current.entry.meaningVi}",
+                    customKey = "FLASHCARD:${current.entry.wordNormalized}:${snapshot.mode.name}"
+                )
+            }
+        }
         isFlippedFlow.value = true
         return evaluation.isMatch
     }
@@ -626,6 +652,16 @@ class SrsViewModel @Inject constructor(
             )
 
             val isAccurate = grade != ReviewGrade.AGAIN
+            if (!isAccurate) {
+                mistakeRepository.recordMistake(
+                    sourceSkill = MistakeSourceSkill.FLASHCARD,
+                    promptText = "Nghĩa của từ \"${current.entry.word}\" là gì?",
+                    expectedAnswer = current.entry.meaningVi,
+                    userAnswer = recallStateFlow.value.input,
+                    explanationVi = "${current.entry.word} (${current.entry.ipaUs}): ${current.entry.meaningVi}",
+                    customKey = "FLASHCARD:${current.entry.wordNormalized}:AGAIN"
+                )
+            }
             val isFirstTimeLearned = current.savedWord.repetitions == 0 && isAccurate
             val award = progressRepository.recordFlashcardReview(
                 isAccurate = isAccurate,

@@ -103,7 +103,8 @@ class WritingModuleAndMigrationTest {
 
             val db = Room.databaseBuilder(context, EnziiDatabase::class.java, dbName)
                 .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
-                .addMigrations(EnziiDatabaseMigrations.MIGRATION_9_10)
+                .addMigrations(EnziiDatabaseMigrations.MIGRATION_9_10,
+                    EnziiDatabaseMigrations.MIGRATION_10_11)
                 .allowMainThreadQueries()
                 .build()
 

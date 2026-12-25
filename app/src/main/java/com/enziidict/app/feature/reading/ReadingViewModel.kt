@@ -8,18 +8,25 @@ import com.enziidict.app.core.database.DictionaryRepository
 import com.enziidict.app.core.database.LearningProgressRepository
 import com.enziidict.app.core.model.BilingualParagraph
 import com.enziidict.app.core.model.DictionaryEntry
+import com.enziidict.app.core.model.VocabPackLevel
 import com.enziidict.app.core.model.WordFolders
+import com.enziidict.app.core.network.GeminiModelPresets
+import com.enziidict.app.core.network.OfflineMlKitTranslator
+import com.enziidict.app.core.network.SecureApiKeyStore
 import com.enziidict.app.core.network.SettingsDataStore
 import com.enziidict.app.data.local.dao.ReadingDao
 import com.enziidict.app.data.local.dao.WordFolderDao
+import com.enziidict.app.data.local.entity.BilingualArticle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
@@ -31,7 +38,13 @@ data class BilingualArticleUi(
     val category: String,
     val paragraphs: List<BilingualParagraph>,
     val readProgress: Float
-)
+) {
+    val resolvedLevel: VocabPackLevel
+        get() = VocabPackLevel.fromCode(cefrLevel) ?: VocabPackLevel.B1
+
+    val isCustom: Boolean
+        get() = category.startsWith(ReadingRepository.CUSTOM_CATEGORY_PREFIX)
+}
 
 data class WordLookupSheetState(
     val tappedWord: String,
@@ -42,18 +55,45 @@ data class WordLookupSheetState(
 )
 
 data class ReadingUiState(
-    val selectedLevel: String? = null,
+    val selectedPackLevel: VocabPackLevel? = null,
+    val showCustomOnly: Boolean = false,
+    val allArticles: List<BilingualArticleUi> = emptyList(),
     val articles: List<BilingualArticleUi> = emptyList(),
     val activeArticle: BilingualArticleUi? = null,
     val showVietnameseGlobal: Boolean = true,
     val revealedParagraphIndices: Set<Int> = emptySet(),
     val availableFolders: List<String> = WordFolders.PRESETS,
-    val lookupSheet: WordLookupSheetState? = null
+    val lookupSheet: WordLookupSheetState? = null,
+    val isCreatingArticle: Boolean = false,
+    val creatorErrorVi: String? = null,
+    val hasApiKey: Boolean = false
+) {
+    val articlesByLevel: Map<VocabPackLevel, List<BilingualArticleUi>>
+        get() = VocabPackLevel.entries.associateWith { lvl ->
+            allArticles.filter { it.resolvedLevel == lvl }
+        }
+
+    val customCount: Int
+        get() = allArticles.count { it.isCustom }
+
+    val completedCount: Int
+        get() = allArticles.count { it.readProgress >= 1f }
+}
+
+private data class ReadingCreatorSnapshot(
+    val isCreating: Boolean = false,
+    val errorVi: String? = null,
+    val hasApiKey: Boolean = false
 )
 
 @HiltViewModel
 class ReadingViewModel @Inject constructor(
     private val readingDao: ReadingDao,
+    private val readingRepository: ReadingRepository,
+    private val geminiReadingGeneratorService: GeminiReadingGeneratorService,
+    private val offlineMlKitTranslator: OfflineMlKitTranslator,
+    private val secureApiKeyStore: SecureApiKeyStore,
+    private val settingsDataStore: SettingsDataStore,
     private val dictionaryRepository: DictionaryRepository,
     wordFolderDao: WordFolderDao,
     private val progressRepository: LearningProgressRepository,
@@ -63,11 +103,15 @@ class ReadingViewModel @Inject constructor(
 
     private val completedArticlesThisSession = mutableSetOf<Long>()
 
-    private val selectedLevelFlow = MutableStateFlow<String?>(null)
+    private val selectedPackLevelFlow = MutableStateFlow<VocabPackLevel?>(null)
+    private val showCustomOnlyFlow = MutableStateFlow(false)
     private val activeArticleIdFlow = MutableStateFlow<Long?>(null)
     private val showVietnameseGlobalFlow = MutableStateFlow(true)
     private val revealedParagraphsFlow = MutableStateFlow<Set<Int>>(emptySet())
     private val lookupSheetFlow = MutableStateFlow<WordLookupSheetState?>(null)
+    private val creatorFlow = MutableStateFlow(
+        ReadingCreatorSnapshot(hasApiKey = secureApiKeyStore.getApiKey().isNotBlank())
+    )
 
     private val articlesFlow = readingDao.observeAllArticles()
     private val foldersFlow = wordFolderDao.observeAllFolders().map { dbFolders ->
@@ -77,26 +121,37 @@ class ReadingViewModel @Inject constructor(
         ordered.toList()
     }
 
-    val uiState: StateFlow<ReadingUiState> = combine(
-        articlesFlow,
-        selectedLevelFlow,
+    init {
+        viewModelScope.launch {
+            readingRepository.ensureSeeded()
+        }
+    }
+
+    private data class ReadingNavSnapshot(
+        val selectedLevel: VocabPackLevel?,
+        val showCustomOnly: Boolean,
+        val activeArticleId: Long?,
+        val showGlobalVi: Boolean,
+        val revealed: Set<Int>
+    )
+
+    private val navFlow = combine(
+        selectedPackLevelFlow,
+        showCustomOnlyFlow,
         activeArticleIdFlow,
         showVietnameseGlobalFlow,
-        revealedParagraphsFlow,
-        foldersFlow,
-        lookupSheetFlow
-    ) { values ->
-        @Suppress("UNCHECKED_CAST")
-        val rawArticles = values[0] as List<com.enziidict.app.data.local.entity.BilingualArticle>
-        val selectedLevel = values[1] as String?
-        val activeArticleId = values[2] as Long?
-        val showGlobal = values[3] as Boolean
-        @Suppress("UNCHECKED_CAST")
-        val revealed = values[4] as Set<Int>
-        @Suppress("UNCHECKED_CAST")
-        val folders = values[5] as List<String>
-        val sheet = values[6] as WordLookupSheetState?
+        revealedParagraphsFlow
+    ) { lvl, customOnly, activeId, showVi, revealed ->
+        ReadingNavSnapshot(lvl, customOnly, activeId, showVi, revealed)
+    }
 
+    val uiState: StateFlow<ReadingUiState> = combine(
+        articlesFlow,
+        navFlow,
+        foldersFlow,
+        lookupSheetFlow,
+        creatorFlow
+    ) { rawArticles, nav, folders, sheet, creator ->
         val allMapped = rawArticles.map { row ->
             val paragraphs = runCatching {
                 json.decodeFromString<List<BilingualParagraph>>(row.paragraphsJson)
@@ -112,25 +167,45 @@ class ReadingViewModel @Inject constructor(
             )
         }
 
-        val filtered = if (selectedLevel == null) {
-            allMapped
-        } else {
-            allMapped.filter { it.cefrLevel.equals(selectedLevel, ignoreCase = true) }
+        val filtered = when {
+            nav.showCustomOnly -> allMapped.filter { it.isCustom }
+            nav.selectedLevel != null -> allMapped.filter { it.resolvedLevel == nav.selectedLevel }
+            else -> allMapped
         }
 
         ReadingUiState(
-            selectedLevel = selectedLevel,
+            selectedPackLevel = nav.selectedLevel,
+            showCustomOnly = nav.showCustomOnly,
+            allArticles = allMapped,
             articles = filtered,
-            activeArticle = activeArticleId?.let { id -> allMapped.firstOrNull { it.id == id } },
-            showVietnameseGlobal = showGlobal,
-            revealedParagraphIndices = revealed,
+            activeArticle = nav.activeArticleId?.let { id -> allMapped.firstOrNull { it.id == id } },
+            showVietnameseGlobal = nav.showGlobalVi,
+            revealedParagraphIndices = nav.revealed,
             availableFolders = folders,
-            lookupSheet = sheet
+            lookupSheet = sheet,
+            isCreatingArticle = creator.isCreating,
+            creatorErrorVi = creator.errorVi,
+            hasApiKey = creator.hasApiKey
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReadingUiState())
 
-    fun selectLevelFilter(level: String?) {
-        selectedLevelFlow.value = level
+    fun refreshApiKeyStatus() {
+        creatorFlow.value = creatorFlow.value.copy(hasApiKey = secureApiKeyStore.getApiKey().isNotBlank())
+    }
+
+    fun openLevel(level: VocabPackLevel) {
+        showCustomOnlyFlow.value = false
+        selectedPackLevelFlow.value = level
+    }
+
+    fun openCustomArticles() {
+        selectedPackLevelFlow.value = null
+        showCustomOnlyFlow.value = true
+    }
+
+    fun closeLevel() {
+        selectedPackLevelFlow.value = null
+        showCustomOnlyFlow.value = false
     }
 
     fun openArticle(articleId: Long) {
@@ -141,6 +216,112 @@ class ReadingViewModel @Inject constructor(
     fun closeArticle() {
         activeArticleIdFlow.value = null
         lookupSheetFlow.value = null
+    }
+
+    fun clearCreatorError() {
+        creatorFlow.value = creatorFlow.value.copy(errorVi = null)
+    }
+
+    fun createCustomArticle(
+        titleEn: String,
+        level: VocabPackLevel,
+        rawEnglishText: String,
+        onCreated: () -> Unit
+    ) {
+        val cleanTitle = titleEn.trim().ifEmpty { "Bài đọc tự tạo (${level.code})" }
+        val paragraphTexts = rawEnglishText.trim()
+            .split(Regex("\\n\\s*\\n|\\r\\n\\s*\\r\\n"))
+            .flatMap { block ->
+                if (block.length > 420) block.split(Regex("(?<=[.!?])\\s+")).chunked(2).map { it.joinToString(" ") }
+                else listOf(block)
+            }
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+
+        if (paragraphTexts.isEmpty()) {
+            creatorFlow.value = creatorFlow.value.copy(errorVi = "Hãy dán nội dung tiếng Anh trước khi tạo.")
+            return
+        }
+
+        creatorFlow.value = creatorFlow.value.copy(isCreating = true, errorVi = null)
+        viewModelScope.launch {
+            val translatedTitle = offlineMlKitTranslator.translate(cleanTitle, enToVi = true).getOrNull().orEmpty()
+            val paragraphs = paragraphTexts.map { en ->
+                val vi = offlineMlKitTranslator.translate(en, enToVi = true)
+                    .getOrNull()
+                    .orEmpty()
+                    .ifBlank { "(Tải gói dịch ML Kit trong Cài đặt để tự dịch offline)" }
+                BilingualParagraph(en = en, vi = vi)
+            }
+            val id = readingDao.insertArticle(
+                BilingualArticle(
+                    titleEn = cleanTitle,
+                    titleVi = translatedTitle.ifBlank { cleanTitle },
+                    cefrLevel = level.code,
+                    category = "${ReadingRepository.CUSTOM_CATEGORY_PREFIX} · Dán",
+                    paragraphsJson = json.encodeToString(paragraphs),
+                    readProgress = 0f,
+                    updatedAt = System.currentTimeMillis()
+                )
+            )
+            creatorFlow.value = creatorFlow.value.copy(isCreating = false, errorVi = null)
+            showCustomOnlyFlow.value = true
+            selectedPackLevelFlow.value = null
+            activeArticleIdFlow.value = id
+            onCreated()
+        }
+    }
+
+    fun generateAiArticle(
+        topic: String,
+        level: VocabPackLevel,
+        onCreated: () -> Unit
+    ) {
+        val apiKey = secureApiKeyStore.getApiKey()
+        creatorFlow.value = creatorFlow.value.copy(
+            isCreating = true,
+            errorVi = null,
+            hasApiKey = apiKey.isNotBlank()
+        )
+        viewModelScope.launch {
+            val model = runCatching {
+                settingsDataStore.settingsFlow.first().geminiModel
+            }.getOrDefault(GeminiModelPresets.FLASH_25).ifBlank { GeminiModelPresets.FLASH_25 }
+
+            when (val outcome = geminiReadingGeneratorService.generateBilingualArticle(topic, level, apiKey, model)) {
+                is GeneratedArticleOutcome.Success -> {
+                    val art = outcome.article
+                    val id = readingDao.insertArticle(
+                        BilingualArticle(
+                            titleEn = art.titleEn,
+                            titleVi = art.titleVi,
+                            cefrLevel = art.cefrLevel,
+                            category = art.category,
+                            paragraphsJson = json.encodeToString(art.paragraphs),
+                            readProgress = 0f,
+                            updatedAt = System.currentTimeMillis()
+                        )
+                    )
+                    creatorFlow.value = creatorFlow.value.copy(isCreating = false, errorVi = null)
+                    showCustomOnlyFlow.value = true
+                    selectedPackLevelFlow.value = null
+                    activeArticleIdFlow.value = id
+                    onCreated()
+                }
+                is GeneratedArticleOutcome.Error -> {
+                    creatorFlow.value = creatorFlow.value.copy(isCreating = false, errorVi = outcome.messageVi)
+                }
+            }
+        }
+    }
+
+    fun deleteArticle(id: Long) {
+        viewModelScope.launch {
+            readingDao.deleteArticle(id)
+            if (activeArticleIdFlow.value == id) {
+                activeArticleIdFlow.value = null
+            }
+        }
     }
 
     fun toggleGlobalVietnamese() {

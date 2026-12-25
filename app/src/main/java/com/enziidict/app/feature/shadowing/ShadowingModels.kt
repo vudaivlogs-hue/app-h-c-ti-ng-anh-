@@ -21,7 +21,8 @@ data class ShadowingItem(
     val chunks: List<String> = ShadowingChunker.splitIntoChunks(sentenceEn),
     val category: ShadowingCategory = ShadowingCategory.DAILY,
     val sourceLabel: String = "Luyện nhanh",
-    val keywordForSrs: String = ""
+    val keywordForSrs: String = "",
+    val levelCode: String? = null
 )
 
 object ShadowingChunker {

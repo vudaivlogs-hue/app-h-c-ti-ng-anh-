@@ -14,11 +14,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.AssistChip
@@ -30,15 +30,18 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.LinkAnnotation
@@ -53,17 +56,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.enziidict.app.core.audio.TtsAccent
 import com.enziidict.app.feature.shadowing.ShadowingItem
-import com.enziidict.app.ui.components.CefrPill
-import com.enziidict.app.ui.components.DuiMascotView
-import com.enziidict.app.ui.components.MascotAction
-import com.enziidict.app.ui.components.MascotMood
-import com.enziidict.app.ui.components.MascotMotionLevel
-import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.components.SharedWordLookupBottomSheetContent
 import com.enziidict.app.ui.components.rememberEnziiHaptics
 
 private val WORD_REGEX = Regex("[A-Za-z]+(?:['’-][A-Za-z]+)*")
-private val CEFR_LEVELS = listOf("A2", "B1", "B2", "C1")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,20 +70,78 @@ fun ReadingScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = rememberEnziiHaptics()
+    var showCreateDialog by remember { mutableStateOf(false) }
 
     BackHandler(enabled = state.activeArticle != null) {
         viewModel.closeArticle()
     }
+    BackHandler(enabled = state.activeArticle == null && (state.selectedPackLevel != null || state.showCustomOnly)) {
+        viewModel.closeLevel()
+    }
 
     val activeArticle = state.activeArticle
     if (activeArticle == null) {
-        ReadingListView(
-            selectedLevel = state.selectedLevel,
-            articles = state.articles,
-            onBackToHome = onBackToHome,
-            onSelectLevel = viewModel::selectLevelFilter,
-            onOpenArticle = viewModel::openArticle
-        )
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = when {
+                                state.showCustomOnly -> "Bài đọc tự tạo"
+                                state.selectedPackLevel != null -> state.selectedPackLevel!!.groupTitleVi
+                                else -> "Đọc song ngữ"
+                            },
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(
+                            onClick = {
+                                if (state.selectedPackLevel != null || state.showCustomOnly) {
+                                    viewModel.closeLevel()
+                                } else {
+                                    onBackToHome?.invoke()
+                                }
+                            }
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
+                        }
+                    },
+                    actions = {
+                        IconButton(
+                            onClick = {
+                                viewModel.refreshApiKeyStatus()
+                                viewModel.clearCreatorError()
+                                showCreateDialog = true
+                            }
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = "Tạo bài đọc")
+                        }
+                    }
+                )
+            }
+        ) { padding ->
+            if (state.selectedPackLevel == null && !state.showCustomOnly) {
+                ReadingLevelGridView(
+                    state = state,
+                    onOpenLevel = viewModel::openLevel,
+                    onOpenCustom = viewModel::openCustomArticles,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                )
+            } else {
+                ReadingArticleListView(
+                    articles = state.articles,
+                    onOpenArticle = viewModel::openArticle,
+                    onDeleteCustomArticle = viewModel::deleteArticle,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                )
+            }
+        }
     } else {
         BilingualReaderView(
             article = activeArticle,
@@ -123,6 +177,24 @@ fun ReadingScreen(
         )
     }
 
+    if (showCreateDialog) {
+        CreateReadingArticleDialog(
+            isCreating = state.isCreatingArticle,
+            errorVi = state.creatorErrorVi,
+            hasApiKey = state.hasApiKey,
+            onDismiss = {
+                viewModel.clearCreatorError()
+                showCreateDialog = false
+            },
+            onCreateFromPaste = { title, lvl, text ->
+                viewModel.createCustomArticle(title, lvl, text) { showCreateDialog = false }
+            },
+            onCreateWithAi = { topic, lvl ->
+                viewModel.generateAiArticle(topic, lvl) { showCreateDialog = false }
+            }
+        )
+    }
+
     val sheetState = state.lookupSheet
     if (sheetState != null) {
         val modalSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -147,124 +219,6 @@ fun ReadingScreen(
                     viewModel.saveEntryToSelectedFolder(entry)
                 }
             )
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ReadingListView(
-    selectedLevel: String?,
-    articles: List<BilingualArticleUi>,
-    onBackToHome: (() -> Unit)? = null,
-    onSelectLevel: (String?) -> Unit,
-    onOpenArticle: (Long) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            if (onBackToHome != null) {
-                IconButton(onClick = onBackToHome) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
-                }
-            }
-            DuiMascotView(
-                state = MascotState(
-                    mood = MascotMood.INQUISITIVE,
-                    motionLevel = MascotMotionLevel.STANDARD,
-                    action = MascotAction.STUDY_START,
-                    actionTriggerKey = 1
-                ),
-                size = 46.dp
-            )
-            Text(
-                text = "Đọc Song ngữ (A2 – C1)",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = selectedLevel == null,
-                onClick = { onSelectLevel(null) },
-                label = { Text("Tất cả") }
-            )
-            CEFR_LEVELS.forEach { level ->
-                FilterChip(
-                    selected = selectedLevel == level,
-                    onClick = { onSelectLevel(if (selectedLevel == level) null else level) },
-                    label = { Text(level) }
-                )
-            }
-        }
-
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(articles, key = { it.id }) { article ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onOpenArticle(article.id) },
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = article.category,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            CefrPill(article.cefrLevel)
-                        }
-                        Text(
-                            text = article.titleEn,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = article.titleVi,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "${article.paragraphs.size} đoạn",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = "${(article.readProgress * 100).toInt()}%",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        LinearProgressIndicator(
-                            progress = { article.readProgress.coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-            }
         }
     }
 }

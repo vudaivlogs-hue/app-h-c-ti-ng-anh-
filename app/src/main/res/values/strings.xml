@@ -3,4 +3,6 @@
     <string name="quick_lookup_label">Tra nhanh Enzii</string>
     <string name="accessibility_focus_lock_label">Enzii Dict — Khóa App Tập Trung</string>
     <string name="accessibility_focus_lock_description">Giúp Enzii Dict phát hiện tức thì khi bạn mở ứng dụng nằm trong danh sách khóa để nhắc hoàn thành mục tiêu học tập, hoạt động bền bỉ kể cả khi vuốt tắt ứng dụng khỏi đa nhiệm.</string>
+    <string name="widget_enzii_desc">Enzii Dict — Từ vựng mỗi ngày &amp; Chú Dúi Streak</string>
+    <string name="widget_next_word">Đổi từ tiếp theo</string>
 </resources>

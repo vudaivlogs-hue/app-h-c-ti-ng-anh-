@@ -32,6 +32,13 @@ data class DetailedPronunciationResult(
     val trickyWords: List<String>
 )
 
+data class EndingSoundIssue(
+    val expectedWord: String,
+    val heardWord: String?,
+    val targetEnding: String,
+    val tipVi: String
+)
+
 object PronunciationScorer {
 
     fun evaluate(expectedSentence: String, spokenTranscript: String): PronunciationResult {
@@ -200,5 +207,43 @@ object PronunciationScorer {
             .split(Regex("\\s+"))
             .map { it.trim('\'', ' ') }
             .filter { it.isNotEmpty() }
+    }
+
+    /**
+     * Detects likely dropped final consonant / inflectional endings (-es, -ed, -s, -t, -d, -k, -p)
+     * by comparing missed or mispronounced target words against what the speech recognizer heard.
+     */
+    fun detectEndingSoundIssues(result: DetailedPronunciationResult): List<EndingSoundIssue> {
+        val checkedEndings = listOf("es", "ed", "s", "t", "d", "k", "p")
+        val issues = mutableListOf<EndingSoundIssue>()
+        val seen = mutableSetOf<String>()
+        for (match in result.wordMatches) {
+            if (match.status == WordMatchStatus.CORRECT) continue
+            val word = match.normalizedWord
+            if (word.length < 3 || !seen.add(word)) continue
+
+            val ending = checkedEndings.firstOrNull { suffix -> word.endsWith(suffix) } ?: continue
+            val stem = word.dropLast(ending.length)
+            val heard = match.heardWord?.lowercase().orEmpty()
+            val droppedEnding = match.status == WordMatchStatus.MISSED ||
+                (heard.isNotEmpty() && !heard.endsWith(ending) && (heard == stem || charSimilarity(stem, heard) >= 0.72))
+
+            if (droppedEnding) {
+                val tip = when (ending) {
+                    "s", "es" -> "Bật rõ âm gió /s/ hoặc /z/ cuối từ \"$word\"."
+                    "ed" -> "Nhấn rõ đuôi quá khứ /t/, /d/ hoặc /ɪd/ ở \"$word\"."
+                    "t", "d" -> "Chạm lưỡi nhẹ bật âm /$ending/ cuối từ \"$word\"."
+                    "k", "p" -> "Giữ hơi bật nhẹ âm /$ending/ ở cuối \"$word\"."
+                    else -> "Chú ý âm cuối \"-$ending\"."
+                }
+                issues += EndingSoundIssue(
+                    expectedWord = match.displayWord,
+                    heardWord = match.heardWord,
+                    targetEnding = "-$ending",
+                    tipVi = tip
+                )
+            }
+        }
+        return issues
     }
 }

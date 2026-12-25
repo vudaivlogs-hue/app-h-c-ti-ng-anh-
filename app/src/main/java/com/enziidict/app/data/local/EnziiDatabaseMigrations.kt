@@ -427,4 +427,42 @@ object EnziiDatabaseMigrations {
             )
         }
     }
+
+    /**
+     * Schema v10 -> v11:
+     * - Adds `mistake_items` table for Smart Mistake Notebook cross-skill review.
+     */
+    val MIGRATION_10_11: Migration = object : Migration(10, 11) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `mistake_items` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `mistake_key` TEXT NOT NULL,
+                    `source_skill` TEXT NOT NULL,
+                    `prompt_text` TEXT NOT NULL,
+                    `expected_answer` TEXT NOT NULL,
+                    `user_answer` TEXT NOT NULL,
+                    `explanation_vi` TEXT NOT NULL,
+                    `wrong_count` INTEGER NOT NULL,
+                    `consecutive_correct` INTEGER NOT NULL,
+                    `is_resolved` INTEGER NOT NULL,
+                    `updated_at` INTEGER NOT NULL
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS `idx_mistake_items_key`
+                ON `mistake_items` (`mistake_key`)
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE INDEX IF NOT EXISTS `idx_mistake_items_status`
+                ON `mistake_items` (`is_resolved`, `updated_at`)
+                """.trimIndent()
+            )
+        }
+    }
 }

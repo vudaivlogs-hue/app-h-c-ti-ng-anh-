@@ -7,6 +7,7 @@ import com.enziidict.app.data.local.dao.DictionaryDao
 import com.enziidict.app.data.local.dao.ExamAttemptDao
 import com.enziidict.app.data.local.dao.FocusLockDao
 import com.enziidict.app.data.local.dao.HistoryDao
+import com.enziidict.app.data.local.dao.MistakeDao
 import com.enziidict.app.data.local.dao.ReadingDao
 import com.enziidict.app.data.local.dao.SavedWordDao
 import com.enziidict.app.data.local.dao.SkillProgressDao
@@ -51,7 +52,8 @@ object DatabaseModule {
                 EnziiDatabaseMigrations.MIGRATION_6_7,
                 EnziiDatabaseMigrations.MIGRATION_7_8,
                 EnziiDatabaseMigrations.MIGRATION_8_9,
-                EnziiDatabaseMigrations.MIGRATION_9_10
+                EnziiDatabaseMigrations.MIGRATION_9_10,
+                EnziiDatabaseMigrations.MIGRATION_10_11
             )
             .build()
     }
@@ -91,4 +93,7 @@ object DatabaseModule {
 
     @Provides
     fun provideWritingDao(db: EnziiDatabase): WritingDao = db.writingDao()
+
+    @Provides
+    fun provideMistakeDao(db: EnziiDatabase): MistakeDao = db.mistakeDao()
 }

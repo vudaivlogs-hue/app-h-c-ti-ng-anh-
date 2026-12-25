@@ -32,6 +32,9 @@ interface AchievementDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertFocusDisciplineDay(day: FocusDisciplineDayEntity)
 
+    @Query("SELECT * FROM focus_discipline_days ORDER BY date_yyyy_mm_dd ASC")
+    suspend fun getAllFocusDisciplineDays(): List<FocusDisciplineDayEntity>
+
     @Query("SELECT COUNT(*) FROM focus_discipline_days")
     suspend fun getFocusDisciplineDaysCount(): Int
 

@@ -278,7 +278,8 @@ class HistoryDaoAndMigrationTest {
                 .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
                 .addMigrations(
                     EnziiDatabaseMigrations.MIGRATION_8_9,
-                    EnziiDatabaseMigrations.MIGRATION_9_10
+                    EnziiDatabaseMigrations.MIGRATION_9_10,
+                    EnziiDatabaseMigrations.MIGRATION_10_11
                 )
                 .allowMainThreadQueries()
                 .build()

@@ -524,7 +524,8 @@ class VocabPacksMigrationAndSeedTest {
                 EnziiDatabaseMigrations.MIGRATION_6_7,
                 EnziiDatabaseMigrations.MIGRATION_7_8,
                 EnziiDatabaseMigrations.MIGRATION_8_9,
-                EnziiDatabaseMigrations.MIGRATION_9_10
+                EnziiDatabaseMigrations.MIGRATION_9_10,
+                    EnziiDatabaseMigrations.MIGRATION_10_11
             )
             .allowMainThreadQueries()
             .build()

@@ -250,6 +250,51 @@ class TtsManager @Inject constructor(
         )
     }
 
+    fun speakWithLocale(
+        text: String,
+        locale: Locale,
+        speechRate: Float = 1.0f,
+        onDone: (() -> Unit)? = null,
+        onError: ((String) -> Unit)? = null
+    ) {
+        if (text.isBlank()) {
+            onDone?.invoke()
+            return
+        }
+        ensureInitialized(
+            onReady = {
+                val engine = tts ?: run {
+                    onDone?.invoke()
+                    return@ensureInitialized
+                }
+                val avail = runCatching { engine.isLanguageAvailable(locale) }
+                    .getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+                if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    onDone?.invoke()
+                    return@ensureInitialized
+                }
+                val utteranceId = "enzii_loc_${System.nanoTime()}"
+                completionCallbacks.clear()
+                if (onDone != null || onError != null) {
+                    completionCallbacks[utteranceId] = Pair(
+                        onDone ?: {},
+                        onError ?: {}
+                    )
+                }
+                engine.language = locale
+                engine.setSpeechRate(speechRate)
+                requestSpeechFocus()
+                val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+                if (result == TextToSpeech.ERROR) {
+                    completionCallbacks.remove(utteranceId)
+                    abandonSpeechFocus()
+                    onDone?.invoke()
+                }
+            },
+            onInitError = { onDone?.invoke() }
+        )
+    }
+
     fun stop() {
         completionCallbacks.clear()
         runCatching { tts?.stop() }

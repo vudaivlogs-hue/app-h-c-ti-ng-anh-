@@ -3,6 +3,7 @@ package com.enziidict.app.feature.shadowing
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.enziidict.app.core.audio.DetailedPronunciationResult
+import com.enziidict.app.core.audio.EndingSoundIssue
 import com.enziidict.app.core.audio.PronunciationScorer
 import com.enziidict.app.core.audio.ShadowingAudioController
 import com.enziidict.app.core.audio.ShadowingSpeechRecognizer
@@ -10,6 +11,9 @@ import com.enziidict.app.core.audio.TtsAccent
 import com.enziidict.app.core.audio.TtsManager
 import com.enziidict.app.core.database.DictionaryRepository
 import com.enziidict.app.core.database.LearningProgressRepository
+import com.enziidict.app.core.database.MistakeRepository
+import com.enziidict.app.core.database.MistakeSourceSkill
+import com.enziidict.app.core.model.VocabPackLevel
 import com.enziidict.app.core.network.GeminiModelPresets
 import com.enziidict.app.core.network.GeminiShadowingCoachService
 import com.enziidict.app.core.network.SecureApiKeyStore
@@ -30,6 +34,9 @@ import java.io.File
 import javax.inject.Inject
 
 data class ShadowingUiState(
+    val showCatalog: Boolean = true,
+    val selectedPackLevel: VocabPackLevel? = null,
+    val packItems: List<ShadowingItem> = emptyList(),
     val selectedCategory: ShadowingCategory = ShadowingCategory.DAILY,
     val categoryItems: List<ShadowingItem> = ShadowingPresets.ALL.filter { it.category == ShadowingCategory.DAILY },
     val activeItem: ShadowingItem = ShadowingPresets.ALL.first(),
@@ -53,12 +60,18 @@ data class ShadowingUiState(
     val partialSpeechText: String = "",
     val recognizedTranscript: String = "",
     val wordDiffResult: DetailedPronunciationResult? = null,
+    val endingSoundIssues: List<EndingSoundIssue> = emptyList(),
     val isEvaluatingAi: Boolean = false,
     val aiFeedback: ShadowingAiFeedback? = null,
     val practiceLog: ShadowingPracticeLog? = null,
     val statusMessage: String? = null,
     val errorMessage: String? = null
-)
+) {
+    val itemsByLevel: Map<VocabPackLevel, List<ShadowingItem>>
+        get() = VocabPackLevel.entries.associateWith { lvl ->
+            packItems.filter { it.levelCode.equals(lvl.code, ignoreCase = true) }
+        }
+}
 
 @HiltViewModel
 class ShadowingViewModel @Inject constructor(
@@ -70,9 +83,14 @@ class ShadowingViewModel @Inject constructor(
     private val secureApiKeyStore: SecureApiKeyStore,
     private val dictionaryRepository: DictionaryRepository,
     private val progressRepository: LearningProgressRepository,
-    private val settingsDataStore: SettingsDataStore
+    private val settingsDataStore: SettingsDataStore,
+    private val shadowingRepository: ShadowingRepository,
+    private val mistakeRepository: MistakeRepository
 ) : ViewModel() {
 
+    private val showCatalogFlow = MutableStateFlow(true)
+    private val selectedPackLevelFlow = MutableStateFlow<VocabPackLevel?>(null)
+    private val packItemsFlow = MutableStateFlow<List<ShadowingItem>>(emptyList())
     private val categoryFlow = MutableStateFlow(ShadowingCategory.DAILY)
     private val activeItemFlow = MutableStateFlow(ShadowingPresets.ALL.first())
     private val accentFlow = MutableStateFlow(TtsAccent.US)
@@ -146,6 +164,26 @@ class ShadowingViewModel @Inject constructor(
         AiEvalSnapshot(partial, recognized, diff, loading, feedback)
     }
 
+    private data class CatalogNavSnapshot(
+        val showCatalog: Boolean,
+        val selectedLevel: VocabPackLevel?,
+        val packItems: List<ShadowingItem>
+    )
+
+    private val catalogNavFlow = combine(
+        showCatalogFlow,
+        selectedPackLevelFlow,
+        packItemsFlow
+    ) { showCatalog, selectedLevel, packItems ->
+        CatalogNavSnapshot(showCatalog, selectedLevel, packItems)
+    }
+
+    init {
+        viewModelScope.launch {
+            packItemsFlow.value = shadowingRepository.getPackItems()
+        }
+    }
+
     val uiState: StateFlow<ShadowingUiState> = combine(
         categoryFlow,
         activeItemFlow,
@@ -157,7 +195,8 @@ class ShadowingViewModel @Inject constructor(
         secureApiKeyStore.apiKeyFlow,
         settingsDataStore.settingsFlow,
         statusFlow,
-        errorFlow
+        errorFlow,
+        catalogNavFlow
     ) { values ->
         val category = values[0] as ShadowingCategory
         val item = values[1] as ShadowingItem
@@ -171,12 +210,22 @@ class ShadowingViewModel @Inject constructor(
         val settings = values[8] as com.enziidict.app.core.network.UserSettings
         val status = values[9] as String?
         val error = values[10] as String?
+        val catalogNav = values[11] as CatalogNavSnapshot
 
         latestGeminiModel = settings.geminiModel
+        val endingIssues = eval.wordDiffResult?.let {
+            PronunciationScorer.detectEndingSoundIssues(it)
+        }.orEmpty()
 
         ShadowingUiState(
+            showCatalog = catalogNav.showCatalog,
+            selectedPackLevel = catalogNav.selectedLevel,
+            packItems = catalogNav.packItems,
             selectedCategory = category,
-            categoryItems = ShadowingPresets.ALL.filter { it.category == category },
+            categoryItems = catalogNav.selectedLevel?.let { lvl ->
+                catalogNav.packItems.filter { it.levelCode.equals(lvl.code, ignoreCase = true) }
+            }?.takeIf { it.isNotEmpty() }
+                ?: ShadowingPresets.ALL.filter { it.category == category },
             activeItem = item,
             accent = prefs.accent,
             speed = prefs.speed,
@@ -198,6 +247,7 @@ class ShadowingViewModel @Inject constructor(
             partialSpeechText = eval.partialSpeechText,
             recognizedTranscript = eval.recognizedTranscript,
             wordDiffResult = eval.wordDiffResult,
+            endingSoundIssues = endingIssues,
             isEvaluatingAi = eval.isEvaluatingAi,
             aiFeedback = eval.aiFeedback,
             practiceLog = logs[item.id],
@@ -206,7 +256,30 @@ class ShadowingViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShadowingUiState())
 
+    fun openLevel(level: VocabPackLevel) {
+        selectedPackLevelFlow.value = level
+        showCatalogFlow.value = true
+    }
+
+    fun closeLevel() {
+        selectedPackLevelFlow.value = null
+        showCatalogFlow.value = true
+    }
+
+    fun openPracticeItem(item: ShadowingItem) {
+        showCatalogFlow.value = false
+        resetItemSession(item)
+    }
+
+    fun returnToCatalog() {
+        stopAllPlaybackAndCountdown()
+        speechRecognizer.stopAndDestroy()
+        audioController.releaseAll()
+        showCatalogFlow.value = true
+    }
+
     fun loadExternalItem(item: ShadowingItem) {
+        showCatalogFlow.value = false
         resetItemSession(item)
     }
 
@@ -431,6 +504,16 @@ class ShadowingViewModel @Inject constructor(
                 )
                 viewModelScope.launch {
                     progressRepository.recordShadowingCompleted(detailed.scorePercent)
+                    detailed.trickyWords.take(2).forEach { tricky ->
+                        mistakeRepository.recordMistake(
+                            sourceSkill = MistakeSourceSkill.SHADOWING,
+                            promptText = "Phát âm rõ từ \"$tricky\" trong câu: ${currentItem.sentenceEn}",
+                            expectedAnswer = tricky,
+                            userAnswer = spoken,
+                            explanationVi = "Tập bật rõ âm cuối và trọng âm của từ \"$tricky\".",
+                            customKey = "SHADOWING:${tricky.lowercase()}"
+                        )
+                    }
                 }
 
                 val apiKey = secureApiKeyStore.getApiKey()

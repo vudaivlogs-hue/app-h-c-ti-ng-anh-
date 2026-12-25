@@ -2,6 +2,7 @@ package com.enziidict.app.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.enziidict.app.data.local.entity.BilingualArticle
 import com.enziidict.app.data.local.entity.SpeakingMessage
@@ -56,4 +57,10 @@ interface ReadingDao {
 
     @Query("UPDATE bilingual_articles SET read_progress = :progress, updated_at = :updatedAt WHERE id = :id")
     suspend fun updateProgress(id: Long, progress: Float, updatedAt: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertArticle(article: BilingualArticle): Long
+
+    @Query("DELETE FROM bilingual_articles WHERE id = :id")
+    suspend fun deleteArticle(id: Long)
 }
