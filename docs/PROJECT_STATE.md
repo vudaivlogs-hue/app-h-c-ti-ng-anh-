@@ -1,8 +1,8 @@
 # Trạng thái Dự án — Enzii Dict (`com.enziidict.app`)
 
-> **Cập nhật lần cuối**: 2026-12-26 (00:05)  
-> **Phiên gần nhất**: [038_widget-nghe-ranh-tay-on-loi-sai-doc-shadowing-8-cap-do-va-sao-luu.md](./sessions/038_widget-nghe-ranh-tay-on-loi-sai-doc-shadowing-8-cap-do-va-sao-luu.md)  
-> **Trạng thái build**: `BUILD SUCCESSFUL` — **107/107** unit & Robolectric tests đạt (`testDebugUnitTest`, 32 suites, 0 failed/skipped), 0 warnings, Room **v11** (`dictionary.db` = `33,718,272` bytes ≈ `32.16 MB`), `assembleDebug` (`95.98 MB`); nhánh `main` đã đồng bộ & phát hành tag `v0.11.0` (phiên `038`).
+> **Cập nhật lần cuối**: 2026-12-28 (23:22)  
+> **Phiên gần nhất**: [039_mo-khoa-the-flashcard-go-tu-tuy-chon.md](./sessions/039_mo-khoa-the-flashcard-go-tu-tuy-chon.md)  
+> **Trạng thái build**: `BUILD SUCCESSFUL` — **107/107** unit & Robolectric tests đạt (`testDebugUnitTest`, 32 suites, 0 failed/skipped), 0 warnings, Room **v11** (`dictionary.db` = `33,718,272` bytes ≈ `32.16 MB`), `assembleDebug` (`96.06 MB`); nhánh `main` đã đồng bộ phiên `039` (tag Release mới nhất: `v0.11.0`).
 
 ---
 
@@ -71,7 +71,8 @@ c:\O_D\app học tiếng anh\
 │       ├── 035_goi-b-c-lazycolumn-sfx-lich-su-va-tach-component.md # Gói B + C: LazyColumn, Micro-SFX PCM, Lịch sử tra từ & dịch Room v9, SharedWordLookupBottomSheet & tách 6 màn hình lớn thành *Components.kt
 │       ├── 036_giao-dien-luoi-flashcard-va-go-tu-truoc-khi-lat.md # Hub Flashcard lưới 2 cột chỉ giữ tiêu đề + kiểm tra gõ từ ngẫu nhiên (Gõ EN / Dịch VI) & mở thẻ ngay sau khi nhập
 │       ├── 037_tach-rieng-luyen-nghe-va-luyen-viet-luoi-8-cap-do.md # Tách riêng Luyện nghe & Luyện viết khỏi Luyện thi với giao diện lưới 8 cấp độ tối giản, Room v10 (`writing_submissions`) & 16 bài/đề
-│       └── 038_widget-nghe-ranh-tay-on-loi-sai-doc-shadowing-8-cap-do-va-sao-luu.md # Home Widget chú Dúi, Nghe rảnh tay foreground service, Sổ tay lỗi sai (Room v11), lưới 8 cấp độ Đọc/Shadowing + AI/Ending sounds & Sao lưu/Khôi phục JSON
+│       ├── 038_widget-nghe-ranh-tay-on-loi-sai-doc-shadowing-8-cap-do-va-sao-luu.md # Home Widget chú Dúi, Nghe rảnh tay foreground service, Sổ tay lỗi sai (Room v11), lưới 8 cấp độ Đọc/Shadowing + AI/Ending sounds & Sao lưu/Khôi phục JSON
+│       └── 039_mo-khoa-the-flashcard-go-tu-tuy-chon.md # Mở khóa thẻ Flashcard mọi lúc — biến phần gõ từ/dịch nghĩa thành bài luyện thêm tùy chọn
 ├── scripts/
 │   ├── build_dictionary_db.py           # Parse FVDP 109K / Wiktionary JSONL / seed -> assets/dictionary.db
 │   ├── generate_vocab_packs_a1_b1.py    # Dữ liệu gốc A1-B1 (15 chủ đề)
@@ -172,9 +173,10 @@ c:\O_D\app học tiếng anh\
   - **Nghe rảnh tay (`feature/audio/`)**: `HandsFreeAudioService` (`mediaPlayback` foreground service) + `TtsManager.speakWithLocale` (EN/VI tự bỏ qua an toàn khi thiếu gói giọng VI), điều khiển `Prev/Play-Pause/Next/Stop` trên thanh thông báo, tốc độ/khoảng nghỉ/hẹn giờ ngủ và 4 nguồn phát.
   - **Đọc song ngữ & Shadowing đồng bộ lưới 8 cấp độ**: `reading_articles.json` (**16 bài**, 2 bài/cấp độ) + hộp thoại tạo bài đọc tự dán (ML Kit offline) / tạo bằng AI Gemini (`GeminiReadingGeneratorService`); `shadowing_packs.json` (**24 câu**, 3 câu/cấp độ) + `PronunciationScorer.detectEndingSoundIssues` (`EndingSoundCoachSection` nhắc bật âm cuối `-s/-es/-ed/-t/-d/-k/-p`).
   - **Sao lưu & Khôi phục Offline (`core/backup/EnziiBackupManager`)**: xuất/nhập file `.json` qua SAF (`CreateDocument`/`OpenDocument`) trong Cài đặt, khôi phục trong transaction Room và tuyệt đối không xuất Gemini API Key.
+- [x] **Mở khóa Thẻ Flashcard — Gõ Từ Tùy Chọn (Phiên 039)**: Chỉnh `SrsViewModel`, `FlashcardScreen` và `FlashcardComponents` để ô gõ từ tiếng Anh / dịch tiếng Việt chỉ là phần luyện thêm tùy chọn; nút **Mở thẻ** (và chạm trực tiếp lên thẻ / nhấn Done) luôn mở khóa ngay kể cả khi để trống, gõ đúng hay gõ sai, không còn biểu tượng khóa hay phát âm báo sai khi bỏ trống.
 
 ### Bước Tiếp Theo Cần Làm Khi Mở Lại Dự Án (Thứ tự Ưu tiên)
-1. **Kiểm thử bản Debug local trên máy ảo `emulator-5554` / thiết bị Android**: kiểm tra toàn bộ 5 nâng cấp phiên `038` (Widget chú Dúi ngoài màn hình chính, Nghe rảnh tay + thông báo, Sổ tay lỗi sai tự bắt lỗi & xóa sau 2 lần đúng, Đọc song ngữ + tạo bài & Shadowing 8 cấp độ + gợi ý âm cuối, Xuất/Khôi phục JSON) trước khi xác nhận commit/push & tạo tag Release mới.
+1. **Kiểm thử bản Debug local phiên `039` trên máy ảo / điện thoại**: xác nhận luồng lật thẻ Flashcard (bỏ trống / gõ đúng / gõ sai đều mở thẻ & học tiếp mượt mà) trước khi commit/push & gắn tag Release mới.
 2. **Tinh chỉnh từ khóa minh họa (`imageQuery`) cho nhóm trừu tượng `C1`/`C2`** dựa trên trải nghiệm thực tế (nếu có).
 
 ---

@@ -113,7 +113,7 @@ fun FlashcardScreen(
             recallWasCorrect = state.recallWasCorrect,
             onRecallInputChange = viewModel::onRecallInputChange,
             onSubmitRecall = {
-                if (state.recallInput.isNotBlank()) {
+                if (!state.recallSubmitted && state.recallInput.isNotBlank()) {
                     val matched = viewModel.submitRecallAnswer()
                     haptics.confirm()
                     if (matched) {
@@ -121,6 +121,10 @@ fun FlashcardScreen(
                     } else {
                         sfx.playWrong()
                     }
+                } else {
+                    haptics.lightTap()
+                    sfx.playFlip()
+                    viewModel.toggleFlip()
                 }
             },
             onToggleShowImages = { enabled ->
@@ -137,21 +141,12 @@ fun FlashcardScreen(
             },
             onBack = viewModel::exitReviewSession,
             onToggleFlip = {
-                if (!state.isFlipped) {
-                    if (state.recallSubmitted) {
-                        haptics.lightTap()
-                        sfx.playFlip()
-                        viewModel.toggleFlip()
-                    } else if (state.recallInput.isNotBlank()) {
-                        val matched = viewModel.submitRecallAnswer()
-                        haptics.confirm()
-                        if (matched) {
-                            sfx.playCorrect()
-                        } else {
-                            sfx.playWrong()
-                        }
+                if (!state.isFlipped && !state.recallSubmitted && state.recallInput.isNotBlank()) {
+                    val matched = viewModel.submitRecallAnswer()
+                    haptics.confirm()
+                    if (matched) {
+                        sfx.playCorrect()
                     } else {
-                        haptics.lightTap()
                         sfx.playWrong()
                     }
                 } else {

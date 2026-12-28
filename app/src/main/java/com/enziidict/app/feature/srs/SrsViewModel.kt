@@ -612,10 +612,10 @@ class SrsViewModel @Inject constructor(
     fun toggleFlip() {
         if (!isFlippedFlow.value) {
             val snapshot = recallStateFlow.value
-            if (snapshot.submitted) {
-                isFlippedFlow.value = true
-            } else if (snapshot.input.trim().isNotEmpty()) {
+            if (!snapshot.submitted && snapshot.input.trim().isNotEmpty()) {
                 submitRecallAnswer()
+            } else {
+                isFlippedFlow.value = true
             }
             return
         }

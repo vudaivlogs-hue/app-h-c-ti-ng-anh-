@@ -51,7 +51,6 @@ import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalShipping
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Park
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Policy
@@ -772,9 +771,9 @@ internal fun FlashcardReviewMode(
 
         if (!isFlipped) {
             val placeholderText = when (recallMode) {
-                FlashcardRecallMode.TYPE_ENGLISH -> "Gõ từ tiếng Anh..."
-                FlashcardRecallMode.TRANSLATE_VI -> "Gõ nghĩa tiếng Việt..."
-                FlashcardRecallMode.COPY_ENGLISH -> "Chép lại từ tiếng Anh..."
+                FlashcardRecallMode.TYPE_ENGLISH -> "Gõ thử từ tiếng Anh (tùy chọn)..."
+                FlashcardRecallMode.TRANSLATE_VI -> "Gõ thử nghĩa tiếng Việt (tùy chọn)..."
+                FlashcardRecallMode.COPY_ENGLISH -> "Chép thử từ tiếng Anh (tùy chọn)..."
             }
             OutlinedTextField(
                 value = recallInput,
@@ -785,29 +784,27 @@ internal fun FlashcardReviewMode(
                 placeholder = { Text(placeholderText) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(
-                    onDone = {
-                        if (recallInput.isNotBlank()) {
-                            onSubmitRecall()
-                        }
-                    }
+                    onDone = { onSubmitRecall() }
                 )
             )
 
             Button(
                 onClick = onSubmitRecall,
-                enabled = recallInput.isNotBlank(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Icon(
-                    imageVector = if (recallInput.isNotBlank()) Icons.Default.Refresh else Icons.Default.Lock,
+                    imageVector = Icons.Default.Refresh,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Mở thẻ", fontWeight = FontWeight.Bold)
+                Text(
+                    text = if (recallInput.isNotBlank()) "Kiểm tra & Mở thẻ" else "Mở thẻ",
+                    fontWeight = FontWeight.Bold
+                )
             }
         } else {
             Row(

@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+
+ #!/usr/bin/env python3
 """Build pre-packaged SQLite database (app/src/main/assets/dictionary.db) for Enzii Dict.
 
 Supports:
