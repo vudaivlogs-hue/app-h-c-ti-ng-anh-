@@ -75,6 +75,7 @@ import com.enziidict.app.ui.components.MascotMotionLevel
 import com.enziidict.app.ui.components.MascotState
 import com.enziidict.app.ui.components.PosPill
 import com.enziidict.app.ui.components.rememberEnziiHaptics
+import com.enziidict.app.ui.theme.EnziiTheme
 import com.enziidict.app.ui.theme.StreakAmber
 import com.enziidict.app.ui.theme.StreakCoral
 import java.time.LocalDate
@@ -284,7 +285,7 @@ fun LearningSummaryScreen(
                         )
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = Color(0xFFE0F2FE)
+                            color = MaterialTheme.colorScheme.secondaryContainer
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -294,14 +295,14 @@ fun LearningSummaryScreen(
                                 Icon(
                                     Icons.Default.AcUnit,
                                     contentDescription = null,
-                                    tint = Color(0xFF0284C7),
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
                                     text = "${state.freezeCount} Streak Freeze",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF0369A1)
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                             }
                         }
@@ -649,16 +650,17 @@ private fun WeeklyHighlightWordRow(
                         fontWeight = FontWeight.Bold
                     )
                     PosPill(item.entry.pos)
+                    val semantic = EnziiTheme.semanticColors
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = if (isMastered) Color(0xFFD5F2DC) else MaterialTheme.colorScheme.primaryContainer
+                        color = if (isMastered) semantic.successContainer else MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
                             text = if (isMastered) "Thành thạo" else "Đang ôn",
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (isMastered) Color(0xFF0A4A23) else MaterialTheme.colorScheme.onPrimaryContainer
+                            color = if (isMastered) semantic.onSuccessContainer else MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 }

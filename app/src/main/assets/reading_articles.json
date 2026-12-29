@@ -319,6 +319,166 @@
           "vi": "Sẽ không phát sinh thêm phí vận chuyển và quản lý kho sẽ gửi mã theo dõi ngay khi từng xe xuất bến."
         }
       ]
+    },
+    {
+      "title_en": "Evening Walk With My Dog",
+      "title_vi": "Buổi đi dạo tối cùng chú chó",
+      "cefr_level": "A1",
+      "category": "Đời sống",
+      "paragraphs": [
+        {
+          "en": "Every evening at six, Minh takes his small brown dog Milo for a walk around the lake.",
+          "vi": "Mỗi tối lúc sáu giờ, Minh dắt chú chó nhỏ màu nâu tên Milo đi dạo quanh hồ."
+        },
+        {
+          "en": "Milo loves running on the soft grass and saying hello to friendly neighbors.",
+          "vi": "Milo thích chạy trên bãi cỏ mềm và chào những người hàng xóm thân thiện."
+        },
+        {
+          "en": "After thirty minutes, they return home feeling happy, calm, and ready for dinner.",
+          "vi": "Sau ba mươi phút, cả hai về nhà vui vẻ, thư thái và sẵn sàng ăn tối."
+        }
+      ]
+    },
+    {
+      "title_en": "Packing for a Rainy Trip",
+      "title_vi": "Chuẩn bị hành lý mùa mưa",
+      "cefr_level": "A2",
+      "category": "Du lịch",
+      "paragraphs": [
+        {
+          "en": "Before traveling to Hue in October, Hoa checked the weekly weather forecast on her phone.",
+          "vi": "Trước khi đi Huế vào tháng Mười, Hoa kiểm tra dự báo thời tiết tuần trên điện thoại."
+        },
+        {
+          "en": "Seeing heavy rain predicted for three days, she packed a light raincoat, waterproof shoes, and an extra umbrella.",
+          "vi": "Thấy dự báo mưa lớn ba ngày, cô chuẩn bị áo mưa mỏng, giày chống nước và một chiếc ô dự phòng."
+        },
+        {
+          "en": "Because she planned carefully, the showers never stopped her from enjoying warm street food.",
+          "vi": "Nhờ chuẩn bị kỹ, những cơn mưa không làm gián đoạn trải nghiệm thưởng thức món ăn nóng ngoài phố."
+        }
+      ]
+    },
+    {
+      "title_en": "Keeping a Two-Minute Journal",
+      "title_vi": "Thói quen viết nhật ký hai phút",
+      "cefr_level": "B1",
+      "category": "Thói quen",
+      "paragraphs": [
+        {
+          "en": "Many beginners quit journaling because they believe every page needs long stories or perfect handwriting.",
+          "vi": "Nhiều người mới bỏ viết nhật ký vì nghĩ trang nào cũng cần câu chuyện dài hay chữ viết thật đẹp."
+        },
+        {
+          "en": "Writing just three short bullet points each night—one win, one lesson, and one priority for tomorrow—takes under two minutes.",
+          "vi": "Chỉ ghi ba gạch đầu dòng mỗi tối—một điều làm tốt, một bài học và một ưu tiên ngày mai—chỉ tốn chưa tới hai phút."
+        },
+        {
+          "en": "Over several months, those brief notes create a clear record of personal progress and reduce evening stress.",
+          "vi": "Sau vài tháng, những dòng ngắn ấy tạo thành bức tranh rõ ràng về sự tiến bộ và giảm căng thẳng cuối ngày."
+        }
+      ]
+    },
+    {
+      "title_en": "The Quiet Value of Public Libraries",
+      "title_vi": "Giá trị thầm lặng của thư viện công cộng",
+      "cefr_level": "B2",
+      "category": "Cộng đồng",
+      "paragraphs": [
+        {
+          "en": "Even in an era of instant digital downloads, modern public libraries remain vital social anchors for neighborhoods.",
+          "vi": "Ngay cả trong thời đại tải sách số tức thì, thư viện công cộng hiện đại vẫn là điểm tựa xã hội thiết yếu cho khu dân cư."
+        },
+        {
+          "en": "Unlike commercial cafés, libraries welcome students, freelancers, and older adults without requiring them to purchase anything.",
+          "vi": "Khác với quán cà phê thương mại, thư viện đón sinh viên, người làm tự do và người lớn tuổi mà không yêu cầu mua sắm gì."
+        },
+        {
+          "en": "By offering quiet desks, free workshops, and reliable internet, they narrow opportunity gaps across every income group.",
+          "vi": "Nhờ cung cấp bàn đọc yên tĩnh, lớp học miễn phí và mạng ổn định, thư viện thu hẹp khoảng cách cơ hội giữa các nhóm thu nhập."
+        }
+      ]
+    },
+    {
+      "title_en": "Rethinking Open-Plan Offices",
+      "title_vi": "Nhìn lại văn phòng không gian mở",
+      "cefr_level": "C1",
+      "category": "Công việc",
+      "paragraphs": [
+        {
+          "en": "Open-plan offices were introduced to break down corporate silos and spark spontaneous collaboration between teams.",
+          "vi": "Văn phòng không gian mở từng được tạo ra nhằm xóa bỏ rào cản phòng ban và kích thích hợp tác tự phát."
+        },
+        {
+          "en": "Ironically, empirical studies reveal that removing walls often lowers face-to-face dialogue while multiplying email volume.",
+          "vi": "Trớ trêu thay, nhiều nghiên cứu thực nghiệm cho thấy bỏ vách ngăn lại giảm trao đổi trực tiếp và tăng lượng email."
+        },
+        {
+          "en": "Progressive architects now favor activity-based layouts combining acoustic focus pods with inviting lounges for group discussion.",
+          "vi": "Các kiến trúc sư hiện đại nay ưu tiên bố cục theo hoạt động: kết hợp phòng cách âm tập trung với khu sinh hoạt mở cho thảo luận."
+        }
+      ]
+    },
+    {
+      "title_en": "Cartography and Selective Truth",
+      "title_vi": "Bản đồ học và sự thật chọn lọc",
+      "cefr_level": "C2",
+      "category": "Tri thức",
+      "paragraphs": [
+        {
+          "en": "No flat map can reproduce a spherical planet faithfully; every projection inherently distorts area, distance, or compass bearing.",
+          "vi": "Không tấm bản đồ phẳng nào tái hiện trung thực hành tinh hình cầu; mọi phép chiếu đều tất yếu biến dạng diện tích, khoảng cách hoặc phương hướng."
+        },
+        {
+          "en": "Beyond geometric limits, mapmakers exercise quiet editorial authority by choosing which landmarks appear prominent and which remain unnamed.",
+          "vi": "Ngoài giới hạn hình học, người vẽ bản đồ còn giữ quyền biên tập thầm lặng khi quyết định địa danh nào nổi bật và nơi nào bị bỏ trống."
+        },
+        {
+          "en": "Reading maps critically therefore resembles evaluating historical prose: usefulness demands recognizing the frame that shaped the representation.",
+          "vi": "Đọc bản đồ phản biện vì thế giống như đánh giá văn bản lịch sử: muốn dùng đúng phải nhận ra khung nhìn đã định hình nó."
+        }
+      ]
+    },
+    {
+      "title_en": "IELTS Reading: Vertical Farming Economics",
+      "title_vi": "IELTS: Kinh tế học nông trại thẳng đứng",
+      "cefr_level": "IELTS",
+      "category": "IELTS Academic",
+      "paragraphs": [
+        {
+          "en": "Indoor vertical farms stack hydroponic trays beneath LED lights to cultivate leafy greens year-round near dense urban markets.",
+          "vi": "Nông trại thẳng đứng trong nhà xếp chồng khay thủy canh dưới đèn LED để trồng rau lá quanh năm ngay sát thị trường đô thị."
+        },
+        {
+          "en": "This approach cuts water consumption by over ninety percent and eliminates long-distance refrigeration losses.",
+          "vi": "Phương pháp này giảm hơn chín mươi phần trăm lượng nước dùng và loại bỏ hao hụt do bảo quản lạnh đường dài."
+        },
+        {
+          "en": "However, steep electricity bills still limit commercial profitability largely to high-value herbs and specialty salads.",
+          "vi": "Tuy nhiên, chi phí điện năng cao vẫn giới hạn lợi nhuận thương mại chủ yếu ở rau thơm giá trị cao và xà lách đặc sản."
+        }
+      ]
+    },
+    {
+      "title_en": "TOEIC Memo: Conference Room Booking Policy",
+      "title_vi": "TOEIC: Quy định đặt phòng họp mới",
+      "cefr_level": "TOEIC",
+      "category": "TOEIC Business",
+      "paragraphs": [
+        {
+          "en": "Starting next Monday, all staff must reserve shared meeting rooms through the internal calendar portal rather than sticky notes.",
+          "vi": "Từ thứ Hai tuần tới, toàn bộ nhân viên cần đặt phòng họp chung qua cổng lịch nội bộ thay vì dùng giấy nhớ."
+        },
+        {
+          "en": "Bookings left unoccupied for more than fifteen minutes past the start time will automatically release for other teams.",
+          "vi": "Các lượt đặt không có người sử dụng quá mười lăm phút sau giờ bắt đầu sẽ tự động mở lại cho nhóm khác."
+        },
+        {
+          "en": "Please contact Facilities at extension 204 if you need extra chairs or video conferencing adapters before an external client call.",
+          "vi": "Vui lòng liên hệ bộ phận Hành chính máy lẻ 204 nếu cần thêm ghế hoặc bộ chuyển đổi họp trực tuyến trước khi họp khách hàng."
+        }
+      ]
     }
   ]
 }

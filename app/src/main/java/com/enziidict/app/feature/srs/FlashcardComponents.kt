@@ -813,17 +813,18 @@ internal fun FlashcardReviewMode(
             ) {
                 ReviewGrade.entries.forEach { grade ->
                     val previewText = card.intervalPreviews[grade].orEmpty()
+                    val semantic = EnziiTheme.semanticColors
                     val containerColor = when (grade) {
                         ReviewGrade.AGAIN -> MaterialTheme.colorScheme.errorContainer
-                        ReviewGrade.HARD -> Color(0xFFFFE7C2)
+                        ReviewGrade.HARD -> semantic.warningContainer
                         ReviewGrade.GOOD -> MaterialTheme.colorScheme.primaryContainer
-                        ReviewGrade.EASY -> Color(0xFFD5F2DC)
+                        ReviewGrade.EASY -> semantic.successContainer
                     }
                     val contentColor = when (grade) {
                         ReviewGrade.AGAIN -> MaterialTheme.colorScheme.onErrorContainer
-                        ReviewGrade.HARD -> Color(0xFF5D3A00)
+                        ReviewGrade.HARD -> semantic.onWarningContainer
                         ReviewGrade.GOOD -> MaterialTheme.colorScheme.onPrimaryContainer
-                        ReviewGrade.EASY -> Color(0xFF0A4A23)
+                        ReviewGrade.EASY -> semantic.onSuccessContainer
                     }
 
                     Button(

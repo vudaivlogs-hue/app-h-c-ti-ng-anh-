@@ -778,4 +778,9 @@ class SrsViewModel @Inject constructor(
 
     private inline fun <reified T> decodeOrEmpty(raw: String): List<T> =
         runCatching { json.decodeFromString<List<T>>(raw) }.getOrDefault(emptyList())
+
+    override fun onCleared() {
+        ttsManager.stop()
+        super.onCleared()
+    }
 }

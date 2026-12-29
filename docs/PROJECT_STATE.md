@@ -1,8 +1,8 @@
 # Trạng thái Dự án — Enzii Dict (`com.enziidict.app`)
 
-> **Cập nhật lần cuối**: 2026-12-28 (23:22)  
-> **Phiên gần nhất**: [039_mo-khoa-the-flashcard-go-tu-tuy-chon.md](./sessions/039_mo-khoa-the-flashcard-go-tu-tuy-chon.md)  
-> **Trạng thái build**: `BUILD SUCCESSFUL` — **107/107** unit & Robolectric tests đạt (`testDebugUnitTest`, 32 suites, 0 failed/skipped), 0 warnings, Room **v11** (`dictionary.db` = `33,718,272` bytes ≈ `32.16 MB`), `assembleDebug` (`96.06 MB`); nhánh `main` đã đồng bộ phiên `039` (tag Release mới nhất: `v0.11.0`).
+> **Cập nhật lần cuối**: 2026-12-29 (00:16)  
+> **Phiên gần nhất**: [040_chay-dem-n1-n5-mo-rong-noi-dung-dark-mode-test-va-vong-doi.md](./sessions/040_chay-dem-n1-n5-mo-rong-noi-dung-dark-mode-test-va-vong-doi.md)  
+> **Trạng thái build**: `BUILD SUCCESSFUL` — **111/111** unit & Robolectric tests đạt (`testDebugUnitTest`, 33 suites, 0 failed/skipped), 0 warnings, Room **v11** (`dictionary.db` = `33,718,272` bytes ≈ `32.16 MB`), `assembleDebug` (`96.33 MB`); nhánh `main` đã đồng bộ & phát hành tag `v0.12.0` (phiên `039`–`040`).
 
 ---
 
@@ -33,6 +33,8 @@ c:\O_D\app học tiếng anh\
 ├── .github/workflows/release-apk.yml    # CI tự động build, ký & phát hành APK Release lên GitHub Releases
 ├── docs/
 │   ├── PROJECT_STATE.md                           # Tài liệu trạng thái hiện tại (file này)
+│   ├── NIGHT_QUEUE.md                             # Hàng đợi việc ban đêm & nguyên tắc khóa gu cho /goal
+│   ├── NIGHT_REPORT.md                            # Báo cáo tổng hợp buổi sáng sau mỗi phiên chạy ban đêm
 │   └── sessions/
 │       ├── 001_khoi-tao-va-ke-hoach.md                 # Nhật ký kiến trúc & kế hoạch khởi tạo
 │       ├── 002_trien-khai-mvp-va-luu-ngu-canh.md       # Nhật ký triển khai MVP, lỗi đã sửa & lưu ngữ cảnh
@@ -72,7 +74,8 @@ c:\O_D\app học tiếng anh\
 │       ├── 036_giao-dien-luoi-flashcard-va-go-tu-truoc-khi-lat.md # Hub Flashcard lưới 2 cột chỉ giữ tiêu đề + kiểm tra gõ từ ngẫu nhiên (Gõ EN / Dịch VI) & mở thẻ ngay sau khi nhập
 │       ├── 037_tach-rieng-luyen-nghe-va-luyen-viet-luoi-8-cap-do.md # Tách riêng Luyện nghe & Luyện viết khỏi Luyện thi với giao diện lưới 8 cấp độ tối giản, Room v10 (`writing_submissions`) & 16 bài/đề
 │       ├── 038_widget-nghe-ranh-tay-on-loi-sai-doc-shadowing-8-cap-do-va-sao-luu.md # Home Widget chú Dúi, Nghe rảnh tay foreground service, Sổ tay lỗi sai (Room v11), lưới 8 cấp độ Đọc/Shadowing + AI/Ending sounds & Sao lưu/Khôi phục JSON
-│       └── 039_mo-khoa-the-flashcard-go-tu-tuy-chon.md # Mở khóa thẻ Flashcard mọi lúc — biến phần gõ từ/dịch nghĩa thành bài luyện thêm tùy chọn
+│       ├── 039_mo-khoa-the-flashcard-go-tu-tuy-chon.md # Mở khóa thẻ Flashcard mọi lúc — biến phần gõ từ/dịch nghĩa thành bài luyện thêm tùy chọn
+│       └── 040_chay-dem-n1-n5-mo-rong-noi-dung-dark-mode-test-va-vong-doi.md # Chạy đêm N1–N5: mở rộng 24 Nghe/Viết/Đọc & 40 Shadowing, chuẩn Dark Mode, thêm unit test & khóa vòng đời TTS
 ├── scripts/
 │   ├── build_dictionary_db.py           # Parse FVDP 109K / Wiktionary JSONL / seed -> assets/dictionary.db
 │   ├── generate_vocab_packs_a1_b1.py    # Dữ liệu gốc A1-B1 (15 chủ đề)
@@ -87,7 +90,7 @@ c:\O_D\app học tiếng anh\
 └── app/src/
     ├── main/
     │   ├── AndroidManifest.xml          # MainActivity + QuickLookupActivity + BlockedAppActivity + AppBlockerService
-    │   ├── assets/                      # dictionary.db (32.16 MB) + 8 file vocab_<level>.json + listening_lessons.json (16 bài) + grammar_topics.json + writing_prompts.json (16 đề) + reading_articles.json (16 bài) + shadowing_packs.json (24 câu)
+    │   ├── assets/                      # dictionary.db (32.16 MB) + 8 file vocab_<level>.json + listening_lessons.json (24 bài) + grammar_topics.json + writing_prompts.json (24 đề) + reading_articles.json (24 bài) + shadowing_packs.json (40 câu)
     │   ├── res/                         # drawable-nodpi (7 WebP chú Dúi 85.6 KB), Widget Light/Dark XML & Adaptive Icon (#0D9488 / #F59E0B)
     │   └── java/com/enziidict/app/
     │       ├── MainActivity.kt          # EnziiSplashOverlay + LocalSoundEffectsEnabled + DictionaryPackUpgrader + VocabPackSeeder + Focus Lock + Listening/Writing/Grammar/Mistakes/HandsFree + 5 tab đáy
@@ -122,7 +125,7 @@ c:\O_D\app học tiếng anh\
     │           ├── shadowing/           # ShadowingScreen + ShadowingComponents (chunks, 0.75x–1.15x, loop, ghi âm đối chiếu, AI stress/linking)
     │           ├── focuslock/           # FocusLockScreen, FocusLockViewModel, FocusLockPermissions, EnziiAppLockAccessibilityService, AppBlockerService, FocusLockResilience & BlockedAppActivity
     │           └── settings/            # SettingsScreen + SettingsComponents (Lộ trình, Theme, Chú Dúi, SFX toggle, BYOK AES-256, model Gemini, ML Kit, thông báo, Focus Lock)
-    └── test/java/com/enziidict/app/     # 32 bộ test (107 test cases) — 100% PASS
+    └── test/java/com/enziidict/app/     # 33 bộ test (111 test cases) — 100% PASS
 ```
 
 ---
@@ -174,9 +177,10 @@ c:\O_D\app học tiếng anh\
   - **Đọc song ngữ & Shadowing đồng bộ lưới 8 cấp độ**: `reading_articles.json` (**16 bài**, 2 bài/cấp độ) + hộp thoại tạo bài đọc tự dán (ML Kit offline) / tạo bằng AI Gemini (`GeminiReadingGeneratorService`); `shadowing_packs.json` (**24 câu**, 3 câu/cấp độ) + `PronunciationScorer.detectEndingSoundIssues` (`EndingSoundCoachSection` nhắc bật âm cuối `-s/-es/-ed/-t/-d/-k/-p`).
   - **Sao lưu & Khôi phục Offline (`core/backup/EnziiBackupManager`)**: xuất/nhập file `.json` qua SAF (`CreateDocument`/`OpenDocument`) trong Cài đặt, khôi phục trong transaction Room và tuyệt đối không xuất Gemini API Key.
 - [x] **Mở khóa Thẻ Flashcard — Gõ Từ Tùy Chọn (Phiên 039)**: Chỉnh `SrsViewModel`, `FlashcardScreen` và `FlashcardComponents` để ô gõ từ tiếng Anh / dịch tiếng Việt chỉ là phần luyện thêm tùy chọn; nút **Mở thẻ** (và chạm trực tiếp lên thẻ / nhấn Done) luôn mở khóa ngay kể cả khi để trống, gõ đúng hay gõ sai, không còn biểu tượng khóa hay phát âm báo sai khi bỏ trống.
+- [x] **Chạy Đêm `N1`–`N5` theo `NIGHT_QUEUE.md` (Phiên 040)**: Mở rộng `listening_lessons.json` (`24` bài, sửa trùng ID `list_exam_toeic_catering`), `writing_prompts.json` (`24` đề), `reading_articles.json` (`24` bài), `shadowing_packs.json` (`40` câu luyện âm cuối); thay màu hardcode ở `LearningSummaryScreen`, `SessionRecapComponents`, `FocusLockScreen` và `FlashcardComponents` sang token Dark/Light Mode; thêm `NightAuditCoreFlowsTest` (**111/111** tests pass); bổ sung `ON_STOP`/`onCleared()` dừng TTS ở `ReadingScreen`/`ReadingViewModel`/`SrsViewModel` và `key` ổn định cho `GrammarComponents`.
 
 ### Bước Tiếp Theo Cần Làm Khi Mở Lại Dự Án (Thứ tự Ưu tiên)
-1. **Kiểm thử bản Debug local phiên `039` trên máy ảo / điện thoại**: xác nhận luồng lật thẻ Flashcard (bỏ trống / gõ đúng / gõ sai đều mở thẻ & học tiếp mượt mà) trước khi commit/push & gắn tag Release mới.
+1. **Xem [NIGHT_REPORT.md](../NIGHT_REPORT.md) và test nhanh bản Debug local phiên `040`**: kiểm tra số lượng bài/đề mới (Nghe/Viết/Đọc 3/cấp độ, Shadowing 5/cấp độ), giao diện Dark Mode ở Flashcard / Tổng kết / Focus Lock và tự tắt TTS ở Đọc song ngữ trước khi xác nhận commit/push & tạo Release mới.
 2. **Tinh chỉnh từ khóa minh họa (`imageQuery`) cho nhóm trừu tượng `C1`/`C2`** dựa trên trải nghiệm thực tế (nếu có).
 
 ---

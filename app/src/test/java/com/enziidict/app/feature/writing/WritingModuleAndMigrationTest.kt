@@ -35,12 +35,12 @@ class WritingModuleAndMigrationTest {
         runBlocking {
             val context = ApplicationProvider.getApplicationContext<Context>()
             val prompts = WritingRepository(context, json).getPrompts()
-            assertEquals(16, prompts.size)
-            assertEquals(16, prompts.map { it.id }.toSet().size)
+            assertEquals(24, prompts.size)
+            assertEquals(24, prompts.map { it.id }.toSet().size)
 
             VocabPackLevel.entries.forEach { level ->
                 val forLevel = prompts.filter { it.resolvedLevel == level }
-                assertEquals("Expected 2 writing prompts for ${level.code}", 2, forLevel.size)
+                assertEquals("Expected 3 writing prompts for ${level.code}", 3, forLevel.size)
             }
 
             prompts.forEach { prompt ->
@@ -64,12 +64,12 @@ class WritingModuleAndMigrationTest {
         runBlocking {
             val context = ApplicationProvider.getApplicationContext<Context>()
             val lessons = ListeningRepository(context, json).getLessons()
-            assertEquals(16, lessons.size)
-            assertEquals(16, lessons.map { it.id }.toSet().size)
+            assertEquals(24, lessons.size)
+            assertEquals(24, lessons.map { it.id }.toSet().size)
 
             VocabPackLevel.entries.forEach { level ->
                 val forLevel = lessons.filter { it.resolvedLevel == level }
-                assertEquals("Expected 2 listening lessons for ${level.code}", 2, forLevel.size)
+                assertEquals("Expected 3 listening lessons for ${level.code}", 3, forLevel.size)
             }
         }
     }

@@ -1164,6 +1164,329 @@
           "explanation_vi": "Buổi hướng dẫn 10 phút diễn ra 'in Bay 2'."
         }
       ]
+    },
+    {
+      "id": "list_a1_directions_park",
+      "level_group": "A1_A2",
+      "level_code": "A1",
+      "cefr_badge": "A1–A2",
+      "topic_vi": "Hỏi đường cơ bản",
+      "title_en": "Finding the Nearest Bus Stop",
+      "title_vi": "Hỏi đường tới trạm xe buýt gần nhất",
+      "duration_label": "1 phút 05 giây",
+      "lines": [
+        { "speaker": "Tourist", "text_en": "Excuse me, where is the nearest bus stop?", "text_vi": "Xin lỗi, trạm xe buýt gần nhất ở đâu ạ?" },
+        { "speaker": "Local", "text_en": "Go straight down this street for two blocks.", "text_vi": "Bạn đi thẳng xuống đường này qua hai dãy nhà." },
+        { "speaker": "Tourist", "text_en": "Then do I turn left or right at the bank?", "text_vi": "Sau đó tới ngân hàng thì tôi rẽ trái hay rẽ phải?" },
+        { "speaker": "Local", "text_en": "Turn right at the bank. The stop is next to the green park.", "text_vi": "Rẽ phải ở ngân hàng. Trạm xe buýt nằm ngay cạnh công viên xanh." },
+        { "speaker": "Tourist", "text_en": "How long does it take to walk there?", "text_vi": "Đi bộ tới đó mất khoảng bao lâu ạ?" },
+        { "speaker": "Local", "text_en": "Only about four minutes. You cannot miss it.", "text_vi": "Chỉ khoảng bốn phút thôi. Bạn sẽ thấy ngay." }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "How many blocks should the tourist walk straight?",
+          "options": ["One block", "Two blocks", "Three blocks", "Four blocks"],
+          "correct_index": 1,
+          "explanation_vi": "Người dân chỉ: 'Go straight down this street for two blocks.'"
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What is next to the bus stop?",
+          "options": ["A bookstore", "A hospital", "A green park", "A train station"],
+          "correct_index": 2,
+          "explanation_vi": "Trạm xe buýt 'is next to the green park'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "How long is the walk?",
+          "options": ["About four minutes", "Ten minutes", "Fifteen minutes", "Twenty minutes"],
+          "correct_index": 0,
+          "explanation_vi": "Câu trả lời là: 'Only about four minutes.'"
+        }
+      ]
+    },
+    {
+      "id": "list_a2_library_card",
+      "level_group": "A1_A2",
+      "level_code": "A2",
+      "cefr_badge": "A1–A2",
+      "topic_vi": "Đăng ký dịch vụ",
+      "title_en": "Signing Up for a Library Card",
+      "title_vi": "Làm thẻ thư viện thành phố",
+      "duration_label": "1 phút 20 giây",
+      "lines": [
+        { "speaker": "Visitor", "text_en": "Hello, I would like to get a free library card.", "text_vi": "Chào bạn, tôi muốn làm thẻ thư viện miễn phí." },
+        { "speaker": "Librarian", "text_en": "Of course! May I see your ID card or student pass?", "text_vi": "Được ngay ạ! Tôi có thể xem thẻ căn cước hoặc thẻ sinh viên không?" },
+        { "speaker": "Visitor", "text_en": "Sure, here is my ID. How many books can I borrow at once?", "text_vi": "Vâng, căn cước của tôi đây. Mỗi lần tôi được mượn tối đa bao nhiêu cuốn?" },
+        { "speaker": "Librarian", "text_en": "You can borrow up to five books for two weeks.", "text_vi": "Bạn được mượn tối đa năm cuốn trong hai tuần." },
+        { "speaker": "Visitor", "text_en": "Can I renew them online if I need more time?", "text_vi": "Tôi có thể gia hạn trực tuyến nếu cần thêm thời gian không?" },
+        { "speaker": "Librarian", "text_en": "Yes, just log in on our website before the due date.", "text_vi": "Có ạ, chỉ cần đăng nhập trang web của thư viện trước hạn trả." }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "How many books can a member borrow at once?",
+          "options": ["Two books", "Three books", "Five books", "Ten books"],
+          "correct_index": 2,
+          "explanation_vi": "Nhân viên thư viện nói: 'up to five books for two weeks'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "How long is the borrowing period?",
+          "options": ["Five days", "One week", "Two weeks", "One month"],
+          "correct_index": 2,
+          "explanation_vi": "Thời hạn mượn là 'for two weeks' (2 tuần)."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "How can the visitor renew borrowed books?",
+          "options": ["By mailing a letter", "By logging in online", "Only in person", "By calling the police"],
+          "correct_index": 1,
+          "explanation_vi": "Gia hạn trực tuyến qua 'log in on our website before the due date'."
+        }
+      ]
+    },
+    {
+      "id": "list_b1_gym_membership",
+      "level_group": "B1_B2",
+      "level_code": "B1",
+      "cefr_badge": "B1–B2",
+      "topic_vi": "Tư vấn sức khỏe",
+      "title_en": "Choosing a Fitness Plan",
+      "title_vi": "Chọn gói tập thể dục phù hợp",
+      "duration_label": "1 phút 35 giây",
+      "lines": [
+        { "speaker": "Member", "text_en": "I work late on weekdays, so I can only visit in the evenings or on weekends.", "text_vi": "Ngày thường tôi làm muộn nên chỉ ghé tập được buổi tối hoặc cuối tuần." },
+        { "speaker": "Trainer", "text_en": "Then our flexible monthly pass would suit you much better than the morning plan.", "text_vi": "Vậy gói tháng linh hoạt sẽ phù hợp hơn gói buổi sáng rất nhiều." },
+        { "speaker": "Member", "text_en": "Does that include yoga and stretching classes on Sundays?", "text_vi": "Gói đó có bao gồm lớp yoga và giãn cơ vào Chủ nhật không?" },
+        { "speaker": "Trainer", "text_en": "Yes, all group classes are included, and you also get one free personal check-in.", "text_vi": "Có, tất cả lớp nhóm đều được bao gồm và bạn còn được 1 buổi kiểm tra thể lực miễn phí." },
+        { "speaker": "Member", "text_en": "Great! Can I pause my membership when I travel for work?", "text_vi": "Tuyệt quá! Tôi có thể tạm dừng gói khi đi công tác không?" },
+        { "speaker": "Trainer", "text_en": "Certainly, just notify the front desk three days in advance.", "text_vi": "Chắc chắn rồi, bạn chỉ cần báo quầy lễ tân trước ba ngày." }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "Why does the member skip the morning plan?",
+          "options": ["It costs too much", "The gym closes early", "They work late on weekdays", "It excludes weekends"],
+          "correct_index": 2,
+          "explanation_vi": "Người tập bận làm muộn các ngày trong tuần nên chỉ tập tối hoặc cuối tuần."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What bonus comes with the flexible monthly pass?",
+          "options": ["Free running shoes", "One personal check-in", "Daily smoothies", "Private locker forever"],
+          "correct_index": 1,
+          "explanation_vi": "Huấn luyện viên nhắc: 'one free personal check-in'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "How far ahead must members report a pause?",
+          "options": ["Three days", "Two weeks", "One hour", "One month"],
+          "correct_index": 0,
+          "explanation_vi": "Cần báo lễ tân 'three days in advance'."
+        }
+      ]
+    },
+    {
+      "id": "list_b2_product_launch",
+      "level_group": "B1_B2",
+      "level_code": "B2",
+      "cefr_badge": "B1–B2",
+      "topic_vi": "Họp dự án",
+      "title_en": "Adjusting a Product Launch Timeline",
+      "title_vi": "Điều chỉnh tiến độ ra mắt sản phẩm",
+      "duration_label": "1 phút 50 giây",
+      "lines": [
+        { "speaker": "Manager", "text_en": "Beta testers reported two battery issues on older Android devices yesterday.", "text_vi": "Người dùng thử beta báo cáo hai lỗi pin trên thiết bị Android đời cũ hôm qua." },
+        { "speaker": "Engineer", "text_en": "We already isolated the background sync loop, so a fix will be ready by Thursday.", "text_vi": "Tụi mình đã khoanh vùng được vòng lặp đồng bộ nền nên bản vá sẽ sẵn sàng vào thứ Năm." },
+        { "speaker": "Manager", "text_en": "Should we postpone next Monday's public release to give QA enough buffer time?", "text_vi": "Chúng ta có nên dời đợt phát hành thứ Hai tuần sau để QA đủ thời gian kiểm tra?" },
+        { "speaker": "Engineer", "text_en": "Moving the launch by four days sounds wise. That way we avoid rushing final checks.", "text_vi": "Lùi lịch bốn ngày nghe rất hợp lý. Như vậy ta tránh phải kiểm thử vội vàng." },
+        { "speaker": "Manager", "text_en": "Agreed. I will inform Marketing right after this stand-up and update the roadmap.", "text_vi": "Nhất trí. Mình sẽ báo team Marketing ngay sau buổi họp này và cập nhật lộ trình." }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "What bug did beta testers discover?",
+          "options": ["Broken login button", "Battery issues on older Android devices", "Missing dark mode", "Slow font downloads"],
+          "correct_index": 1,
+          "explanation_vi": "Quản lý nêu rõ: 'two battery issues on older Android devices'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "When will the engineering fix be ready?",
+          "options": ["Monday", "Wednesday", "Thursday", "Sunday"],
+          "correct_index": 2,
+          "explanation_vi": "Kỹ sư cho biết: 'a fix will be ready by Thursday'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "Why do they delay the launch by four days?",
+          "options": ["To cut marketing costs", "To give QA buffer time", "To redesign the logo", "To change cloud vendors"],
+          "correct_index": 1,
+          "explanation_vi": "Cả đội lùi 4 ngày để tránh kiểm thử gấp và đủ thời gian cho QA."
+        }
+      ]
+    },
+    {
+      "id": "list_c1_urban_noise",
+      "level_group": "C1_C2",
+      "level_code": "C1",
+      "cefr_badge": "C1–C2",
+      "topic_vi": "Sức khỏe đô thị",
+      "title_en": "Addressing Chronic Urban Noise",
+      "title_vi": "Giải quyết ô nhiễm tiếng ồn đô thị",
+      "duration_label": "2 phút 05 giây",
+      "lines": [
+        { "speaker": "Host", "text_en": "We often track air quality, yet urban noise rarely dominates city council debates.", "text_vi": "Chúng ta thường đo chất lượng không khí, nhưng tiếng ồn đô thị hiếm khi được bàn kỹ tại hội đồng thành phố." },
+        { "speaker": "Researcher", "text_en": "True, even though persistent traffic noise elevates stress hormones and disrupts deep sleep cycles.", "text_vi": "Đúng vậy, dù tiếng ồn giao thông kéo dài làm tăng hoóc-môn căng thẳng và gián đoạn giấc ngủ sâu." },
+        { "speaker": "Host", "text_en": "Does switching to electric buses solve the issue completely?", "text_vi": "Liệu chuyển sang xe buýt điện có giải quyết dứt điểm vấn đề không?" },
+        { "speaker": "Researcher", "text_en": "Not entirely. Above forty kilometers an hour, tire friction against asphalt accounts for most of the hum.", "text_vi": "Không hoàn toàn. Trên 40 km/h, ma sát lốp xe với mặt đường mới tạo ra phần lớn tiếng ù." },
+        { "speaker": "Host", "text_en": "So quieter road surfaces and nighttime speed caps are just as crucial.", "text_vi": "Vậy mặt đường giảm ồn và giới hạn tốc độ ban đêm cũng quan trọng không kém." }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "What health effect does chronic traffic noise cause?",
+          "options": ["Poor eyesight", "Higher stress and disrupted deep sleep", "Loss of appetite", "Joint stiffness"],
+          "correct_index": 1,
+          "explanation_vi": "Chuyên gia nói tiếng ồn kéo dài 'elevates stress hormones and disrupts deep sleep cycles'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What creates most noise above 40 km/h?",
+          "options": ["Engine idling", "Car horns", "Tire friction against asphalt", "Open windows"],
+          "correct_index": 2,
+          "explanation_vi": "Trên 40 km/h, 'tire friction against asphalt' chiếm phần lớn tiếng ồn."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "Which extra policy does the host mention?",
+          "options": ["Nighttime speed caps", "Higher parking fees", "Banning bicycles", "Wider highways"],
+          "correct_index": 0,
+          "explanation_vi": "Người dẫn nhấn mạnh 'quieter road surfaces and nighttime speed caps'."
+        }
+      ]
+    },
+    {
+      "id": "list_c2_archival_memory",
+      "level_group": "C1_C2",
+      "level_code": "C2",
+      "cefr_badge": "C1–C2",
+      "topic_vi": "Văn hóa số",
+      "title_en": "The Fragility of Digital Archives",
+      "title_vi": "Sự mong manh của kho lưu trữ số",
+      "duration_label": "2 phút 15 giây",
+      "lines": [
+        { "speaker": "Interviewer", "text_en": "People assume digital records last forever, unlike yellowing paper manuscripts.", "text_vi": "Nhiều người nghĩ dữ liệu số tồn tại mãi mãi, không như bản thảo giấy bị ố vàng." },
+        { "speaker": "Archivist", "text_en": "Ironically, obsolete file formats and rotting storage media render digital memory far more perishable.", "text_vi": "Trớ trêu thay, định dạng tệp lỗi thời và ổ lưu trữ xuống cấp lại khiến ký ức số dễ mất mát hơn." },
+        { "speaker": "Interviewer", "text_en": "So preservation relies more on active migration than passive storage?", "text_vi": "Vậy bảo tồn phụ thuộc vào việc chuyển đổi định dạng chủ động hơn là cất giữ thụ động?" },
+        { "speaker": "Archivist", "text_en": "Precisely. Every decade, librarians must verify checksums and transcode assets into open, non-proprietary standards.", "text_vi": "Chính xác. Mỗi thập kỷ, thủ thư phải kiểm tra checksum và chuyển đổi sang chuẩn mở không độc quyền." },
+        { "speaker": "Interviewer", "text_en": "Meaning institutional continuity is what keeps history legible.", "text_vi": "Tức là sự duy trì liên tục của tổ chức mới giúp lịch sử còn đọc hiểu được." }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "Why does the archivist consider digital memory perishable?",
+          "options": ["Internet cables freeze", "Obsolete formats and decaying media", "Lack of electricity", "High printing costs"],
+          "correct_index": 1,
+          "explanation_vi": "Chuyên gia lưu trữ nhấn mạnh 'obsolete file formats and rotting storage media'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "What standards are recommended for long-term archives?",
+          "options": ["Closed vendor formats", "Open, non-proprietary standards", "Encrypted zip files only", "Temporary cloud links"],
+          "correct_index": 1,
+          "explanation_vi": "Cần chuyển đổi sang 'open, non-proprietary standards'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "How often must archivists verify checksums?",
+          "options": ["Every hour", "Every month", "Every decade", "Never"],
+          "correct_index": 2,
+          "explanation_vi": "Lời thoại ghi rõ 'Every decade, librarians must verify checksums'."
+        }
+      ]
+    },
+    {
+      "id": "list_exam_ielts_s3",
+      "level_group": "IELTS_TOEIC",
+      "level_code": "IELTS",
+      "cefr_badge": "IELTS",
+      "topic_vi": "IELTS Section 3",
+      "title_en": "Planning a Marine Field Survey",
+      "title_vi": "Thảo luận khảo sát sinh vật biển",
+      "duration_label": "2 phút 10 giây",
+      "lines": [
+        { "speaker": "Maya", "text_en": "Dr. Patel suggested collecting tidal pool samples right after dawn when water levels drop.", "text_vi": "Tiến sĩ Patel gợi ý thu mẫu vùng triều ngay sau bình minh khi mực nước rút thấp." },
+        { "speaker": "Ben", "text_en": "That sounds sensible, though we still need waterproof labels for every glass jar.", "text_vi": "Nghe hợp lý đấy, nhưng tụi mình vẫn cần nhãn chống nước cho từng lọ thủy tinh." },
+        { "speaker": "Maya", "text_en": "I already bought thirty labels, plus two spare clipboards in case the wind picks up.", "text_vi": "Mình mua sẵn ba mươi nhãn rồi, thêm hai kẹp tài liệu dự phòng phòng khi gió mạnh." },
+        { "speaker": "Ben", "text_en": "Nice. Should we analyze salinity levels on the beach or back at the lab?", "text_vi": "Tuyệt. Ta đo độ mặn ngay ngoài bãi biển hay mang về phòng thí nghiệm?" },
+        { "speaker": "Maya", "text_en": "Let us log quick readings on site and run full microscope checks in the lab before Friday.", "text_vi": "Cứ ghi thông số nhanh tại hiện trường rồi soi kính hiển vi kỹ ở phòng lab trước thứ Sáu." }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "When will the students collect tidal pool samples?",
+          "options": ["At midnight", "Right after dawn", "During noon heat", "Late Friday evening"],
+          "correct_index": 1,
+          "explanation_vi": "Họ thống nhất thu mẫu 'right after dawn when water levels drop'."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "How many waterproof labels did Maya buy?",
+          "options": ["Ten", "Twenty", "Thirty", "Fifty"],
+          "correct_index": 2,
+          "explanation_vi": "Maya nói: 'I already bought thirty labels'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "Where will they perform full microscope checks?",
+          "options": ["On the beach", "Inside the bus", "At the library", "Back in the lab"],
+          "correct_index": 3,
+          "explanation_vi": "Kiểm tra kính hiển vi diễn ra 'in the lab before Friday'."
+        }
+      ]
+    },
+    {
+      "id": "list_exam_toeic_catering",
+      "level_group": "IELTS_TOEIC",
+      "level_code": "TOEIC",
+      "cefr_badge": "TOEIC",
+      "topic_vi": "TOEIC Part 3",
+      "title_en": "Confirming a Catering Order",
+      "title_vi": "Xác nhận đặt tiệc cho hội thảo",
+      "duration_label": "1 phút 45 giây",
+      "lines": [
+        { "speaker": "Caller", "text_en": "Hi, I am calling about the lunch order for tomorrow's regional sales seminar.", "text_vi": "Chào bạn, tôi gọi về đơn cơm trưa cho buổi hội thảo kinh doanh khu vực ngày mai." },
+        { "speaker": "Caterer", "text_en": "Yes, I see forty-five boxed lunches scheduled for delivery at 11:30 a.m.", "text_vi": "Vâng, tôi thấy có 45 suất cơm hộp đặt giao lúc 11:30 sáng mai." },
+        { "speaker": "Caller", "text_en": "Five more guests registered this morning, so could we raise the count to fifty?", "text_vi": "Sáng nay có thêm năm khách đăng ký, bên bạn tăng lên 50 suất được không?" },
+        { "speaker": "Caterer", "text_en": "No problem at all. Would the extra five meals be vegetarian or standard?", "text_vi": "Không vấn đề gì. Năm suất thêm là đồ chay hay suất thường ạ?" },
+        { "speaker": "Caller", "text_en": "Three vegetarian and two standard, please. Please send the revised invoice by email.", "text_vi": "Ba suất chay và hai suất thường nhé. Vui lòng gửi lại hóa đơn cập nhật qua email." }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt_en": "How many total lunches are now needed?",
+          "options": ["Forty", "Forty-five", "Fifty", "Fifty-five"],
+          "correct_index": 2,
+          "explanation_vi": "Đơn cũ 45 suất, khách tăng thêm 5 thành 50 suất."
+        },
+        {
+          "id": "q2",
+          "prompt_en": "How many of the extra meals are vegetarian?",
+          "options": ["One", "Two", "Three", "Five"],
+          "correct_index": 2,
+          "explanation_vi": "Người gọi đặt rõ 'Three vegetarian and two standard'."
+        },
+        {
+          "id": "q3",
+          "prompt_en": "When is delivery scheduled?",
+          "options": ["10:00 a.m.", "11:30 a.m.", "1:00 p.m.", "2:30 p.m."],
+          "correct_index": 1,
+          "explanation_vi": "Thời gian giao hàng là '11:30 a.m.'."
+        }
+      ]
     }
   ]
 }

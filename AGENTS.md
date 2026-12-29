@@ -38,3 +38,13 @@ Tài liệu này định nghĩa các quy tắc làm việc bắt buộc cho AI A
 - **Quy trình Git & Phát hành Bản cập nhật (Bắt buộc)**:
   - **Không tự động commit, push lên GitHub hoặc tạo/đẩy tag Release** sau khi chỉnh sửa code.
   - Chỉ xây bản Debug local để người dùng test trên máy ảo Android trước; chỉ thực hiện `git commit`, `git push origin main` và tạo tag Release (`v*`) cập nhật cho điện thoại thật **sau khi người dùng xác nhận đã test ổn và yêu cầu đẩy lên**.
+
+---
+
+## 3. Quy tắc Chạy Tác vụ Ban đêm (`docs/NIGHT_QUEUE.md`)
+
+Khi người dùng giao chạy tác vụ ban đêm (ví dụ qua `/goal` theo `docs/NIGHT_QUEUE.md`):
+1. Đọc kỹ `docs/NIGHT_QUEUE.md` (đặc biệt **Gu & Nguyên tắc Khóa cứng** và **Vùng cấm ban đêm**) trước khi sửa bất kỳ file nào.
+2. Thực hiện lần lượt đúng các mã mục được giao; nếu gặp điểm mơ hồ hoặc vượt phạm vi vùng cấm, đánh dấu `[!]` và ghi rõ câu hỏi vào `docs/NIGHT_REPORT.md` thay vì tự đoán.
+3. Sau khi hoàn tất, bắt buộc chạy `.\gradlew.bat testDebugUnitTest assembleDebug --no-daemon --console=plain` (với `$env:ANDROID_HOME`), xác nhận 0 warnings / 100% tests pass.
+4. Cập nhật trạng thái `[x]`/`[~]`/`[!]` trong `docs/NIGHT_QUEUE.md`, ghi báo cáo ngắn gọn vào `docs/NIGHT_REPORT.md` và đồng bộ `docs/PROJECT_STATE.md` (kèm log `docs/sessions/`). **Tuyệt đối không `git commit`, `git push` hoặc tạo tag Release.**

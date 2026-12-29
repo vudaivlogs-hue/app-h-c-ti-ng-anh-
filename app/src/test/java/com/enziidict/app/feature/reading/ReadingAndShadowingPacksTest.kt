@@ -40,14 +40,14 @@ class ReadingAndShadowingPacksTest {
             try {
                 val repo = ReadingRepository(context, db.readingDao(), json)
                 val articles = repo.loadSeedArticlesFromAssets()
-                assertEquals(16, articles.size)
+                assertEquals(24, articles.size)
                 VocabPackLevel.entries.forEach { lvl ->
                     val count = articles.count { it.cefrLevel.equals(lvl.code, ignoreCase = true) }
-                    assertEquals("Expected 2 reading articles for ${lvl.code}", 2, count)
+                    assertEquals("Expected 3 reading articles for ${lvl.code}", 3, count)
                 }
                 repo.ensureSeeded()
                 repo.ensureSeeded()
-                assertEquals(16, db.readingDao().getAllArticles().size)
+                assertEquals(24, db.readingDao().getAllArticles().size)
             } finally {
                 db.close()
             }
@@ -59,10 +59,10 @@ class ReadingAndShadowingPacksTest {
         runBlocking {
             val context = ApplicationProvider.getApplicationContext<Context>()
             val items = ShadowingRepository(context, json).getPackItems()
-            assertEquals(24, items.size)
+            assertEquals(40, items.size)
             VocabPackLevel.entries.forEach { lvl ->
                 val count = items.count { it.levelCode.equals(lvl.code, ignoreCase = true) }
-                assertEquals("Expected 3 shadowing items for ${lvl.code}", 3, count)
+                assertEquals("Expected 5 shadowing items for ${lvl.code}", 5, count)
             }
         }
     }

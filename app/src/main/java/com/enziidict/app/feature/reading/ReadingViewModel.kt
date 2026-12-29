@@ -398,4 +398,13 @@ class ReadingViewModel @Inject constructor(
     fun speakText(text: String, accent: TtsAccent = TtsAccent.US, rate: Float = 0.95f) {
         ttsManager.speak(text, accent, speechRate = rate)
     }
+
+    fun stopSpeaking() {
+        ttsManager.stop()
+    }
+
+    override fun onCleared() {
+        ttsManager.stop()
+        super.onCleared()
+    }
 }

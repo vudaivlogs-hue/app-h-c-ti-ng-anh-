@@ -598,7 +598,7 @@ private fun PermissionStatusRow(
                 Icon(
                     imageVector = if (granted) Icons.Default.CheckCircle else Icons.Default.Cancel,
                     contentDescription = null,
-                    tint = if (granted) Color(0xFF16A34A) else Color(0xFFDC2626),
+                    tint = if (granted) EnziiTheme.semanticColors.onSuccessContainer else MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(16.dp)
                 )
                 Text(

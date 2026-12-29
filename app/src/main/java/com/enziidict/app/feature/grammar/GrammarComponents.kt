@@ -61,7 +61,7 @@ internal fun GrammarTopicCatalog(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(GrammarCategory.entries) { category ->
+            items(GrammarCategory.entries, key = { it.code }) { category ->
                 FilterChip(
                     selected = state.selectedCategory == category,
                     onClick = { onSelectCategory(category) },

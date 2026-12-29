@@ -255,6 +255,134 @@
       ],
       "keywords_en": ["cross-functional", "costly misunderstandings", "knowledge sharing", "adaptability", "long-term growth"],
       "sample_answer_en": "As a company expands, technical expertise alone is rarely enough to sustain smooth daily operations. Therefore, a growing business should prioritize communication and teamwork workshops alongside essential job training. First, rapid hiring often creates silos across departments; clear communication habits help teams align on deadlines and avoid costly misunderstandings with clients. Second, employees who collaborate effectively naturally engage in peer knowledge sharing, which accelerates technical onboarding for new staff without heavy supervision. While specialized software skills can quickly become outdated as tools evolve, strong interpersonal habits improve adaptability and leadership across every level of the organization, directly supporting sustainable long-term growth."
+    },
+    {
+      "id": "write_a1_favorite_food",
+      "level_code": "A1",
+      "task_type": "Đoạn văn ngắn",
+      "title_vi": "Món ăn yêu thích của bạn",
+      "prompt_en": "Write a short paragraph about your favorite food. Say what it is, when you usually eat it, and why you like it.",
+      "prompt_vi": "Viết đoạn văn ngắn về món ăn yêu thích: tên món, bạn thường ăn khi nào và vì sao bạn thích món đó.",
+      "min_words": 45,
+      "outline_vi": [
+        "Giới thiệu tên món ăn bạn thích nhất.",
+        "Nói thời điểm hoặc nơi bạn thường thưởng thức món này.",
+        "Nêu 1–2 lý do khiến bạn yêu thích (hương vị, ấm bụng, dễ mua)."
+      ],
+      "keywords_en": ["my favorite food", "usually eat", "fresh herbs", "warm and tasty", "with my family"],
+      "sample_answer_en": "My favorite food is Vietnamese beef noodle soup, called pho. I usually eat a warm bowl for breakfast on cool Sunday mornings near my house. It has soft noodles, tender beef, and fresh herbs in a fragrant broth. It is warm, tasty, and gives me energy for the whole day."
+    },
+    {
+      "id": "write_a2_useful_app",
+      "level_code": "A2",
+      "task_type": "Đoạn văn",
+      "title_vi": "Ứng dụng hữu ích trên điện thoại",
+      "prompt_en": "Describe a mobile app you use every day. Explain how it helps you study, work, or organize your time.",
+      "prompt_vi": "Mô tả một ứng dụng điện thoại bạn dùng mỗi ngày và cách nó giúp bạn học tập, làm việc hoặc quản lý thời gian.",
+      "min_words": 65,
+      "outline_vi": [
+        "Nêu tên/loại ứng dụng và tần suất bạn mở mỗi ngày.",
+        "Kể 2 tính năng hữu ích nhất với bạn.",
+        "Chia sẻ lợi ích thực tế sau một thời gian sử dụng."
+      ],
+      "keywords_en": ["every morning", "reminds me to", "easy to use", "stay organized", "save time"],
+      "sample_answer_en": "The most useful app on my phone is my daily English flashcard dictionary. I open it every morning for ten minutes while waiting for breakfast. It reminds me to review difficult words and plays clear pronunciation audio. Thanks to this simple tool, I stay organized and remember new vocabulary much faster than writing in paper notebooks."
+    },
+    {
+      "id": "write_b1_healthy_sleep",
+      "level_code": "B1",
+      "task_type": "Bài khuyên nhủ",
+      "title_vi": "Thói quen giúp ngủ ngon hơn",
+      "prompt_en": "A friend often stays up scrolling on their phone and feels tired every morning. Write a short guide giving three practical tips for better sleep.",
+      "prompt_vi": "Một người bạn hay thức khuya lướt điện thoại và sáng nào cũng mệt mỏi. Viết hướng dẫn ngắn gồm 3 mẹo thực tế giúp ngủ ngon hơn.",
+      "min_words": 90,
+      "outline_vi": [
+        "Mở đầu đồng cảm với tình trạng thiếu ngủ do dùng điện thoại khuya.",
+        "Đưa ra 3 lời khuyên cụ thể (giờ ngủ cố định, để xa điện thoại, đọc sách nhẹ).",
+        "Kết thúc khích lệ người bạn thử duy trì trong một tuần."
+      ],
+      "keywords_en": ["bright screen", "consistent bedtime", "across the room", "wind down", "feel refreshed"],
+      "sample_answer_en": "If scrolling late at night leaves you exhausted every morning, a few small adjustments can quickly fix your sleep. First, set a consistent bedtime and silence social media notifications thirty minutes beforehand so your brain knows it is time to rest. Second, charge your phone across the room instead of beside your pillow to avoid checking the bright screen automatically. Finally, wind down with light stretching or a calm chapter of a printed book. Try this simple routine for seven days and you will wake up feeling noticeably refreshed."
+    },
+    {
+      "id": "write_b2_lifelong_learning",
+      "level_code": "B2",
+      "task_type": "Bài luận quan điểm",
+      "title_vi": "Học tập suốt đời trong kỷ nguyên số",
+      "prompt_en": "With rapid advances in automation and software, many workers must continually learn new skills after graduation. Discuss how individuals and companies should share this responsibility.",
+      "prompt_vi": "Trước sự phát triển nhanh của tự động hóa, người đi làm cần liên tục học kỹ năng mới. Bàn luận cách cá nhân và doanh nghiệp nên chia sẻ trách nhiệm này.",
+      "min_words": 125,
+      "outline_vi": [
+        "Mở bài: Nêu lý do bằng cấp đại học chỉ là nền tảng ban đầu.",
+        "Vai trò cá nhân: Duy trì kỷ luật tự học và cập nhật xu hướng nghề nghiệp.",
+        "Vai trò doanh nghiệp: Tài trợ khóa học ngắn hạn, bảo vệ quỹ thời gian học tập."
+      ],
+      "keywords_en": ["continuous upskilling", "adapt quickly", "learning stipend", "dedicated hours", "shared investment"],
+      "sample_answer_en": "In an economy reshaped by rapid technological change, continuous upskilling is no longer optional after university. However, keeping a workforce competitive works best as a shared investment between employees and employers. On one hand, individuals must take ownership of their growth by building steady self-study habits and identifying emerging tools relevant to their career goals. On the other hand, companies that expect staff to adapt quickly should provide practical support, such as annual learning stipends and dedicated weekly hours for training. When both sides commit equally, employees stay confident and resilient while organizations gain innovative teams capable of thriving through disruption."
+    },
+    {
+      "id": "write_c1_minimalism_consumption",
+      "level_code": "C1",
+      "task_type": "Nghị luận xã hội",
+      "title_vi": "Chủ nghĩa tối giản & Tiêu dùng bền vững",
+      "prompt_en": "Minimalism has gained popularity among young professionals tired of clutter and impulse buying. Evaluate whether minimalist lifestyles meaningfully address environmental overconsumption.",
+      "prompt_vi": "Lối sống tối giản đang được nhiều người trẻ ưa chuộng. Đánh giá liệu tối giản cá nhân có thực sự giải quyết tận gốc tình trạng tiêu dùng quá mức và vấn đề môi trường không.",
+      "min_words": 150,
+      "outline_vi": [
+        "Mở bài: Thừa nhận sức lan tỏa của tối giản nhưng đặt câu hỏi về quy mô tác động.",
+        "Mặt tích cực: Giảm mua sắm bốc đồng, ưu tiên chất lượng bền bỉ.",
+        "Giới hạn & giải pháp: Đòi hỏi chính sách sản xuất tuần hoàn và trách nhiệm doanh nghiệp."
+      ],
+      "keywords_en": ["impulse purchasing", "symbolic shift", "circular economy", "systemic incentives", "meaningful restraint"],
+      "sample_answer_en": "Embracing minimalism clearly helps individuals curb impulse purchasing, reduce household waste, and redirect spending toward durable goods. At a psychological level, questioning constant material upgrades fosters healthier priorities beyond status-driven consumption. Yet treating personal decluttering as a complete environmental cure oversimplifies a structural crisis. Without systemic incentives that discourage planned obsolescence and hold global manufacturers accountable for packaging and supply-chain emissions, individual restraint remains largely a symbolic shift. Real sustainability therefore requires pairing mindful consumer habits with robust policy—such as extended producer warranties and circular economy standards—that reshapes production at scale."
+    },
+    {
+      "id": "write_c2_expertise_democratization",
+      "level_code": "C2",
+      "task_type": "Tiểu luận học thuật",
+      "title_vi": "Dân chủ hóa thông tin & Uy tín chuyên gia",
+      "prompt_en": "Open digital platforms allow virtually anyone to publish health, financial, or scientific advice. Analyze how societies can preserve open access while safeguarding epistemic reliability.",
+      "prompt_vi": "Nền tảng mở cho phép bất kỳ ai xuất bản lời khuyên y tế, tài chính hoặc khoa học. Phân tích cách xã hội vừa giữ được quyền tiếp cận mở vừa bảo vệ độ tin cậy tri thức.",
+      "min_words": 175,
+      "outline_vi": [
+        "Đặt vấn đề giữa tự do chia sẻ tri thức và nguy cơ nhiễu loạn chuyên môn.",
+        "Lý giải sự suy giảm cơ chế kiểm duyệt truyền thống trong môi trường lan truyền nhanh.",
+        "Đề xuất giải pháp cân bằng: xác minh nguồn mở, minh bạch lợi ích và giáo dục tư duy kiểm chứng."
+      ],
+      "keywords_en": ["epistemic reliability", "credential verification", "algorithmic amplification", "transparent provenance", "discerning public"],
+      "sample_answer_en": "The unprecedented democratization of publishing has dismantled outdated gatekeepers, enabling independent researchers and marginalized voices to enrich public discourse. Yet this openness introduces a perilous trade-off when unverified claims mimic rigorous scholarship and travel faster than careful corrections. Because algorithmic amplification typically rewards certainty and novelty over nuance, safeguarding epistemic reliability cannot rely on blunt censorship, which erodes public trust. Instead, resilient ecosystems should foreground transparent provenance—clear credential verification, accessible citations, and explicit disclosures of financial incentives—while cultivating a discerning public trained to distinguish provisional opinion from peer-reviewed consensus."
+    },
+    {
+      "id": "write_ielts_task2_public_transport",
+      "level_code": "IELTS",
+      "task_type": "IELTS Task 2",
+      "title_vi": "Miễn phí giao thông công cộng đô thị",
+      "prompt_en": "Some cities are considering making buses and subways completely free to reduce traffic congestion. Do you agree or disagree with this approach?",
+      "prompt_vi": "Một số thành phố cân nhắc miễn phí hoàn toàn xe buýt và tàu điện ngầm để giảm ùn tắc giao thông. Bạn đồng ý hay không đồng ý?",
+      "min_words": 170,
+      "outline_vi": [
+        "Introduction: Paraphrase đề bài và nêu quan điểm (đồng ý một phần / ưu tiên đầu tư chất lượng).",
+        "Body 1: Lợi ích miễn phí (khuyến khích người thu nhập thấp, giảm số xe cá nhân ngắn hạn).",
+        "Body 2: Hạn chế ngân sách bảo trì và kết luận kết hợp giá rẻ với mạng lưới nhanh đúng giờ."
+      ],
+      "keywords_en": ["fare-free transit", "maintenance budget", "service frequency", "private commuters", "balanced strategy"],
+      "sample_answer_en": "Eliminating fares for urban buses and subways is an appealing proposal aimed at easing severe traffic congestion. While I acknowledge its social benefits, I believe simply making transit free is less effective than investing heavily in reliability and coverage. Admittedly, fare-free transit immediately lowers daily expenses for students and low-income workers, encouraging higher ridership on existing routes. However, most private commuters avoid public transport not because of ticket prices, but because of slow transfers, overcrowding, and infrequent departures. Removing ticket revenue also strains the municipal maintenance budget required to modernize fleets. Therefore, a balanced strategy—keeping fares affordable while expanding rapid, dependable lines—offers a far stronger incentive to leave cars at home."
+    },
+    {
+      "id": "write_toeic_email_delay",
+      "level_code": "TOEIC",
+      "task_type": "TOEIC Email (Q6-7)",
+      "title_vi": "Thông báo giao hàng trễ & Đề xuất hỗ trợ",
+      "prompt_en": "Write an email to a corporate customer apologizing for a two-day shipment delay caused by weather. Provide the new delivery date and offer a discount on their next order.",
+      "prompt_vi": "Viết email xin lỗi khách hàng doanh nghiệp về việc giao hàng trễ 2 ngày do thời tiết. Thông báo ngày giao mới và tặng mã giảm giá cho đơn tiếp theo.",
+      "min_words": 75,
+      "outline_vi": [
+        "Mở đầu xin lỗi rõ ràng kèm mã đơn và lý do thời tiết bất khả kháng.",
+        "Xác nhận ngày giao dự kiến mới và cam kết cập nhật mã vận đơn.",
+        "Đề xuất mã giảm giá thiện chí cho đơn kế tiếp và lời cảm ơn."
+      ],
+      "keywords_en": ["sincerely apologize", "due to severe weather", "revised delivery date", "courtesy discount", "next purchase"],
+      "sample_answer_en": "Dear Mr. Lee, I am writing to sincerely apologize for the delay in delivering order #TR-204. Due to severe weather affecting highway freight routes, the shipment will arrive two days later than originally scheduled, with a revised delivery date of Friday, May 22. Our logistics team will email your updated tracking link this afternoon. As a token of our appreciation for your patience, please accept a 10% courtesy discount code for your next purchase. Thank you for your continued business. Best regards, Linh Tran."
     }
   ]
 }

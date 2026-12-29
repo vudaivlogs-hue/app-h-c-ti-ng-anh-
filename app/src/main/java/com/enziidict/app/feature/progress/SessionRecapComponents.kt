@@ -329,13 +329,13 @@ private fun StreakFeedbackBanner(
                     Icon(
                         Icons.Default.AcUnit,
                         contentDescription = null,
-                        tint = Color(0xFF0284C7),
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = "Đã dùng $freezeUsedCount Streak Freeze để bảo vệ chuỗi của bạn!",
                         style = MaterialTheme.typography.labelMedium,
-                        color = Color(0xFF0369A1)
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }
             }
